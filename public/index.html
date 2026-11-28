@@ -704,17 +704,17 @@ function setView(){const w=$('#world');w.style.transform=`translate(${ox}px,${oy
 // two fans, rather than one index, is what makes "no two links share an anchor" true by
 // construction: at a card with k links touching it, the k offsets are distinct whether they all
 // leave it, all arrive at it, or split between the two.
-function linkEnds(a, t, outIndex, outCount, inIndex, inCount) {
+function linkEnds(a, t, width, outIndex, outCount, inIndex, inCount) {
   // Fan symmetrically around the header line: one link starts at the header, two straddle it.
   const step = 9;
   const offset = (index, count) => index * step - (count - 1) * step / 2;
   // The source's end follows its own ordering and the target's its own. They differ only when the
   // link sits at a different rank at each end, which is exactly when a single index would put two
   // links at one point.
-  return { sx: a.x + 250, sy: a.y + 15 + offset(outIndex, outCount), tx: t.x, ty: t.y + 15 + offset(inIndex, inCount) };
+  return { sx: a.x + width, sy: a.y + 15 + offset(outIndex, outCount), tx: t.x, ty: t.y + 15 + offset(inIndex, inCount) };
 }
 function draw() {
-  const s = $('.edges');
+  const s = $('.edges'), width = canvasCardWidth();
   s.querySelectorAll('.edge,.edge-hit').forEach(x => x.remove());
   // Each target's links are numbered so the anchors of one card's incoming links fan out together,
   // and each source's outgoing links likewise. Numbering per (target) is what makes the four links
@@ -736,7 +736,7 @@ function draw() {
       const a = state.nodes[id];
       const mine = outgoing.get(id) || [];
       const outIndex = Math.max(0, mine.indexOf(t.id));
-      const { sx, sy, tx, ty } = linkEnds(a, t, outIndex, mine.length, i, ids.length);
+      const { sx, sy, tx, ty } = linkEnds(a, t, width, outIndex, mine.length, i, ids.length);
       const m = (sx + tx) / 2, d = `M${sx} ${sy} C${m} ${sy},${m} ${ty},${tx} ${ty}`;
       for (const c of ['edge', 'edge-hit']) {
         const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -759,6 +759,7 @@ function draw() {
     incoming.set(t.id, ids.length);
   });
 }
+window.addEventListener('resize', draw);
 // WHICH LINK a right-click means, decided by distance rather than by paint order.
 //
 // Two supervisor reports, in order. First: several links from one card towards cards at the same
@@ -906,9 +907,14 @@ function revealCard(e){
   if(!dx&&!dy)return;
   ox+=dx;oy+=dy;setView();
 }
+// Layout and link anchors use the same world-space width as the cards.
+function canvasCardWidth(){
+  const card = $('#cards').firstElementChild;
+  return card ? card.getBoundingClientRect().width / scale : (parseFloat(getComputedStyle($('#viewport')).getPropertyValue('--card-width')) || 250);
+}
 function freeCardSlot(cardHeight=320){
   const viewport=$('#viewport'), bounds=viewport.getBoundingClientRect();
-  const gap=18*scale, width=(parseFloat(window.getComputedStyle(viewport).getPropertyValue('--card-width'))||250)*scale;
+  const gap=18*scale, width=canvasCardWidth()*scale;
   const height=cardHeight*scale; // Reserve space for the body, not just the grab handle.
   const right=Math.max(gap,bounds.width-width-gap), top=Math.min(76*scale,bounds.height/4,Math.max(gap,bounds.height-height-gap));
   // Align the default starting point to a grid so left and right slots both fit.

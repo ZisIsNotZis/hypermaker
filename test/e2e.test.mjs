@@ -262,8 +262,8 @@ canvasTest("drag links two cards and right-click removes the link", async () => 
   await page.close();
 });
 
-canvasTest("link lines stay attached to their cards through pan, zoom and drag", async () => {
-  const page = await blankPage({ width: 1100, height: 700 });
+canvasTest("link lines stay attached to their cards through pan, zoom, drag and resize", async () => {
+  const page = await blankPage({ width: 1280, height: 700 });
   const created = (await post("/api/node", { x: 100, y: 100, type: "text", method: "llm" })).nodes;
   const source = Object.keys(created).at(-1);
   await post("/api/node", { x: 560, y: 330, type: "text", method: "llm" });
@@ -294,6 +294,16 @@ canvasTest("link lines stay attached to their cards through pan, zoom and drag",
   await page.mouse.move(box.x + 100, box.y + 200, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(200);
   assert.deepEqual((await workspace()).nodes[target].inputs, [+source]);
   await check("after drag");
+  // The card is narrower at 1280px and full width at 1440px. No input or reload should be needed.
+  for (const width of [1440, 1280]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.waitForFunction(id => {
+      const box = document.querySelector(`.card[data-id="${id}"]`).getBoundingClientRect();
+      const path = document.querySelector(".edge"), m = path.getScreenCTM(), p = path.getPointAtLength(0);
+      return Math.abs(box.right - (p.x * m.a + m.e)) < 3;
+    }, source, { timeout: 2500 });
+    await check(`after resize to ${width}px`);
+  }
   await page.close();
 });
 
