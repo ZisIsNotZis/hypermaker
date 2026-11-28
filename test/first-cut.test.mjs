@@ -176,7 +176,12 @@ test("a captions-only cut refuses malformed input before rendering", async () =>
   const pictures = [1, 2].map(id => ({ id, type: "image", frozen: words })); // Only existence is needed before script validation.
   const sources = [{ id: 3, type: "text", frozen: words }, ...pictures];
   writeFileSync(words, 'First scene only.\n');
-  await assert.rejects(firstCut({ attemptDir, sources }), /needs two nonblank script lines/);
+  await assert.rejects(firstCut({ attemptDir, sources }), /2 pictures but 1 nonblank script line\./);
+  const three = [...sources, { id: 4, type: 'image', frozen: words }];
+  writeFileSync(words, 'First.\n\nSecond.\n');
+  await assert.rejects(firstCut({ attemptDir, sources: three }), /3 pictures but 2 nonblank script lines/);
+  writeFileSync(words, 'First.\nSecond.\nThird.\nFourth.\n');
+  await assert.rejects(firstCut({ attemptDir, sources: [...three, { id: 5, type: 'image', frozen: words }] }), /two or three pictures/);
   writeFileSync(words, ['x'.repeat(113), 'Second scene.'].join('\n'));
   await assert.rejects(firstCut({ attemptDir, sources }), /Shorten line 1 to 112 characters/);
   await assert.rejects(firstCut({ attemptDir, sources: [...sources, { id: 4, type: "audio" }] }), /linked soundtrack could not be read/);
@@ -185,12 +190,12 @@ test("a captions-only cut refuses malformed input before rendering", async () =>
 
 test("a first film with no links explains what it needs before rendering", async t => {
   if (skip) return t.skip(skip);
-  // With no soundtrack, a blank film card still needs a script and two pictures.
+  // With no soundtrack, a blank film card still needs a script and two or three pictures.
   const lone = latest(await post("/api/node", { x: 40, y: 760, type: "video", prompt: "" }));
   await post("/api/generate", { id: lone });
   const refused = await settle(lone);
   assert.equal(refused.artifact, null);
-  assert.match(refused.error, /link one script card and exactly two pictures/i, `the refusal says what is missing: ${refused.error}`);
+  assert.match(refused.error, /link one script card and two or three pictures/i, `the refusal says what is missing: ${refused.error}`);
 });
 
 test("a server-read take can be re-read at another pace, and a film keeps the take it was made from", async t => {

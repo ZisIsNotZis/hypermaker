@@ -1003,7 +1003,7 @@ const server = createServer(async (req, res) => { try {
         : null;
       if (film && !film.ok) throw new Error(`This film is not the one it claims to be: ${film.problems.join("; ")}`);
       const captions = chosen?.builtin === "firstcut" ? verifyCaptions({ cues: result.cues ?? null }) : null;
-      if (silent && captions?.evidence?.cues !== 2) throw new Error("The captions-only cut did not make one caption for each picture. Nothing was published.");
+      if (silent && captions?.evidence?.cues !== result.scenes.length) throw new Error("The captions-only cut did not make one caption for each picture. Nothing was published.");
       if (captions && !captions.ok) {
         const fix = silent ? "Shorten the affected script line" : "Read the narration more slowly (Read again with a lower pace), or split the sentence into shorter lines";
         const issue = silent ? "The film's captions are too fast to read" : "The words under this film cannot be read at the pace it speaks them";

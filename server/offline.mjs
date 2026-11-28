@@ -34,7 +34,7 @@ import { wavSamples } from "../voice/wav.mjs";
 import { audit } from "../voice/lexicon.mjs";
 import { paceOf } from "../voice/synth.mjs";
 import { engineStatus } from "../voice/engine.mjs";
-import { planScenes } from "./film.mjs";
+import { isSilentActCount, planScenes } from "./film.mjs";
 import { placePicture, placementNotice } from "./framing.mjs";
 
 // A picture's real pixel size, from the file itself. The card records what the method claimed; this
@@ -271,7 +271,7 @@ const SILENT_MAX_CHARACTERS = SILENT_CPS * SILENT_MAX_SECONDS;
 
 function planSilentCut({ text, pictures }) {
   const lines = readFileSync(text.frozen, "utf8").split(/\r\n|[\n\r\u2028\u2029]/).map(line => line.trim()).filter(Boolean);
-  if (lines.length !== 2) throw new Error("A captions-only film needs two nonblank script lines, one for each picture. Edit the linked text card, then press Make again. Nothing was rendered.");
+  if (lines.length !== pictures.length) throw new Error(`This captions-only film has ${pictures.length} pictures but ${lines.length} nonblank script line${lines.length === 1 ? "" : "s"}. Edit the linked text card to give each picture one line, then press Make again. Nothing was rendered.`);
   let nextFrame = 0;
   const scenes = lines.map((caption, index) => {
     if (caption.length > SILENT_MAX_CHARACTERS) {
@@ -305,8 +305,8 @@ export async function firstCut({ attemptDir, sources = [], cancelRef = {} }) {
   const posters = wanted.filter(s => existsSync(s.frozen));
   const texts = sources.filter(s => s.type === "text");
   const words = texts.find(s => s.frozen && existsSync(s.frozen));
-  if (silent && (texts.length !== 1 || !words || posters.length !== 2 || sources.length !== 3)) {
-    throw new Error("For a captions-only film, link one script card and exactly two pictures in act order. For a narrated film, link an audio card. Nothing was rendered.");
+  if (silent && (texts.length !== 1 || !words || !isSilentActCount(posters.length) || sources.length !== posters.length + 1)) {
+    throw new Error("For a captions-only film, link one script card and two or three pictures in act order. For a narrated film, link an audio card. Nothing was rendered.");
   }
   const silentCut = silent ? planSilentCut({ text: words, pictures: posters }) : null;
   const chrome = chromePath();

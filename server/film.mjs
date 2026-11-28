@@ -445,6 +445,8 @@ function videoEvidence(video, seconds) {
   };
 }
 
+export const isSilentActCount = count => count === 2 || count === 3;
+
 // `scenes` is what the cut says it shows and where. It is optional so that a film made before
 // scenes existed is still measured by everything above; a film that claims scenes is also measured
 // on its pictures, because "the right narration over a real video stream" is true of a film that
@@ -475,10 +477,10 @@ export function verifyFilm({ file, soundtrackFile, projectRoot, scenes = null, p
     if (!Number.isFinite(expectedSeconds) || expectedSeconds <= 0 || Math.abs(seconds - expectedSeconds) > 0.04) {
       problems.push(`the captions-only film reports ${seconds}s instead of the planned ${expectedSeconds}s, so the captions may be cut short`);
     }
-    if (!Array.isArray(scenes) || scenes.length !== 2) problems.push("the captions-only cut must have two planned picture scenes");
+    if (!Array.isArray(scenes) || !isSilentActCount(scenes.length)) problems.push("the captions-only cut must have two or three planned picture scenes");
     if (problems.length) return { ok: false, problems, evidence: null };
     const pictures = verifyScenes({ file, scenes, tool: ffmpeg, ffprobe, placements });
-    if (!pictures.problems.length && pictures.evidence?.length !== 2) pictures.problems.push("both captions-only scenes must be checked against their pictures");
+    if (!pictures.problems.length && pictures.evidence?.length !== scenes.length) pictures.problems.push("all captions-only scenes must be checked against their pictures");
     return {
       ok: pictures.problems.length === 0,
       problems: pictures.problems,

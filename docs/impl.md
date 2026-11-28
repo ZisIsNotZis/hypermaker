@@ -446,8 +446,8 @@ the environment (`HYPERMAKER_NODE_TYPE`, `HYPERMAKER_NODE_ID`) rather than re-de
 reading that file; reading it early made a test pick the wrong fixture intermittently.
 
 In `firstcut`, an audio link still selects the narrated path; an invalid linked take never falls
-back to silence. With no audio link, the built-in cut accepts exactly one frozen script and two
-frozen images. The two nonblank lines become full-scene burnt captions, in picture-link order.
+back to silence. With no audio link, the built-in cut accepts exactly one frozen script and two or three
+frozen images. Each nonblank script line becomes a full-scene burnt caption, in picture-link order.
 At 30 fps, each act gets at least three seconds and enough whole frames to stay at or below
 16 characters per second. Lines over 112 characters are refused (a seven-second cap per act).
 The render has no audio component. Before publication, `verifyFilm` checks an H.264 MP4 with

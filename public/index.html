@@ -495,10 +495,11 @@ function methodKind(m){if(!m)return'';return m.builtin?'runs here, no model':(m.
 function firstCutHint(n) {
   const inputs = (n.inputs || []).map(id => state.nodes[id]).filter(Boolean);
   if (inputs.some(card => card.type === 'audio')) return 'Narrated cut: uses the linked audio as its soundtrack.';
-  if (inputs.length === 3 && inputs.filter(card => card.type === 'text').length === 1 && inputs.filter(card => card.type === 'image').length === 2) {
-    return 'Captions only (no audio): each picture gets one line from the linked script.';
+  const pictures = inputs.filter(card => card.type === 'image').length;
+  if ((pictures === 2 || pictures === 3) && inputs.length === pictures + 1 && inputs.filter(card => card.type === 'text').length === 1) {
+    return `Captions only (no audio): ${pictures} acts in picture-link order. Use one nonblank script line per picture.`;
   }
-  return 'No speech engine needed for a captioned film: link a text card with two lines and two pictures in act order. For narration, link an audio card.';
+  return 'No speech engine needed for a captioned film: link two or three pictures in act order and one text card with one line per picture. For narration, link an audio card.';
 }
 function fillMethodNotice(e,n,ms){const m=ms.find(x=>x.id===n.method);const hint=m?.builtin==='firstcut'?firstCutHint(n):m?.hint;const slot=e.querySelector('.method-slot');if(!slot)return;const kind=m&&m.available===false?`<div class="meta">${esc(m.id)} needs ${esc((m.requires||[]).join(', '))} on this machine; nothing will generate until it exists. Pick another method, or install one that works here.</div>`:m?`<div class="meta method-kind">${esc(m.id)}: ${esc(methodKind(m))}${hint?` — ${esc(hint)}`:''}${m.builtin?'':` <span title="A method that is not built in writes this card with a model, which needs Codex configured on this machine. ${esc(m.id)} is a choice, not a requirement: the built-in methods make a first film with nothing installed.">·</span>`}</div>`:'';if(slot.dataset.notice!==kind){slot.dataset.notice=kind;slot.innerHTML=kind}const g=e.querySelector('[data-generate]');if(g)g.title=m?(m.builtin?'Generate: the server makes this artifact itself, with no model.':'Generate: this runs a model through Codex to make this artifact.'):''}
 function sync(e,n){if(n.status==='running'&&!n.notice)clearNotice(e);if(e.querySelector('.title').textContent!==(shown(n.artifact)||'New node'))e.querySelector('.title').textContent=shown(n.artifact)||'New node';const m=e.querySelector('.meta');const want=`#${n.id} ${badge(n.artifact)?('v'+badge(n.artifact)+' '):''}${n.status}`;if(m.textContent!==want)m.textContent=want;const c=e.querySelector('[data-cancel]');c.hidden=n.status!=='running';c.disabled=n.status!=='running';// The button's word follows the method, because the act it performs does: a built-in card is made

@@ -1,5 +1,9 @@
 # Evidence kept outside the tests
 
+## `three-act-story.md`
+
+[Three local pictures → three-act captioned film](three-act-story.md) replays the first cut, revises only the last caption, and plays the download with the server stopped. It also gives the original two-act regression command.
+
 ## `three-take-delivery.md`
 
 [Find a film by the picture and caption, then open the downloaded file](three-take-delivery.md) distinguishes three similar cuts and verifies standalone playback after the local server stops.
