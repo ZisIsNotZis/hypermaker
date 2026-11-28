@@ -910,7 +910,7 @@ function revealCard(e){
 // Layout and link anchors use the same world-space width as the cards.
 function canvasCardWidth(){
   const card = $('#cards').firstElementChild;
-  return card ? card.getBoundingClientRect().width / scale : (parseFloat(getComputedStyle($('#viewport')).getPropertyValue('--card-width')) || 250);
+  return card ? card.getBoundingClientRect().width / scale : (parseFloat(window.getComputedStyle($('#viewport')).getPropertyValue('--card-width')) || 250);
 }
 function freeCardSlot(cardHeight=320){
   const viewport=$('#viewport'), bounds=viewport.getBoundingClientRect();
