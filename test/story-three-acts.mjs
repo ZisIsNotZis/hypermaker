@@ -14,6 +14,8 @@ import { freePort, startServer, stopServer, waitReady } from './server.mjs';
 const chrome = process.env.HYPERMAKER_CHROME || process.env.CHROME_BIN;
 assert.ok(chrome && existsSync(chrome), 'set HYPERMAKER_CHROME to an existing Chromium executable');
 const probeOld = process.argv.includes('--probe-old');
+const fixOrder = process.argv.includes('--correct-order');
+assert.ok(!(probeOld && fixOrder), 'choose one story mode');
 const out = mkdtempSync(join(tmpdir(), 'hyper-three-acts-'));
 const evidence = resolve(process.env.STORY_OUT || '.tmp/ladybug-story');
 mkdirSync(evidence, { recursive: true });
@@ -39,7 +41,8 @@ try {
     await artwork.locator('svg').screenshot({ path: join(evidence, file) });
   }
   await artwork.close();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 960 }, acceptDownloads: true });
+  const viewport = fixOrder ? { width: 1280, height: 800 } : { width: 1440, height: 960 };
+  const page = await browser.newPage({ viewport, acceptDownloads: true });
   await page.route('**/*', route => {
     if (new URL(route.request().url()).origin === base) return route.continue();
     external.push(route.request().url());
@@ -61,15 +64,24 @@ try {
   }
   async function add(x, y, type, method) {
     const old = new Set(Object.keys(await nodes()));
-    await page.mouse.dblclick(x, y);
+    if (fixOrder) await page.locator('#add-card').click();
+    else await page.mouse.dblclick(x, y);
     const id = Number(await until(async () => Object.keys(await nodes()).find(id => !old.has(id)), 'new card'));
     if (type !== 'text') await card(id).getByLabel('Output type').selectOption(type);
     await until(async () => (await node(id)).method === method, `#${id} defaults to ${method}`);
     return id;
   }
+  async function onScreen(control) {
+    if (fixOrder) {
+      const box = await control.boundingBox();
+      assert.ok(box && box.y >= 50 && box.y + box.height <= viewport.height && box.x >= 0 && box.x + box.width <= viewport.width, `control is clipped: ${JSON.stringify(box)}`);
+    }
+    return control;
+  }
   async function make(id) {
     const before = (await node(id)).artifact;
-    await card(id).getByRole('button', { name: 'Make', exact: true }).click();
+    const button = card(id).getByRole('button', { name: 'Make', exact: true });
+    await (await onScreen(button)).click();
     return until(async () => {
       const n = await node(id);
       return n.status !== 'running' && (n.error || (n.artifact && n.artifact !== before)) && n;
@@ -105,7 +117,30 @@ try {
   }
   await writeScript(captions);
   const order = [text, ...picNodes];
-  for (const [i, id] of order.entries()) await link(id, film, order.slice(0, i + 1));
+  const linked = fixOrder ? [text, picNodes[0], picNodes[2], picNodes[1]] : order;
+  for (const [i, id] of linked.entries()) await link(id, film, linked.slice(0, i + 1));
+  if (fixOrder) {
+    const boxes = await Promise.all([text, film, ...picNodes].map(id => card(id).boundingBox()));
+    for (const [i, a] of boxes.entries()) for (const b of boxes.slice(i + 1)) {
+      assert.ok(a.x >= b.x + b.width || b.x >= a.x + a.width || a.y >= b.y + b.height || b.y >= a.y + a.height, 'new toolbar cards must not cover material');
+    }
+    const panel = card(film).getByRole('region', { name: 'Next cut picture order' });
+    const listed = () => panel.locator('.picture-name').allTextContents();
+    const names = files => files.map(name => `${name} #${picNodes[pictures.indexOf(name)]}`);
+    await (await onScreen(panel)).waitFor();
+    assert.equal((await node(film)).artifact, null, 'no preview render was needed to see the order');
+    assert.deepEqual(await listed(), names([pictures[0], pictures[2], pictures[1]]));
+    await page.screenshot({ path: join(evidence, 'wrong-order.png') });
+    const move = panel.getByRole('button', { name: `Move ${pictures[1]} earlier`, exact: true });
+    await (await onScreen(move)).click();
+    const showsRight = async () => JSON.stringify(await listed()) === JSON.stringify(names(pictures));
+    await until(showsRight, 'the canvas shows corrected order');
+    await page.reload();
+    await until(showsRight, 'the canvas restores corrected order');
+    assert.deepEqual((await node(film)).inputs, order);
+    assert.equal((await node(film)).artifact, null);
+    await page.screenshot({ path: join(evidence, 'corrected-order.png') });
+  }
   if (!probeOld) await card(film).getByText('Captions only (no audio): 3 acts', { exact: false }).waitFor({ timeout: 10000 });
   const first = await make(film);
   if (probeOld) {
@@ -129,7 +164,10 @@ try {
         assert.ok(scene.shown >= .6, `act ${i + 1}: ${scene.shown}`);
         assert.equal(scene.end, n.film.scenes[i + 1]?.start ?? n.film.seconds);
       }
-      const [download] = await Promise.all([page.waitForEvent('download'), card(film).getByRole('button', { name: 'Download', exact: true }).click()]);
+      const button = card(film).getByRole('button', { name: 'Download', exact: true });
+      await button.waitFor();
+      await until(() => button.isEnabled(), 'published MP4 can be downloaded');
+      const [download] = await Promise.all([page.waitForEvent('download'), (await onScreen(button)).click()]);
       const file = join(evidence, name);
       await download.saveAs(file);
       assert.equal(sha(file), sha(join(ws, String(n.id), n.artifact)));
@@ -138,7 +176,7 @@ try {
     const firstFile = await downloadCut(first, captions, 'first.mp4');
     let n = first;
     let file = firstFile;
-    if (!process.argv.includes('--first-only')) {
+    if (!fixOrder && !process.argv.includes('--first-only')) {
       // The blind viewer needed one missing action. Tell it in act III, without adding a scene.
       const lines = [...captions.slice(0, 2), 'It steps off the rock and rides a leaf to shore.'];
       await writeScript(lines);

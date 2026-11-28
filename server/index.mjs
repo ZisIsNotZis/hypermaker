@@ -543,6 +543,24 @@ const server = createServer(async (req, res) => { try {
   }
   if (url.pathname === "/api/link" && req.method === "POST") { const b = await body(req), target = getNode(b.target); if (Number(b.source) !== Number(b.target) && !target.inputs.includes(Number(b.source))) target.inputs.push(Number(b.source)); nodes[b.target] = target; save(); return json(res, 200, view()); }
   if (url.pathname === "/api/unlink" && req.method === "POST") { const b = await body(req), target = getNode(b.target); target.inputs = target.inputs.filter(id => id !== Number(b.source)); nodes[b.target] = target; save(); return json(res, 200, view()); }
+  // Reorder only the live picture links. A published take and its sources stay frozen.
+  if (url.pathname === "/api/picture-order" && req.method === "POST") {
+    const { target: id, picture, neighbor, direction } = await body(req);
+    const target = getNode(id), inputs = [...target.inputs];
+    const pictures = inputs.filter(source => nodes[source]?.type === "image");
+    if (target.type !== "video" || target.method !== "firstcut" || pictures.length < 2 || pictures.length > 3 || inputs.some(source => nodes[source]?.type === "audio")) {
+      return json(res, 400, { error: "Picture order is only editable on a captioned firstcut with two or three pictures." });
+    }
+    const index = pictures.indexOf(picture), step = direction === "earlier" ? -1 : direction === "later" ? 1 : 0;
+    if (index < 0 || !step || !Number.isInteger(neighbor) || pictures[index + step] !== neighbor) {
+      return json(res, 409, { error: "Picture links changed. Check the current order and try again." });
+    }
+    const a = inputs.indexOf(picture), b = inputs.indexOf(neighbor);
+    [inputs[a], inputs[b]] = [inputs[b], inputs[a]];
+    nodes[id] = { ...target, inputs };
+    save();
+    return json(res, 200, view());
+  }
   // status/error belong to the run, not to the client: a card's prompt or position
   // edit must never be able to claim a run succeeded or erase a failure.
   if (url.pathname === "/api/node" && req.method === "PATCH") { const b = await body(req), n = getNode(b.id); delete b.status; delete b.error; delete b.promptUsed; Object.assign(n, b);
