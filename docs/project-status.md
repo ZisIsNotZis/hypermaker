@@ -8,6 +8,8 @@ tests and by a handful of real Codex CLI runs.
 
 ## Status
 
+**An independent author handed off a useful silent short (2026-11-29).** From the normal empty canvas, the author imported two local drawings, made a six-second balcony note, changed one subtitle, and downloaded the kept original byte for byte. A separate recipient saw only the first MP4, correctly read both instructions, and would use it on the same day; a forwarded or delayed copy needs an explicit date. The first render was blocked by missing Chromium configuration; the bilingual Quick starts now show the setting before launch, and a separate operator verified a first Make from that command with dependencies installed. See [the handoff, limitations and replay](evidence/standalone-handoff.md). This closes the local captions-only handoff slice, not the real-model, human speech, or cross-device checks.
+
 **Drafting uses the configured CLI route (2026-11-28).** The canvas can send
 two linked pictures through Codex for a two-line draft. A simulation verified
 editing, playback and the fallback to local writing. The installed CLI's real

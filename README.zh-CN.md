@@ -38,19 +38,26 @@
 环境要求：
 
 - Node.js 20 或更新版本
-- 已登录的 [Codex CLI](https://github.com/openai/codex)，命令名为 `codex`（也可以用 `CODEX_BIN` 指定）
-- 本地浏览器
+- 用浏览器打开画布。如果用 `firstcut` 剪片或用 `titlecard` 制图，运行服务端的机器上还要有 Chromium 可执行文件。服务端不会自动查找 Chromium；能打开画布不代表渲染器已经配置好。
+- **只有代理方法**需要已登录的 [Codex CLI](https://github.com/openai/codex)，命令名为 `codex`（也可以用 `CODEX_BIN` 指定）。用 `firstcut` 做纯字幕短片不需要 Codex，也不需要语音引擎。
+
+以下命令使用 Linux 或 WSL 的 Bash。在 WSL 中请使用能在 WSL 内运行的 Chromium。本项目尚未验证原生 Windows / PowerShell 环境下的渲染。
 
 ```bash
 git clone --recurse-submodules https://github.com/ZisIsNotZis/hypermaker.git
 cd hypermaker
 npm install
-npm run dev
+# 换成服务端机器上 Chromium 可执行文件的实际路径。
+HYPERMAKER_CHROME="/absolute/path/to/chromium" npm run dev
 ```
 
 打开 <http://127.0.0.1:8787>。
 
+如果 Make 报 “Rendering a film needs a browser for Remotion”，请配好路径后重启服务，再打开同一个工作区，在原视频卡上点 **Make**。无需重新导入或连接素材。
+
 在空白画布上双击即可新建节点：选好类型、方法和质量档位，写下提示词，点 **Generate**。代理工作期间卡片显示 `running`，Generate 变成 *Generating…* 并出现 **Stop**；按下 Stop 会结束代理及其启动的整个进程组，卡片标为 `cancelled` 并保留上一份产物。失败时原因直接写在卡片上。把一张卡片拖到另一张卡片上就建立输入关系，右键连线可以取消。每个生成过的节点都会在 `.hypermaker/<id>/` 下拥有自己的目录。
+
+想先导出一支本地 MP4，可以跟着[两张图做字幕片的步骤](#没有语音引擎交付字幕片)操作。
 
 `vendor/` 里的子模块（HyperFrames 与 Remotion 的 skill 集合）正是 `.agents/skills/` 里那些符号链接指向的东西，所以要带上 `--recurse-submodules` 克隆，代理的 skill 才能解析到。
 
@@ -62,6 +69,7 @@ npm run dev
 | `HYPERMAKER_HOST` | `127.0.0.1` | 监听地址 |
 | `HYPERMAKER_WORKDIR` | `<repo>/.hypermaker` | 工作区目录 |
 | `CODEX_BIN` | `codex` | 要启动的命令（给 `.mjs` 路径时用当前 Node 直接运行） |
+| `HYPERMAKER_CHROME` | 未设置（也接受 `CHROME_BIN`） | 供本地渲染器运行的 Chromium 可执行文件路径 |
 
 ## 现在能做什么
 

@@ -1,5 +1,9 @@
 # Evidence kept outside the tests
 
+## `standalone-handoff.md`
+
+[An independent creator hands off a balcony note](standalone-handoff.md) starts with two local drawings, ships a standalone MP4, makes one subtitle edit, and downloads the originally delivered bytes from the kept version. A blind recipient correctly reads both instructions. Includes the original setup failure, the independent Quick start check and the reusable inputs.
+
 ## `three-act-story.md`
 
 [Three local pictures → three-act captioned film](three-act-story.md) replays the first cut, revises only the last caption, and plays the download with the server stopped. It also gives the original two-act regression command.

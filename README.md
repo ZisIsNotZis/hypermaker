@@ -44,19 +44,26 @@ No diffusion or DiT model is required. Hypermaker is deliberately about code-gen
 Requirements:
 
 - Node.js 20 or newer
-- An authenticated [Codex CLI](https://github.com/openai/codex) available as `codex` (or pointed to by `CODEX_BIN`)
-- A local browser
+- A local browser for the canvas, and a Chromium executable on the machine running the server for `firstcut` video or `titlecard` images. The server does not find Chromium automatically; opening the canvas in a browser does not configure the renderer.
+- An authenticated [Codex CLI](https://github.com/openai/codex) available as `codex` (or pointed to by `CODEX_BIN`) **only if you use agent methods**. A captions-only `firstcut` needs neither Codex nor a speech engine.
+
+The commands below use Bash on Linux or WSL. In WSL, use a Chromium executable that runs inside WSL. Native Windows/PowerShell rendering has not been verified here.
 
 ```bash
 git clone --recurse-submodules https://github.com/ZisIsNotZis/hypermaker.git
 cd hypermaker
 npm install
-npm run dev
+# Replace the path with the Chromium executable on the server machine.
+HYPERMAKER_CHROME="/absolute/path/to/chromium" npm run dev
 ```
 
 Open <http://127.0.0.1:8787>.
 
+If Make reports “Rendering a film needs a browser for Remotion”, restart the server with the executable path set, reopen the same workspace, and press **Make** again on the existing video card. You do not need to import or link the materials again.
+
 Double-click empty canvas to create a node. Choose its type, method and quality, write a prompt, and press **Generate**. While the agent works the card reads `running`, Generate becomes *Generating…*, and **Stop** appears; Stop ends the agent and everything it spawned, marks the card `cancelled`, and keeps the previous artifact. A failure puts its reason on the card. Drag one card onto another to make it an input; right-click the link to remove it. Every generated node gets its own directory under `.hypermaker/<id>/`.
+
+For a first local MP4, follow [the two-picture captions-only walkthrough](#make-a-two-act-film-without-a-speech-engine).
 
 The submodules in `vendor/` (the HyperFrames and Remotion skill sets) are what `.agents/skills/` symlinks into, so the `--recurse-submodules` clone is what makes agent skills resolve.
 
@@ -68,6 +75,7 @@ Server environment variables:
 | `HYPERMAKER_HOST` | `127.0.0.1` | bind address |
 | `HYPERMAKER_WORKDIR` | `<repo>/.hypermaker` | workspace directory |
 | `CODEX_BIN` | `codex` | CLI to spawn (a `.mjs` path is run with the current Node) |
+| `HYPERMAKER_CHROME` | unset (`CHROME_BIN` is accepted as a fallback) | path to the Chromium executable used by the local renderer |
 
 ## What it can do today
 
