@@ -8,6 +8,9 @@
 @media(min-width:1240px){.viewport{--card-width:min(250px,calc((100vw - 112px) / 5))}}
 .firstcut-draft .preview{aspect-ratio:auto;contain:none;padding:6px 8px;text-align:left;justify-content:flex-start}
 .picture-order{margin:6px 0 8px;padding:7px;background:#1e252e;border:1px solid #4b5f73;border-radius:4px}.picture-order ol{margin:4px 0;padding-inline-start:22px}.picture-order li+li{margin-top:3px}.picture-order li::marker{color:#8bd2ff;font-weight:600}.picture-row{display:flex;gap:3px;align-items:center}.picture-name{flex:1;min-width:0;overflow-wrap:anywhere}.picture-order button{flex:none;min-width:26px;min-height:26px;padding:1px 4px}.picture-order button:disabled{opacity:.45;cursor:default}.picture-order button:focus-visible{outline:2px solid #8bd2ff;outline-offset:1px}
+.picture-order-slot:not(:empty)+.actions{margin-bottom:6px}
+.picture-order-slot:not(:empty)+.actions button:disabled{opacity:.45;cursor:default}
+.picture-order-slot:not(:empty)+.actions [data-download]:enabled{border-color:#73c7ff;color:#8bd2ff}
 </style>
 <header><b>◆ HyperMaker</b><label title="Leave blank to use the model configured in Codex. Only agent cards use these settings.">Codex model <input id="model" placeholder="Configured in Codex" size="19" spellcheck="false" autocomplete="off"></label><label>Effort <select id="effort"><option value="">Configured in Codex</option><option>none</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option><option>ultra</option></select></label><button id="add-card">+ Card</button><button id="add-file" title="Bring a file of your own onto the canvas: a picture, a recording or a clip. It becomes a card you can link to a film, just like a card you made here.">+ File</button><input id="file-input" type="file" multiple hidden aria-label="Choose one or more files to bring onto the canvas"><button id="reset" hidden>Reset</button></header>
 <div class="viewport" id="viewport"><div class="world" id="world"><svg class="edges" aria-label="Node links"><defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z" fill="#54c7ff"/></marker></defs></svg><div class="cards" id="cards"></div></div></div>
@@ -519,7 +522,7 @@ function pictureOrder(n) {
     };
     return `<li><div class="picture-row"><span class="picture-name">${esc(name)} <span class="meta">#${card.id}</span></span>${move('earlier', '↑', pictures[i - 1])}${move('later', '↓', pictures[i + 1])}</div></li>`;
   }).join('');
-  return `<section class="picture-order" aria-label="Next cut picture order"><strong>Next cut picture order</strong><ol>${rows}</ol><div class="meta">Picture 1 plays with caption line 1, and so on.${n.artifact ? ' The current film stays as it is until you press Make.' : ''}</div></section>`;
+  return `<section class="picture-order" aria-label="Next cut picture order"><strong>Next cut picture order</strong><ol>${rows}</ol><div class="meta">Picture 1 plays with caption line 1, and so on. Reordering changes only the next cut.</div></section>`;
 }
 function syncPictureOrder(e,n){
   e.classList.toggle('firstcut-draft', n.method === 'firstcut' && !n.artifact);
@@ -527,10 +530,16 @@ function syncPictureOrder(e,n){
   if (slot.dataset.order === html) return;
   slot.dataset.order = html;
   slot.innerHTML = html;
-  // Keep the next decision and its Make/Download buttons together. Published measurements can
-  // be long; they should not push the download out of view after a successful render.
-  const actions = e.querySelector('.actions'), after = html ? slot : e.querySelector('.versions-slot');
-  if (after.nextElementSibling !== actions) after.after(actions);
+  // Keep order and actions above the preview so publishing a film cannot push Download
+  // below the viewport. Move the existing controls in DOM order, not just visually.
+  const actions = e.querySelector('.actions'), main = slot.parentElement;
+  if (html) {
+    if (main.firstElementChild !== slot) main.prepend(slot, actions);
+  } else {
+    if (main.firstElementChild === slot) main.querySelector('.method-slot').after(slot);
+    const after = main.querySelector('.versions-slot');
+    if (after.nextElementSibling !== actions) after.after(actions);
+  }
 }
 function fillMethodNotice(e,n,ms){const m=ms.find(x=>x.id===n.method);const hint=m?.builtin==='firstcut'?firstCutHint(n):m?.hint;const slot=e.querySelector('.method-slot');if(!slot)return;const kind=m&&m.available===false?`<div class="meta">${esc(m.id)} needs ${esc((m.requires||[]).join(', '))} on this machine; nothing will generate until it exists. Pick another method, or install one that works here.</div>`:m?`<div class="meta method-kind">${esc(m.id)}: ${esc(methodKind(m))}${hint?` — ${esc(hint)}`:''}${m.builtin?'':` <span title="A method that is not built in writes this card with a model, which needs Codex configured on this machine. ${esc(m.id)} is a choice, not a requirement: the built-in methods make a first film with nothing installed.">·</span>`}</div>`:'';if(slot.dataset.notice!==kind){slot.dataset.notice=kind;slot.innerHTML=kind}const g=e.querySelector('[data-generate]');if(g)g.title=m?(m.builtin?'Generate: the server makes this artifact itself, with no model.':'Generate: this runs a model through Codex to make this artifact.'):''}
 function sync(e,n){if(n.status==='running'&&!n.notice)clearNotice(e);if(e.querySelector('.title').textContent!==(shown(n.artifact)||'New node'))e.querySelector('.title').textContent=shown(n.artifact)||'New node';const m=e.querySelector('.meta');const want=`#${n.id} ${badge(n.artifact)?('v'+badge(n.artifact)+' '):''}${n.status}`;if(m.textContent!==want)m.textContent=want;const c=e.querySelector('[data-cancel]');c.hidden=n.status!=='running';c.disabled=n.status!=='running';// The button's word follows the method, because the act it performs does: a built-in card is made

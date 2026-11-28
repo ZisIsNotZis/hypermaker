@@ -15,6 +15,8 @@ const chrome = process.env.HYPERMAKER_CHROME || process.env.CHROME_BIN;
 assert.ok(chrome && existsSync(chrome), 'set HYPERMAKER_CHROME to an existing Chromium executable');
 const probeOld = process.argv.includes('--probe-old');
 const fixOrder = process.argv.includes('--correct-order');
+const shortWindow = process.argv.includes('--short');
+assert.ok(!shortWindow || fixOrder, '--short requires --correct-order');
 assert.ok(!(probeOld && fixOrder), 'choose one story mode');
 const out = mkdtempSync(join(tmpdir(), 'hyper-three-acts-'));
 const evidence = resolve(process.env.STORY_OUT || '.tmp/ladybug-story');
@@ -41,7 +43,7 @@ try {
     await artwork.locator('svg').screenshot({ path: join(evidence, file) });
   }
   await artwork.close();
-  const viewport = fixOrder ? { width: 1280, height: 800 } : { width: 1440, height: 960 };
+  const viewport = fixOrder ? { width: 1280, height: shortWindow ? 577 : 800 } : { width: 1440, height: 960 };
   const page = await browser.newPage({ viewport, acceptDownloads: true });
   await page.route('**/*', route => {
     if (new URL(route.request().url()).origin === base) return route.continue();
@@ -73,8 +75,14 @@ try {
   }
   async function onScreen(control) {
     if (fixOrder) {
+      const bounds = await page.locator('#viewport').boundingBox();
       const box = await control.boundingBox();
-      assert.ok(box && box.y >= 50 && box.y + box.height <= viewport.height && box.x >= 0 && box.x + box.width <= viewport.width, `control is clipped: ${JSON.stringify(box)}`);
+      assert.ok(box && box.y >= bounds.y && box.y + box.height <= bounds.y + bounds.height && box.x >= bounds.x && box.x + box.width <= bounds.x + bounds.width, `${await control.textContent()} is clipped: ${JSON.stringify(box)}`);
+      const hittable = await control.evaluate(e => {
+        const rect = e.getBoundingClientRect();
+        return e.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+      });
+      assert.ok(hittable, `${await control.textContent()} is covered`);
     }
     return control;
   }
@@ -127,7 +135,7 @@ try {
     const panel = card(film).getByRole('region', { name: 'Next cut picture order' });
     const listed = () => panel.locator('.picture-name').allTextContents();
     const names = files => files.map(name => `${name} #${picNodes[pictures.indexOf(name)]}`);
-    await (await onScreen(panel)).waitFor();
+    await panel.waitFor();
     assert.equal((await node(film)).artifact, null, 'no preview render was needed to see the order');
     assert.deepEqual(await listed(), names([pictures[0], pictures[2], pictures[1]]));
     await page.screenshot({ path: join(evidence, 'wrong-order.png') });
@@ -135,11 +143,13 @@ try {
     await (await onScreen(move)).click();
     const showsRight = async () => JSON.stringify(await listed()) === JSON.stringify(names(pictures));
     await until(showsRight, 'the canvas shows corrected order');
+    await page.screenshot({ path: join(evidence, 'corrected-order.png') });
+    await onScreen(card(film).getByRole('button', { name: 'Make', exact: true }));
+    await onScreen(panel);
     await page.reload();
     await until(showsRight, 'the canvas restores corrected order');
     assert.deepEqual((await node(film)).inputs, order);
     assert.equal((await node(film)).artifact, null);
-    await page.screenshot({ path: join(evidence, 'corrected-order.png') });
   }
   if (!probeOld) await card(film).getByText('Captions only (no audio): 3 acts', { exact: false }).waitFor({ timeout: 10000 });
   const first = await make(film);
@@ -213,7 +223,7 @@ try {
     }, undefined, { timeout: 40000 });
     assert.ok(Math.abs(play.duration - n.film.seconds) <= .04, JSON.stringify(play));
     assert.deepEqual({ ended: play.ended, width: play.width, height: play.height }, { ended: true, width: 1280, height: 720 });
-    writeFileSync(join(evidence, 'receipt.json'), JSON.stringify({ workspace: ws, file, sha256: sha(file), first: { file: firstFile, sha256: sha(firstFile), film: first.film }, play, film: n.film }, null, 2) + '\n');
+    writeFileSync(join(evidence, 'receipt.json'), JSON.stringify({ workspace: ws, viewport, file, sha256: sha(file), first: { file: firstFile, sha256: sha(firstFile), film: first.film }, play, film: n.film }, null, 2) + '\n');
     console.log(`${file} ${sha(file)} ${play.duration}s (offline, ended)`);
   }
   assert.deepEqual(errors, []);
