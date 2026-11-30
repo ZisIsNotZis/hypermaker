@@ -224,11 +224,12 @@ sides, with `only-in-old=[]` and `only-in-new=[]`. Only the ownership of the lis
   to `these pages print ids and are in none of ID_SCAN, DELIVERED or UNREAD, so whether those ids
   are judged is an accident: docs/evidence/README.md`. Keeping the tree happy by calling the page
   unread instead fails separately, on a one-line lock naming that file.
-- Ten arms were run against the new file: one green baseline and nine red, each on its own
-  assertion and green again when restored (B duplicate, C fabricated, D dropped, D2 demoted, E empty,
-  F2 an exemption hiding a digest the guard could have settled, F3 an unread page with no id, F4 a
-  record of a page that is gone, H a new page printing an id). The old structure's D1 and D2 arms are
-  published too, and both exit **0** - that is the measurement, not a passing control.
+- Eleven arms against the new file: one green baseline and ten red, each on its own assertion and
+  green again when restored (B duplicate, C fabricated, D dropped, D2 demoted, E empty, F1 a recorded
+  digest that is not on its page, F2 an exemption hiding a digest the guard could have settled, F3 an
+  unread page with no id, F4 a record of a page that is gone, H a new page printing an id). The old
+  structure's D1 and D2 arms are published too, and both exit **0** - that is the measurement, not a
+  passing control.
   **Three attempts were thrown away**: a first
   attempt at the exemption controls put a page in `DELIVERED` while it was already in `UNREAD`, so it
   failed on "in both lists" and never reached the check; a second used a digest that was not printed
