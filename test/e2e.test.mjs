@@ -71,10 +71,67 @@ canvasTest("double-click creates a card, typing persists, and Generate produces 
   await page.mouse.dblclick(150, 150); await page.waitForTimeout(150);
   assert.equal(await page.locator(".card").count(), 1);
   const card = page.locator(".card").first();
+  const id = await card.getAttribute("data-id");
+
+  // THE WORD ON THE PRESS, decided from the card's own record and not from a second request.
+  //
+  // A supervisor reloaded the canvas with the network throttled and watched a brand-new text
+  // card read `Generate` and then change to `Make` under the pointer. Both words were about the
+  // same press; the card simply did not know which one applied yet. The word came from
+  // `/api/registry`, which arrives after the card is painted, so a card drawn before it landed
+  // fell back to `Generate` - the press that spends a model. Measured in a real browser with the
+  // registry held back, one card read `Generate` at 338 ms and `Make` at 452 ms.
+  //
+  // The registry is still the authority: the server derives the answer from it on every read and
+  // puts it on the card, so there is no window in which the card names one act and means another.
+  // Asked here with the real registry delayed, because a run without the delay passes by luck.
+  const registry = await fetch(`http://127.0.0.1:${port}/api/registry`).then(r => r.json());
+  let releaseRegistry; const registryGate = new Promise(r => (releaseRegistry = r));
+  let parked = 0;
+  await page.route("**/api/registry", async route => { parked++; await registryGate; await route.continue(); });
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector("#cards"));
+  for (let i = 0; i < 100 && !parked; i++) await page.waitForTimeout(20);
+  assert.equal(parked, 1, "the page asked for the registry and the answer is being held back");
+  const loaded = (await workspace()).nodes[id];
+  const builtin = registry.methods[loaded.type].find(m => m.id === loaded.method)?.builtin;
+  const early = (await page.locator(`.card[data-id="${id}"] [data-generate]`).innerText()).trim();
+  assert.equal(early, builtin ? "Make" : "Generate",
+    `with the registry still in flight the press reads ${JSON.stringify(early)}, and ${loaded.type}/${loaded.method} is ${builtin ? "run by the server" : "sent to a model"}`);
+  assert.equal(loaded.builtin, builtin ?? null, "the card's own record says what the press does");
+  // The empty card's sentence names the same act, so the two never disagree.
+  assert.match(await page.locator(`.card[data-id="${id}"] .preview`).innerText(), /press (?:Make|Generate|the button)/i, "the empty card's sentence names an act its press offers");
+  // AND WHEN NEITHER SOURCE HAS ANSWERED. A page from this build talking to a server that predates
+  // the field, while the list is still in flight, has nothing true to say. Guessing `Generate` and
+  // correcting itself later is the defect, so the press says nothing and offers nothing until it
+  // knows - checked here, where both sources are silent, by stripping the field the way an older
+  // server would and repainting from that record.
+  const unknown = await page.evaluate(cardId => {
+    const saved = state.nodes[cardId].builtin;
+    delete state.nodes[cardId].builtin;
+    state.nodes = { ...state.nodes };
+    render();
+    const b = document.querySelector(`.card[data-id="${cardId}"] [data-generate]`);
+    const reading = { text: b.textContent, disabled: b.disabled };
+    state.nodes[cardId].builtin = saved;
+    state.nodes = { ...state.nodes };
+    render();
+    return reading;
+  }, id);
+  assert.equal(unknown.text, "", "an unknown act is not named");
+  assert.equal(unknown.disabled, true, "and it is not offered");
+  assert.equal((await page.locator(`.card[data-id="${id}"] [data-generate]`).innerText()).trim(), early, "repainting from the real record puts the word back");
+
+  releaseRegistry();
+  // The list landing is observable on the card: the method dropdown gains the type's methods.
+  await page.waitForFunction(cardId => (document.querySelector(`.card[data-id="${cardId}"] [data-field=method]`)?.options.length ?? 0) > 1, id, { timeout: 10000 });
+  await page.unroute("**/api/registry");
+  const late = (await page.locator(`.card[data-id="${id}"] [data-generate]`).innerText()).trim();
+  assert.equal(late, early, `and the word does not change when the list lands: ${JSON.stringify(early)} -> ${JSON.stringify(late)}`);
+
   await card.locator("[data-prompt]").click();
   await card.locator("[data-prompt]").pressSequentially("make a persona");
   await card.locator("[data-prompt]").blur();
-  const id = await card.getAttribute("data-id");
   assert.equal((await workspace()).nodes[id].prompt, "make a persona");
   await useAgent(page, id);
   await card.locator("[data-generate]").click();

@@ -1,5 +1,16 @@
 # Evidence kept outside the tests
 
+## `press-word.md`
+
+[A new card's press names one act](press-word.md) records a defect a supervisor saw on a throttled
+connection: a new card read **Generate** and then became **Make** under the pointer, because the
+word came from `/api/registry` - a request that lands after the card is painted - and the press that
+spends a model was the fallback. The registry response is delayed on purpose (not mocked) and the
+button is read before and after it arrives: `Generate` at 338 ms, `Make` at 452 ms on a card the
+server runs. The page gives the replay command, the four negative controls (including one that was
+invalid and thrown away), and the honest boundary: the browser-free half of the suite ran green, a
+clean full round was not obtained on this host, and the release evidence is still `a1e0bec`.
+
 ## `editable-handoff.md`
 
 [Hand off an editable captions-only short](editable-handoff.md) moves an approved cut and a workspace copy from author to editor. The editor revises one subtitle, recovers the approved bytes without switching the canvas, and plays both downloads with the server stopped. Includes the ordinary launch recipe, replay command, and two sample MP4s.

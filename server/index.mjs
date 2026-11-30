@@ -337,7 +337,14 @@ function freezeSources(workdir, id, sources = []) {
 // The stored status is the last run's outcome; a live run overrides it. A run that
 // the server itself cut off is written to disk as an error at startup, so a card
 // never quietly turns back into a draft after a crash.
-const view = () => ({ workdir, nodes: Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, { ...nodeRecord(id, n), id: Number(id), workdir: existsSync(join(workdir, id)) ? join(workdir, id) : null, status: claimFor(id) ? "running" : (n.status || (n.artifact ? "idle" : "draft")), attempt: claimFor(id) ? attemptDirs.get(slot(workdir, Number(id))) ?? null : null }])) });
+// The registry answers one question each card asks before it is painted - does this press make
+// the artifact here, or spend a model? - and it used to answer it in a second round trip, so the
+// card was painted from the workspace alone and had to guess `Generate`. `builtin` is that answer,
+// carried with the card: the record itself is written by `nodeRecord` and never holds it, so a
+// method that appears or disappears (an installed binary, a renamed method) cannot leave a stale
+// word on disk.
+const builtinFor = n => methodFor(n.type, n.method)?.builtin ?? null;
+const view = () => ({ workdir, nodes: Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, { ...nodeRecord(id, n), id: Number(id), builtin: builtinFor(n), workdir: existsSync(join(workdir, id)) ? join(workdir, id) : null, status: claimFor(id) ? "running" : (n.status || (n.artifact ? "idle" : "draft")), attempt: claimFor(id) ? attemptDirs.get(slot(workdir, Number(id))) ?? null : null }])) });
 const save = () => writeWorkspace(workdir, nodes);
 const emit = event => { const data = `data: ${JSON.stringify(event)}\n\n`; for (const client of clients) client.write(data); };
 const getNode = id => { if (!nodes[id]) throw new Error("Node not found"); return { ...nodes[id], id: Number(id) }; };

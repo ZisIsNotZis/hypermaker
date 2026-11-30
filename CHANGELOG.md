@@ -1,5 +1,68 @@
 # Changelog
 
+## Unreleased — a new card's press names one act, and does not change its mind
+
+A supervisor reloaded the canvas on a throttled connection and watched a brand-new text card read
+**Generate** and then become **Make** under the pointer. Both words described the same press; the
+card simply did not know which one applied. The word came from `/api/registry`, a second request
+that lands after the card is painted, so a card drawn in between fell back to `Generate` - the press
+that spends a model - and corrected itself when the list arrived. Measured in a real browser with
+the *real* registry response held back (only its arrival timed, nothing mocked): one card, one
+method, `Generate` at 338 ms and `Make` at 452 ms. The failure is quiet in the worst way: the first
+word is about money, and a fast reader can press it.
+
+- The server now answers the question with the card. `view()` puts the registry's own verdict on
+each node as `builtin`, derived on every read from `methodFor(type, method)?.builtin ?? null` and
+never written to disk, so an installed binary appearing or a method being renamed cannot leave a
+stale word in the workspace.
+- The canvas reads that field first and the method list second, and returns **nothing** when neither
+knows - a page from this build talking to an older server while the list is still in flight. Silence
+is the point: an unknown act is not named and its press is not offered, rather than guessed and
+corrected. One helper paints the word (`paintPress`), used by the first paint, the method list
+arriving, and every later sync, so the three paths cannot disagree again; the empty card's sentence
+("write a prompt and press …") and the `next … uses` line read the same helper.
+- The guard went into the existing case `double-click creates a card…` in `test/e2e.test.mjs` rather
+than a new file. A new `test(...)` raises the declared suite total from 232 to 234, and
+`test/docs.test.mjs` records why that matters: *"a guard is a check on the prose, not a case
+someone wrote, and the suite total is pinned to a 232/232 receipt."* There is no clean 234-case
+round to pin, so the check rides inside a case that already had a page and a card. It delays
+`/api/registry` with `page.route`, reads the press **before** the list is released, asserts the
+record carries the answer, strips the field the way an older server would and asserts silence, then
+releases and asserts the word does not change.
+- Four negative controls, each red on the intended assertion and green again when restored: the
+exact published page with the new server reads `"Generate"` where `text/plain` is run here; a page
+that consults the record only after guessing reads the same; a page that fills an unknown act with
+`Generate` fails *an unknown act is not named* (`'Generate' !== ''`); and a first attempt at the
+first control was **invalid and was thrown away** - a careless edit left a stray brace, the page
+did not parse, and the case failed at the card count instead of at the word. `node --check` on the
+extracted script is what caught it, and every control since was checked that way first.
+
+What was run, and what it says. **The browser-free half of the suite** (37 files, everything that
+never launches a browser): **169 pass, 0 fail, 12 skipped, 181 cases.** **Files that read the press
+or the card's HTML**: `e2e` 10/10, `versions` 11/11, `revision`, `stop-ui`, `draft-link` all green,
+`docs` 10/10 - the 232 declared cases are unchanged, because the guard went inside a case that
+already existed. **The fix itself**: one card read `Generate` at 338 ms and `Make` at 452 ms before
+the change (real registry response, arrival delayed only), and reads `Make` at the first paint
+after it.
+
+A clean full round was not obtained here, and none is claimed. Three browser/render cases
+(`canvas-publish-checks` ×2, `captions`) fail with `ECONNREFUSED` against their own fixture
+server's port, whose process dies of an unhandled `write EPIPE` while a film renders. The
+**unmodified published commit fails identically** (measured, not inferred), and Remotion renders a
+standalone composition in 7.9 s with libx264 encoding on its own, so this is the environment rather
+than the change - but it is not a green run either, and it is not the `178 pass / 0 fail / 54
+skipped` shape recorded above: nothing was skipped here, because the browser was present. Two
+`first-cut` cases also failed once under load; one of them (`the canvas offers the pace…`, a 30 s
+locator timeout) passed twice in a row on the candidate at ~1 s and passes on the published
+commit; the other (`the film check refuses silence…`, `browser has disconnected`) fails on the
+published commit too, and `scenes-canvas` - which does clear the press-word assertion this change
+touches - hangs rendering a `titlecard` picture on the published commit with the same 247 s
+timeout. The release evidence is still the clean round on `a1e0bec`.
+
+Nothing about the voice was touched, so the negative result a reader deciding whether to accept
+these films still needs stands unchanged: both narrated samples recognize at **WER 0.30**, and no
+listening session has been run on them.
+
 ## Unreleased — a replay page may not print an expectation it does not own
 
 The narrated-handoff page tells a stranger how to check that the fixed replay entry really landed.
@@ -27,13 +90,10 @@ now its *expected result* was something nobody controls.
   warning line, and deleting the two fixed-object lines each turn the suite red with its own
   message, and restoring the page turns it green again. The second control caught a draft of the
   guard that read the warning from the surrounding prose instead of from the block; the third caught
-The whole suite still declares 232 cases; this round changed two documents and one guard, and ran
-it in the branch worktree: **178 pass, 0 fail, 54 skipped** - the 54 are the browser and render
-cases, skipped because no Chromium is installed here. That is not the 232/232 clean round and is not
-reported as one: the clean round on `a1e0bec` remains the release evidence, and this round's product
-paths are unchanged from it. Nothing measured about the product moved, including the negative one a
-reader of the handoff above needs: both narrated samples still recognize at **WER 0.30**, and nobody
-has listened to them.
+  a draft that found the fixed-object check in a *different* block than the one a reader copies.
+  Both would have looked like guards while checking the wrong thing, which is worse than none: this
+  file's own words for it are that a guard which fires on the correct form teaches people to delete
+  guards.
 - Walked as a stranger, not from this worktree: an anonymous `git clone` of the public repository
   into a scratch directory, then the page's block copied verbatim from that clone. It prints the
   current tip, resolves `a1e0bec`, and confirms the checkout descends from it.
