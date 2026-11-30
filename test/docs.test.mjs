@@ -33,7 +33,9 @@ const ID_SCAN = ["README.md", "README.zh-CN.md", "docs/impl.md", "docs/design.md
   "docs/project-status.md", "CHANGELOG.md", "docs/evidence/README.md",
   "docs/evidence/editable-handoff.md", "docs/evidence/narrated-handoff.md",
   "docs/evidence/press-word.md", "docs/evidence/prompt-box-race/receipt-4480.md",
-  "docs/evidence/standalone-handoff.md", "docs/evidence/docs-id-guard/owning-the-list.md"];
+  "docs/evidence/standalone-handoff.md", "docs/evidence/docs-id-guard/owning-the-list.md",
+  "docs/evidence/captions-only.md", "docs/evidence/three-act-story.md",
+  "docs/evidence/three-take-delivery.md"];
 
 // The rest of the documents, recorded rather than left as an absence. A green build cannot tell "read
 // and correct" from "never read", and that ambiguity is what let thirteen evidence pages sit outside
@@ -48,11 +50,14 @@ const ID_SCAN = ["README.md", "README.zh-CN.md", "docs/impl.md", "docs/design.md
 // it - a page of evidence about id resolution should pass the rule it describes. Each claim a list
 // makes is checked, so neither can be padded:
 //
-//   DELIVERED - the page prints the sha256 of a file a reader was handed (a film they downloaded and
-//     played) that was never committed. No clone holds those bytes, so neither rule below could
-//     confirm such a digest, and reading those pages would produce false reds on true statements.
-//     Each digest must be printed by its page and must not be the digest of a committed blob - the
-//     second half is what stops this list being used to excuse a token the guard could settle.
+//   DELIVERED - was: "the page prints the sha256 of a file a reader was handed (a film they downloaded
+//     and played) that was never committed." No clone held those bytes, so neither rule below could
+//     confirm such a digest. On 2026-12-01 that gap was closed instead of recorded - the four films
+//     those three pages hash were committed under `docs/evidence/<page>/`, their bytes verified by
+//     sha256 before and after the copy - so those digests are now ordinary committed-blob digests and
+//     the pages are judged by the same rule as every other page. The list is now a word with nothing
+//     in it, and the assertion below keeps it that way, for the reason measured: see the arm named
+//     in the note under `UNREAD`.
 //
 //   UNREAD - a page that prints backticked ids and is read by nothing here. Named, but it has to be
 //     empty, and the assertion below is what keeps it that way. The five pages here until 2026-12-01
@@ -61,18 +66,19 @@ const ID_SCAN = ["README.md", "README.zh-CN.md", "docs/impl.md", "docs/design.md
 //     failures (49 to 112), and a fabricated full sha256 appended to `press-word.md` left the build
 //     green at 10 pass / 0 fail while they were unread but failed once they were judged. That is the
 //     reason this list is now a word with nothing in it rather than a home for the next unread page:
-//     `DELIVERED` is an exemption a checkout checks, and this one cannot be - "we did not read it" is
-//     not a fact about the tree, so nothing here could tell an honest gap from a page quietly demoted
-//     out of the guard to get it green. Empty it cannot be used. The receipt for this change is not
+//     "we did not read it" is not a fact about the tree, so nothing here could tell an honest gap from
+//     a page quietly demoted out of the guard to get it green. Empty it cannot be used. `DELIVERED`
+//     used to be described as the exemption that "avoids this by being checkable"; that was false, and
+//     measured: moving `press-word.md` out of `ID_SCAN` into `DELIVERED` with an invented digest
+//     appended to the page ran **10 pass / 0 fail**, because its two checks were that the digest is
+//     printed on the page - which that same edit makes true - and that it is not a committed blob's
+//     digest, which is trivially true of hex nobody ever committed. So it excused a token that
+//     resolves to nothing, the exact failure this guard exists for. Committing the real bytes closed
+//     the honest use of the list; the emptiness assertion closes the dishonest one. The receipt for this change is not
 //     listed here, and it was tried both ways: as first written it printed no backticked id and this
 //     case refused to list it, and once it quoted a token that token resolved - so it is neither a gap
 //     nor an exemption, and leaving it out is the measurement rather than a tidier list.
-const DELIVERED = new Map([
-  ["docs/evidence/captions-only.md", ["bfd3ebf8a073d02367b4c840b3966c8a3120d9d1d637ee21258a4bc4f5613ac5"]],
-  ["docs/evidence/three-act-story.md", ["28cc169a1863ed9baa76ee3c3c778220c2cc8a9a8843e553bed59575ab755d37",
-    "d1dceec361723183add55cfa19f3d45376671f00058cc4e00b6d866d25c9be31"]],
-  ["docs/evidence/three-take-delivery.md", ["043b4b6aa6e0afcbdad0dba4d38ef52ea6bf803e7e35f39fa7a1552796b784ba"]],
-]);
+const DELIVERED = new Map([]);
 const UNREAD = [];
 
 // The number the documents are allowed to state. Counted the same way `npm test`
@@ -614,6 +620,15 @@ test("every relative link in the public documents points at a file that exists",
         `DELIVERED calls ${digest} unconfirmable, but it is the sha256 of a committed blob, so it can be confirmed and this exemption hides a real check`);
     }
   }
+  // And, like `UNREAD`, it has to be empty. The loop above is vacuous on an empty map, so without this
+  // line the closure that committed the films could be undone by one entry and nothing would say so.
+  // The reason is measured rather than argued: with `press-word.md` moved out of `ID_SCAN` and into
+  // `DELIVERED` carrying an invented digest appended to the page, the suite ran 10 pass / 0 fail.
+  // A page that has just failed the id rule can be made green again by calling it delivered. A future
+  // page that genuinely cannot be read has to extend this assertion with its reason, which is a
+  // decision in a diff instead of a word.
+  assert.deepEqual([...DELIVERED], [],
+    `DELIVERED is no longer an allowed state; these pages are excused from the id rule while the exemption excuses any hex at all: ${[...DELIVERED.keys()].join(", ")}`);
   // An `UNREAD` page has to print something, or the list would name files that leave nothing unjudged
   // and "unread" would stop meaning "a gap" and start meaning "blank".
   for (const name of UNREAD) {
