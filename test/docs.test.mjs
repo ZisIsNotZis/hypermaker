@@ -476,18 +476,32 @@ test("every relative link in the public documents points at a file that exists",
   // unreachable commit can still hold a perfectly real file, and a reader who clones cannot run it.
   const reachableCommits = execFileSync("git", ["rev-list", "--all"], { maxBuffer: 1 << 28 })
     .toString("utf8").split("\n").filter(Boolean);
+  // The scan set is deduped, and the two faults a scan set can have are kept apart here.
+  // `docs` above already ends with `docs/evidence/README.md` and the id guard appended it again,
+  // so every token in that file was judged twice and one failure printed twice - six mentions of
+  // the same line where three belong. Judging a document twice is not extra proof; it only reads
+  // like corroboration. Deleting the second name fixes that and opens the worse fault, which was
+  // measured: with the file dropped from the set and a fabricated id added to it, this case ran
+  // green, exit 0. So the union stays explicit and is asserted to contain the file, and `judged`
+  // records what the loop actually looked at, so a shorter scan set cannot pass by checking less
+  // than it claims to.
   const unresolved = [];
-  for (const name of [...docs, "docs/evidence/README.md"]) {
+  const scanned = new Set();
+  const judged = [];
+  for (const name of new Set([...docs, "docs/evidence/README.md"])) {
+    scanned.add(name);
     const text = doc(name);
     const lineOf = index => text.slice(0, index).split("\n").length;
     for (const m of text.matchAll(AT_PATH)) {
       const [, sha, path] = m;
+      judged.push(`${name}\u0000${m.index}\u0000${m[0]}`);
       const commits = reachableCommits.filter(c => c.startsWith(sha));
       if (commits.some(c => resolved(["cat-file", "-e", `${c}:${path}`]))) continue;
       unresolved.push(`${name}:${lineOf(m.index)} \`${sha}:${path}\``);
     }
     for (const m of text.matchAll(IDENTITY)) {
       const token = m[1];
+      judged.push(`${name}\u0000${m.index}\u0000${m[0]}`);
       if (reachable.some(oid => oid.startsWith(token))) continue;
       if (trackedDigests.has(token) || [...trackedDigests].some(d => d.startsWith(token))) continue;
       unresolved.push(`${name}:${lineOf(m.index)} \`${token}\``);
@@ -495,6 +509,22 @@ test("every relative link in the public documents points at a file that exists",
   }
   assert.deepEqual(unresolved, [],
     `these ids are printed as things a reader can look up, but none of them is an object reachable from a ref here and none is the sha256 of committed bytes: ${unresolved.join(", ")}`);
+  // Coverage, stated rather than assumed. `docs` is the *link* test's list and this loop borrows
+  // it; an edit there for an unrelated reason could shorten it, and this case would then judge
+  // fewer documents while still passing. That is not hypothetical: the arm that removed the
+  // evidence index from the set, with a fabricated id in it, ran green.
+  assert.ok(scanned.has("docs/evidence/README.md"),
+    "the evidence index is not in the id guard's scan set, so ids printed there are never looked up");
+  // Being in the set is not enough if the file holds nothing to read: the ids in it have to be
+  // present and judged, or the coverage assertion above is satisfied by an empty page.
+  assert.ok(judged.some(j => j.startsWith("docs/evidence/README.md\u0000")),
+    "the evidence index contributed no backticked id to the guard, so including it proved nothing");
+  // One judgement per token. The union used to name the evidence index twice, which duplicated
+  // every failure string from that file - three arms above showed 6 mentions where 3 belong -
+  // and duplication reads like corroboration when it is only the same check run twice.
+  const repeats = judged.filter((j, i) => judged.indexOf(j) !== i);
+  assert.deepEqual([...new Set(repeats)], [],
+    `the same id was judged more than once, so its failure would be reported twice: ${[...new Set(repeats)].map(j => j.split("\u0000")[0]).join(", ")}`);
   // The guard is only as good as the two sides it compares against, and both are read from this
   // checkout. If either came back empty the loop above would have been satisfied by a vacuous
   // "nothing to compare", so each half has to prove it had something to work with.
