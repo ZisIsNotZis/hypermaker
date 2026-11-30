@@ -218,7 +218,13 @@ Two honest gaps a first-time user will meet:
   evidence of the fix is targeted runs, not a full round: one card read `Generate` at 338 ms and
   `Make` at 452 ms before it, the press and the record are guarded by cases folded into existing
   counted ones (the declared total stays 232), and each guard was proven red on its own assertion.
-  The browser case that now reads both shapes of the record has **not** been run in a browser here.
+  The browser case that now reads both shapes of the record **has run in a browser** since (headless
+  Chrome 149, the published bytes): it failed on its own fixed 150 ms sleep first, the pre-change
+  commit fails the same way, and with that sleep replaced by a wait on the card it passes; restoring
+  only the page's old two-way line makes it fail at `null`. The whole `e2e` file is **10 pass, 0 fail**
+  with the browser. It is not a green suite: `versions`, `revision`, `stop-ui` and `draft-link` give
+  14 pass / 1 fail (one `versions` case about kept takes, outside this path and left open), and the
+  browser/render cases named above still fail as they do on the published commit.
   A full round on the tree as it stands is owed; what is also unmeasured is a person's judgment of
   the narration. [The narrated handoff evidence](evidence/narrated-handoff.md#全套回归) separates
   the historical round, what the fix actually ran, and what is still open. [The narrated handoff evidence](evidence/narrated-handoff.md#全套回归) carries
