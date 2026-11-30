@@ -103,17 +103,31 @@ The declared total stays 232.
   file was then restored byte-identically (`08e2639d…`). The 232 declared cases are unchanged, and
   `versions`+`revision`+`stop-ui`+`draft-link` are 15/15 with `docs` and `html-syntax` added for a
   29/29 sweep.
-- **The measurement behind those two bullets is in the tree, six files, no scratch directory.**
-  `docs/evidence/prompt-box-race/` holds the account (`receipt-4480.md`, sha256 `aadf246c…`; a file cannot carry its own hash, so it is stated here), the
-  four race arms that produced those numbers (`race-prefix-hold.json` `f11a7bba…` — the red,
-  verbatim; `race-prefix-none.json` `7fb029bb…`; and the same pair on the fixed page,
-  `80ba7067…` and `46f982bb…`), and the guard's own two runs (`guard-inline-reverted.log`
-  `02163d4f…` red, `guard-inline-fixed.log` `af864e53…` green) — with the pre-fix page beside them
-  (`8c1f1418…`, byte-identical to `aa70764:public/index.html`). The reverted log's stack frame
-  points at `test/versions.test.mjs:471`, which is the committed assertion, so the red is
-  checkable rather than quoted. The seven probe scripts that produced the JSONs are deliberately
-  not committed: the guard is the part that repeats and it ships with the fix. Those two `.log`
-  files fall under this file's `*.log` ignore rule and were added by explicit path.
+- **The measurement behind those two bullets is in the tree, with no scratch directory to expire.**
+  `docs/evidence/prompt-box-race/` holds the account (`receipt-4480.md`), the race arms that
+  produced those numbers (`race-prefix-hold.json` — the red, verbatim; `race-prefix-none.json`;
+  and the same pair on the fixed page, `race-postfix-hold.json` and `race-postfix-none.json`),
+  the guard's own runs (`guard-inline-reverted.log` red, `guard-inline-fixed.log` green), and the
+  pre-fix page beside them (`index.before-fix.html`, byte-identical to `aa70764:public/index.html`).
+  The reverted log's stack frame points at `test/versions.test.mjs:471`, which is the committed
+  assertion, so the red is checkable rather than quoted. The probe scripts that produced the JSONs
+  are deliberately not committed: the guard is the part that repeats and it ships with the fix.
+  Those `.log` files fall under this file's `*.log` ignore rule and were added by explicit path.
+  The pinned values are sha256 digests, which git does not print for you: `git hash-object`
+  gives a different (sha1) number. Recompute any of them, including this receipt's own, straight
+  from the commit with `git show 0cbd8a6:docs/evidence/prompt-box-race/receipt-4480.md | sha256sum`
+  — that one prints `aadf246c5c357a1825d393e76f1566357cc7ca1307527a6c958bcccfd803e011` — and swap
+  in another file name for the rest. The receipt's own hash is stated here rather than in the
+  receipt because a file cannot contain the digest of itself.
+- **One sentence in `0ec4147`'s commit message no longer holds, and history is not rewritten to
+  hide it.** That message closes: *"The probe scripts and the run logs behind the paragraphs above
+  were not committed and remain only with this round's scratch evidence."* Both halves are out of
+  date. The guard's two run logs are committed in `0cbd8a6`, and the scratch directory that
+  sentence points at was removed after they landed. What stands in their place is the directory
+  described in the bullet above — the race arms, the guard's runs and the pre-fix page, at the
+  paths named there — while the probe scripts themselves are still deliberately out of the tree,
+  because the guard, not the scaffold, is the part that repeats. Read `0ec4147` as what the tree
+  held when it was written, and read `0cbd8a6` plus this section for what is true now.
 - **Two receipts on the press-word page were wrong, and both are fixed there.**
   (1) The `678.91 ms` pass printed on that page came from `62afa81`, whose `test/e2e.test.mjs` is blob
   `0a412344ba85d62cc43c29417bb971b98398a1d7` - a test that strips `builtin` with `delete` alone and
