@@ -204,15 +204,19 @@ listening session has been run on them.
 
 The docs id guard read its scan set from another case: `docs` was the relative-link test's list, and
 the guard appended `docs/evidence/README.md` to it. So its coverage was a side effect of a list kept
-for a different reason, and two faults fell out of that. The index was named twice, so its four ids
-were judged twice. Removing the duplicate opened the worse one: with the page dropped from the set
-and a fabricated id added to it, the case ran **green, exit 0**. Two of the three ways to shorten the
-set passed - editing the link list alone, or the guard's own entry alone, each exited 0.
+for a different reason. The index stood in `docs` and was appended again, so it was named twice -
+but a `Set` over that list already deduped it, and the ids were judged once at the commit this
+replaces. What remained was worse: with the page dropped from the set and a fabricated id added to
+it, the case ran **green, exit 0**. Two of the three ways to shorten the set passed - editing the
+link list alone, or the guard's own entry alone, each exited 0.
 
 - `ID_SCAN` is now a literal in `test/docs.test.mjs`, and the link test copies it. **The judged
 tokens did not change**, and that is a diff rather than a claim: both versions were instrumented to
-fail with `JSON.stringify(judged)` and the arrays compared - 49 judgements, 49 distinct, on both
-sides, with `only-in-old=[]` and `only-in-new=[]`. Only the ownership of the list moved.
+fail with `JSON.stringify(judged)` and the arrays compared - 49 judgements over 30 distinct
+`(page, token)` pairs on both sides, the same pair set, with `only-in-old=[]` and `only-in-new=[]`.
+The unit is the pair, not the offset: the `CHANGELOG` section below this one pushes every id after it
+to a new character offset without changing any token, and an offset diff would report that as
+sixteen changes in an unchanged set.
 - Every markdown page in the checkout is now classified before any id is judged: in `ID_SCAN`,
   carrying digests no clone can confirm (`DELIVERED`, checked to be printed on that page *and* to not
   be the digest of any committed blob), printed ids read by nothing here (`UNREAD`, each checked to
@@ -234,13 +238,23 @@ sides, with `only-in-old=[]` and `only-in-new=[]`. Only the ownership of the lis
   attempt at the exemption controls put a page in `DELIVERED` while it was already in `UNREAD`, so it
   failed on "in both lists" and never reached the check; a second used a digest that was not printed
   on its page and stopped one step early. Their logs are not published, because a red that proves a
-different assertion is how a negative control stops being one. Verbatim messages, the judged arrays
+  different assertion is how a negative control stops being one. Verbatim messages, the judged arrays
   and the old-structure arms are in `docs/evidence/docs-id-guard/owning-the-list.md` and its logs.
+- Two git traps cost this slice time, both of them silent. `git checkout -- .` inside an arm script
+  destroys uncommitted work - it did, twice - so an arm script snapshots its artifact outside the
+  repo and restores from there. And `git worktree add` checks out a **detached** HEAD, so a commit
+  made there leaves the named branch where it was, and a bundle pushed from it carries the old tip.
+  The one check that catches both is `git rev-parse master` compared with what the remote reports.
 - The declared total is unchanged at 232 - no `test(...)` was added. `node --test test/docs.test.mjs`
   is 10 pass / 0 fail, the same ten cases as before, and `npm test` is 178 pass / 54 skipped / 0 fail
   on the committed tree.
 
 The limit is stated rather than papered over: five evidence pages print ids that resolve in a clean
+clone and are still unread, because moving them in would change the judged set this change holds
+fixed. The digests in `DELIVERED` are recorded as exemptions and can never be confirmed from a
+checkout. After this slice the guard can read one page too few only if a person names that page in
+`UNREAD` or records its digests in `DELIVERED` - an edit to this file that shows up in a diff.
+
 clone and are still unread, because moving them in would change the judged set this change holds
 fixed. The digests in `DELIVERED` are recorded as exemptions and can never be confirmed from a
 checkout. After this slice the guard can read one page too few only if a person names that page in

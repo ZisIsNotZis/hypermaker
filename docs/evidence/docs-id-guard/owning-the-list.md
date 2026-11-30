@@ -6,12 +6,15 @@ from another case: `docs` was the *relative-link* test's list, and the guard app
 `docs/evidence/README.md` to it. So the guard's coverage was a side effect of a list kept for a
 different reason.
 
-That produced two faults, both measured before this change:
+That left two faults, one of them live at the commit this replaces:
 
-- The evidence index was in `docs` **and** appended, so its four ids were judged twice. A bad id
-  would have occupied two entries in `unresolved` instead of one.
-- Removing the duplicate opened the worse fault: with the page dropped from the set and a fabricated
-  id added to it, the case ran **green, exit 0**. The stop was one assertion naming that one file.
+- The evidence index was in `docs` **and** appended, so the two lists had to agree. Its ids were
+  *not* judged twice: the loop took the union through a `Set`, which deduped them, so at the commit
+  this replaces four ids were looked up once. The duplication had been a real fault in an earlier
+  round - the old file's own comment records that round measuring six mentions where three belong -
+  and that `Set` ended it. So this bullet is how a page could leave the guard, not a live duplicate.
+- The fault that *was* live: with the page dropped from the set and a fabricated id added to it, the
+  case ran **green, exit 0**. The stop was one assertion naming that one file.
 
 This slice changes who owns the list and nothing else. `ID_SCAN` is a literal in the same file; the
 link test now copies it (`const docs = [...ID_SCAN]`) instead of lending it out.
@@ -33,20 +36,37 @@ onlyOld=[]
 49 judgements on both sides, over the same 30 `(page, token)` pairs, with nothing added and nothing
 removed. The unit is the pair and not the triple: this slice also added a section to `CHANGELOG.md`,
 so every id below that insert has a different character offset while being the same id in the same
-page. Comparing offsets would have reported ~20 false differences in `CHANGELOG.md` and made an
-unchanged set look changed - which is why the pair is the honest unit here. The three files beside
-this page are one judgement per line, `page | offset | token`: `judged-old.txt` from the committed
-the commit before this slice (the last line of the old dump names it), `judged-new.txt` from the
-restructured file before the `CHANGELOG` entry existed, and
-`judged-final.txt` from the tree this page ships in. Sorted, `judged-old.txt` and `judged-new.txt`
-are **identical**, line for line - the whole list, offsets included - because at that point no
-document had been edited. `judged-final.txt` differs from it only in seven `CHANGELOG.md` offsets,
-which is the section this slice added; the tokens on those seven lines are the same ones.
+page. Comparing offsets reports nine changed lines in `CHANGELOG.md`, every one the same token moved
+by 5,078 characters - an unchanged set looking changed, which is why the pair is the honest unit. The three files beside
+this page are one judgement per line, `page | offset | token`, and each one can be re-derived:
+re-run the two patterns over the seven pages as that commit holds them, sort by page then offset, and
+the file comes back byte for byte. `judged-old.txt` is the commit before this slice.
+`judged-new.txt` is the restructured test with no document edited yet, which is why its pages are
+byte-identical to the old ones and the two dumps are identical line for line, offsets included.
+`judged-final.txt` is the tree that ships this page, and the caption was wrong about that at first - see
+below.
 
-Both sides are 49 distinct out of 49 judgements, so there is no duplicate on either side: the
-previous slice already removed the one that existed, and this slice does not reintroduce it. The
-duplicate check below therefore no longer guards a live fault, which is why the section on the three
-assertions says so rather than describing it as if it still caught one.
+One correction, because the first published caption was false. `judged-final.txt` was not the shipped
+tree's list: the same extraction was re-run over all 145 commits reachable from any ref and **none**
+reproduced the file, so its caption named a provenance no clone could check - and a number nobody
+could reproduce is not evidence. What it was taken from is not something I can now establish, and
+guessing would repeat the fault. It is regenerated from the shipped tree for this commit, and the
+numbers on it are measured: it differs from
+`judged-new.txt` on nine lines, all in `CHANGELOG.md`, and on five distinct tokens, every one of them
+already present in the new dump at a different offset. That is exactly the argument for the pair
+as the unit - an offset diff calls this a changed set. The test of a receipt is whether a reader
+can regenerate it: `judged-old.txt` and `judged-new.txt` both come back byte for byte from
+the seven pages of the commit before this slice, and this file from the tree it ships in.
+
+The repeat check keys on `page, offset, token`, which is unique by construction - two matches
+cannot share an offset - so the only way it can fire is the same *page* being walked twice, and the
+classification now refuses that outright. It is therefore a guard on a future edit rather than on
+the data, and an earlier draft of this paragraph called the set "49 distinct out of 49", which was
+true and proved nothing: distinctness of the triple is a property of how the array is built, not a
+measurement. The pair is where a real duplicate would show, and 19 pair repeats exist legitimately -
+the same token cited in several sentences - so a pair-keyed assertion would red on true pages. That
+is why the check stays on the triple and why the section on the three assertions says it no longer
+guards a live fault.
 
 ## The two D arms, verbatim
 
@@ -98,12 +118,13 @@ what each one now defends against:
    satisfies every other assertion in the file vacuously, so the guard would prove nothing about its
    own reason for existing while staying green. Measured: replacing the index with a stanza-less
    heading reds on this and nothing else.
-3. **"the same id was judged more than once"** - *kept, and its status changed.* It used to catch a
-   live duplicate (the index was named twice). The classification below now makes a duplicate
-   impossible - a page in two lists is refused outright - so this asserts a property the structure
-   already guarantees. It stays because the count is cheap and it names the failure the *log* cannot:
-   node's reporter prints an entry more than once per run, so a log count would overstate a real
-   duplicate rather than measure it.
+3. **"the same id was judged more than once"** - *kept, and its status changed twice over.* It did not
+   catch the named-twice index at the commit this replaces, because that union went through a `Set`; the
+   fault had been real one round earlier and the `Set` is what ended it. Then the classification here
+   made a same-page duplicate impossible anyway, since a page in two lists is refused outright. So it
+   now asserts a property the structure guarantees, and it stays for the thing the *log* cannot do: node's
+   reporter prints an entry more than once per run, so a log count would overstate a duplicate instead
+   of measuring it - and when this check does fire, the message names the file rather than a count.
 
 ## Every page is classified, so "unread" is a number, not an absence
 
@@ -202,3 +223,15 @@ npm test                             232 declared / 178 pass / 54 skipped / 0 fa
 
 The declared total is unchanged: no `test(...)` was added. Both numbers come from the committed
 tree at the branch tip, and the full suite was run once on that tree.
+
+## Two git traps, recorded in the tree
+
+Both cost this slice time and neither failed loudly.
+
+- `git checkout -- .` inside an arm script destroyed uncommitted work, twice - once the arm's own artifact
+  and once the fix being measured. An arm script now snapshots the artifact to a path outside the repo
+  and restores from there; reverting the tree is never the arm's cleanup step.
+- `git worktree add` checks out a **detached** HEAD. A commit made there succeeds and leaves the named
+  branch where it was, so a bundle or a push carries the old tip while the receipt says otherwise. The
+  check that catches it is `git rev-parse master` compared with what the remote reports, after every
+  push rather than before.
