@@ -70,11 +70,39 @@ The declared total stays 232.
   double-click sites now use one helper that waits for the card count. Without a browser the same
   file is 0 pass / 10 skipped - so an earlier "`e2e` 10/10" in this entry was describing skips; the
   page now says which of those files skip and which pass.
-- **One red was found and is left open rather than explained away.** With the browser, `versions`,
-  `revision`, `stop-ui` and `draft-link` give 14 pass / 1 fail. The failure is `two takes get
+- **One red was found and is now explained, with the mechanism measured.** With the browser,
+  `versions`, `revision`, `stop-ui` and `draft-link` gave 14 pass / 1 fail: `two takes get
   different version numbers, and the canvas survives the render`, reading `keptTitle` as
-  `asked for: first take` where it expects `asked for: second take`. Nothing in this change touches
-  versions or kept takes, and it is named here so the next reader need not find it alone.
+  `asked for: first take` where it expects `asked for: second take`. Nothing in this change touched
+  versions or kept takes, so it was named rather than explained away - and re-running it showed why
+  it could not be settled that way. On this host it is green: 3 isolated runs, the same case in the
+  four-file shape, and 24 consecutive repeats (0 red). The test file, the page and the server are
+  byte-identical from `3778d82` to `aa70764` (`153ac47…`, `9c7fb8fe…`, `2348cb25…`), so it is not
+  something this round introduced.
+- **What the red actually was: a repaint snapshot that arrives after the person's edit.** The press
+  sends the box's text (`function generate`), and `sync()` rewrites that box from the record whenever
+  it is not focused. A `/api/workspace` reply issued *before* an edit and delivered *after* it
+  therefore puts the old words back, the next press sends them, and the run is recorded as asked for
+  something it was not - which is exactly the last-line value the red showed, with every assertion
+  before it passing. Measured both ways rather than argued: on the published page, applying a
+  snapshot fetched before the edit reproduces the failure verbatim (presses `[first take, first
+  take]`, `keptTitle` `asked for: first take`); with the fix, the same delivery keeps `second take`
+  and the press sends it. A re-fetch of the *current* state, by contrast, changes nothing - so the
+  variable is when the snapshot was asked for, not when it was applied.
+- **The fix is in the page, where the defect was.** A snapshot now carries the time it was
+  requested, and each card remembers what its person typed and when; a snapshot older than the
+  person's last edit may neither overwrite their words nor leave a stale rewrite in place. The
+  server needed no change - replaying the same API sequence shows `promptUsed` correct at every step.
+  One condition, reversible in one line, with the pre-fix page kept beside this entry at
+  `docs/evidence/prompt-box-race/index.before-fix.html` (sha256 `8c1f1418…`, byte-identical to
+  `aa70764:public/index.html`).
+- **A guard that really goes red, added inside the case rather than beside it.** A new `test(...)`
+  would raise the declared total from 232, and `test/docs.test.mjs` pins that number; so the check
+  sits at the end of the case it belongs to. Green on the fix; with only the one condition reverted
+  it fails on its own assertion (`actual: 'first take'`, `expected: 'a fourth thought'`), and the
+  file was then restored byte-identically (`08e2639d…`). The 232 declared cases are unchanged, and
+  `versions`+`revision`+`stop-ui`+`draft-link` are 15/15 with `docs` and `html-syntax` added for a
+  29/29 sweep.
 - **Two receipts on the press-word page were wrong, and both are fixed there.**
   (1) The `678.91 ms` pass printed on that page came from `62afa81`, whose `test/e2e.test.mjs` is blob
   `0a412344ba85d62cc43c29417bb971b98398a1d7` - a test that strips `builtin` with `delete` alone and

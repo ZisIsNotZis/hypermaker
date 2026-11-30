@@ -38,7 +38,23 @@ const saveAs=x=>{const name=shown(x)||'artifact',v=badge(x);if(!v)return name;co
 // away: the Generate button's word and the kind line on every card are read from it, and both are
 // questions about the method rather than about the run.
 const methods=t=>registry.then(r=>{state.methods=r.methods||{};return r.methods[t]||[]});const safe=fn=>fn().catch(e=>console.error(e));
-async function api(path,data){const method=path==='/api/node'?(data.id==null?'POST':'PATCH'):'POST';const r=await fetch(path,{method,headers:{'content-type':'application/json'},body:JSON.stringify(data)}),x=await r.json();if(x.error)throw Error(x.error);apply(x);return x}async function load(){apply(await(await fetch('/api/workspace')).json())}function apply(x){Object.assign(state,x);render()}
+async function api(path,data){const method=path==='/api/node'?(data.id==null?'POST':'PATCH'):'POST';const r=await fetch(path,{method,headers:{'content-type':'application/json'},body:JSON.stringify(data)}),x=await r.json();if(x.error)throw Error(x.error);apply(x);return x}async function load(){const askedAt=Date.now(),x=await(await fetch('/api/workspace')).json();x.askedAt=askedAt;apply(x)}
+// A snapshot describes the moment it was *asked for*, not the moment it arrives. Two
+// repaints can be in flight at once - the completion of a run and the reply to a blur -
+// and the slower one wins over the newer one. That is how a card ends up showing what it
+// used to hold: a person typed a new instruction, a snapshot taken before the edit landed
+// after it, and the box was rewritten with the old words. The next press then sent them,
+// and the take was recorded as having been asked for something it was not.
+//
+// So the record carries the time of the request that produced it, and a card's own edit
+// remembers what the person typed and when. Neither alone is enough: ordering by arrival
+// time still lets the late one win, and ordering by request time still lets a snapshot
+// issued *before* the keystroke overwrite it. The rule is that a snapshot asked for before
+// the person's last edit may not overwrite their words.
+const typed=new Map();
+function noteTyped(id,value){typed.set(+id,{value,at:Date.now()})}
+let snapshotAskedAt=Infinity;
+function apply(x){snapshotAskedAt=x.askedAt??Infinity;Object.assign(state,x);render()}
 // The card the person touched last is drawn in front; this survives server refreshes
 // so a covered card can be picked up from its exposed edge and then used normally.
 const stacking={next:1};
@@ -588,7 +604,7 @@ function fillMethodNotice(e,n,ms){const m=ms.find(x=>x.id===n.method);const hint
 function sync(e,n){if(n.status==='running'&&!n.notice)clearNotice(e);if(e.querySelector('.title').textContent!==(shown(n.artifact)||'New node'))e.querySelector('.title').textContent=shown(n.artifact)||'New node';const m=e.querySelector('.meta');const want=`#${n.id} ${badge(n.artifact)?('v'+badge(n.artifact)+' '):''}${n.status}`;if(m.textContent!==want)m.textContent=want;const c=e.querySelector('[data-cancel]');c.hidden=n.status!=='running';c.disabled=n.status!=='running';// The button's word follows the method, because the act it performs does: a built-in card is made
 // here and an agent card spends a model. A person should not have to read the guide to know which
 // press costs an account.
-paintPress(e,n);const local=e.querySelector('[data-edit-script]');local.hidden=!(n.type==='text'&&n.method==='two-act'&&(n.artifact||n.error)&&n.status!=='running');local.textContent=n.artifact?'Edit script locally':'Write script locally';const ta=e.querySelector('[data-prompt]');promptHint(ta,n);if(ta!==document.activeElement&&ta.value!==(n.prompt||''))ta.value=n.prompt||'';const g=e.querySelector('[data-generate]');g.disabled=n.status==='running'||isSupplied(n)||!e.querySelector('[data-field=method]').value||makeLabel(n)===null;e.querySelector('[data-download]').disabled=!n.artifact;materialControls(e,n);syncPictureOrder(e,n);const ul=e.querySelector('.used-slot');if(ul){const want=used(n);if(ul.innerHTML!==want)ul.innerHTML=want}const nx=e.querySelector('.next-slot');if(nx){const want=next(n);if(nx.innerHTML!==want)nx.innerHTML=want}const sl=e.querySelector('.sources-slot');if(sl){const want=sources(n);if(sl.innerHTML!==want)sl.innerHTML=want}const nl=e.querySelector('.narration-slot');if(nl){const want=narration(n)+filmLine(n);if(nl.innerHTML!==want)nl.innerHTML=want}// The pace box is an input a person types in, so it is rebuilt only when the take under it
+paintPress(e,n);const local=e.querySelector('[data-edit-script]');local.hidden=!(n.type==='text'&&n.method==='two-act'&&(n.artifact||n.error)&&n.status!=='running');local.textContent=n.artifact?'Edit script locally':'Write script locally';const ta=e.querySelector('[data-prompt]');promptHint(ta,n);const mine=typed.get(+n.id);if(ta!==document.activeElement){if(mine&&snapshotAskedAt<mine.at){if(ta.value!==mine.value)ta.value=mine.value}else if(ta.value!==(n.prompt||''))ta.value=n.prompt||''}const g=e.querySelector('[data-generate]');g.disabled=n.status==='running'||isSupplied(n)||!e.querySelector('[data-field=method]').value||makeLabel(n)===null;e.querySelector('[data-download]').disabled=!n.artifact;materialControls(e,n);syncPictureOrder(e,n);const ul=e.querySelector('.used-slot');if(ul){const want=used(n);if(ul.innerHTML!==want)ul.innerHTML=want}const nx=e.querySelector('.next-slot');if(nx){const want=next(n);if(nx.innerHTML!==want)nx.innerHTML=want}const sl=e.querySelector('.sources-slot');if(sl){const want=sources(n);if(sl.innerHTML!==want)sl.innerHTML=want}const nl=e.querySelector('.narration-slot');if(nl){const want=narration(n)+filmLine(n);if(nl.innerHTML!==want)nl.innerHTML=want}// The pace box is an input a person types in, so it is rebuilt only when the take under it
 // changed - not on every refresh. Replacing it while it has focus throws away the number being
 // typed and the caret with it, which is the same class of bug as the prompt box losing focus
 // when a card syncs.
@@ -614,8 +630,8 @@ function bind(e,n){
   promptHint(ta,n);
   e.querySelectorAll('select').forEach(x=>x.onchange=()=>changeField(n,x));
   let typing=null;
-  ta.oninput=()=>{raise(n.id);const val=ta.value;if(nodeAt(n.id))nodeAt(n.id).prompt=val;clearTimeout(typing);typing=setTimeout(()=>safe(()=>api('/api/node',{id:n.id,prompt:val})),300)};
-  ta.onblur=()=>{raise(n.id);clearTimeout(typing);const val=ta.value;if(nodeAt(n.id))nodeAt(n.id).prompt=val;safe(()=>fetch('/api/node',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({id:n.id,prompt:val})}).then(()=>load()))};
+  ta.oninput=()=>{raise(n.id);const val=ta.value;noteTyped(n.id,val);if(nodeAt(n.id))nodeAt(n.id).prompt=val;clearTimeout(typing);typing=setTimeout(()=>safe(()=>api('/api/node',{id:n.id,prompt:val})),300)};
+  ta.onblur=()=>{raise(n.id);clearTimeout(typing);const val=ta.value;noteTyped(n.id,val);if(nodeAt(n.id))nodeAt(n.id).prompt=val;safe(()=>fetch('/api/node',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({id:n.id,prompt:val})}).then(()=>load()))};
   const orderSlot=e.querySelector('.picture-order-slot');
   orderSlot.onclick=async event=>{
     const button=event.target.closest('[data-picture-move]');

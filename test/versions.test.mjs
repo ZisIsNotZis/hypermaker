@@ -450,6 +450,25 @@ if (out) writeFileSync(out, JSON.stringify({ prompt: asked, script: null, artifa
     assert.equal(back.promptInBox, "first take", "going back puts the words that made it back in the box");
     assert.equal(back.askedFor, null, "so there is nothing left to warn about");
     assert.equal(back.keptTitle, "asked for: second take", "and the other take still carries its own");
+
+    // A repaint is a snapshot of a moment, and two can be in flight at once: the reply to a
+    // blur, and the repaint a run's completion triggers. When the older one lands last, the
+    // card used to be rewritten with the words it held *before* the person typed - the box
+    // showed the old instruction, the next press sent it, and the take was recorded as
+    // having been asked for something it was not. This case was first seen as that red: the
+    // line above reading the first take's words, with every other assertion passing.
+    //
+    // So: take a real snapshot now, type, then deliver the snapshot as if it had been slow.
+    // It is fetched by the browser (not hand-written) and carries the issue time the page
+    // stamps, which is exactly what a late reply carries.
+    await page.evaluate(() => { window.__older = (async () => { const at = Date.now(), x = await (await fetch('/api/workspace')).json(); x.askedAt = at; return x; })(); });
+    await page.fill(`${sel} [data-prompt]`, "a fourth thought");
+    await page.locator(`${sel} [data-prompt]`).blur();
+    await page.waitForTimeout(400);
+    assert.equal((await read()).promptInBox, "a fourth thought");
+    const heldPrompt = await page.evaluate(async () => { const x = await window.__older; apply(x); return x.nodes[Object.keys(x.nodes)[0]].prompt; });
+    assert.equal(heldPrompt, "first take", "the held snapshot really is older than what the person typed");
+    assert.equal((await read()).promptInBox, "a fourth thought", "an older snapshot landing late does not put the old words back in the box");
     assert.deepEqual(errors, [], `no page errors, got ${errors.join(" | ")}`);
   } finally {
     await page.close();

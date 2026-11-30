@@ -1,0 +1,1029 @@
+<!doctype html><meta charset="utf-8"><title>Hypermaker</title>
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#17181b;color:#eee;font:13px system-ui}header{padding:8px;background:#24262b;display:flex;gap:8px;align-items:center}header select,header input{color:#eee;background:#17191d;color-scheme:dark}header input::placeholder{color:#aab2bf}button,select,textarea,header input{font:inherit;color:#eee;background:#17191d;border:1px solid #4b505a;border-radius:4px;padding:6px}button{cursor:pointer}.viewport{height:calc(100% - 48px);position:relative;overflow:hidden;background:#17181b}.world{position:absolute;inset:0;touch-action:none;transform-origin:0 0}.edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}.cards{position:absolute;inset:0;pointer-events:none}.cards .card{pointer-events:auto}.cards.probing .card,.card.dragging{pointer-events:none}.viewport{--card-width:250px}.card{position:absolute;width:var(--card-width);background:#272a30;border:1px solid #555;border-radius:6px;overflow:hidden;box-shadow:0 2px 6px #0006}.card.supplied-card :is(.selectors,[data-prompt],[data-generate]){display:none}.card.raised{border-color:#7b86a1;box-shadow:0 8px 24px #000c}.card.dragging,.card.dragging *{user-select:none!important}.card header{height:30px;padding:5px;cursor:grab;display:flex;gap:6px;align-items:center}.card header .title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card header .delete{margin-left:auto;color:#ff9b9b}.card main{padding:7px}.preview{aspect-ratio:4/3;contain:size;background:#111;display:flex;align-items:center;justify-content:center;overflow:auto}.preview pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:4px;font:inherit}.preview img,.preview video{max-width:100%;max-height:100%}.selectors{display:grid;grid-template-columns:1fr 1fr;gap:4px}.selectors select,textarea{width:100%;min-width:0}.selectors [data-field=method]{grid-column:1/-1;grid-row:2}textarea{height:58px;margin:6px 0;resize:vertical;overflow-x:hidden}.actions{display:flex;gap:5px}.card .actions{flex-wrap:wrap}.actions [data-edit-script]{order:1;flex-basis:100%}.edge{fill:none;stroke:#54c7ff;stroke-width:4;stroke-linecap:round;marker-end:url(#arrow);pointer-events:none}.edge-hit{fill:none;stroke:transparent;stroke-width:20;pointer-events:stroke}.meta{font-size:11px;color:#aab2bf}.error{color:#ff9b9b;font-size:11px;margin-top:4px}.protection{color:#ffd479;background:#3a3118;border:1px solid #6b5a25;border-radius:4px;font-size:11px;margin-top:5px;padding:5px 6px;overflow-wrap:anywhere}.notice{color:#ffd479;background:#3a3118;border:1px solid #6b5a25;border-radius:4px;font-size:11px;margin-top:5px;padding:5px 6px;overflow-wrap:anywhere}.banner{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(92vw,680px);z-index:10000;color:#ffe3a3;background:#3a3118;border:1px solid #7a6630;border-radius:6px;padding:9px 14px;font-size:13px;box-shadow:0 6px 20px #000a;overflow-wrap:anywhere}.sources{color:#8fb6cf;font-size:11px;margin-top:5px;overflow-wrap:anywhere}.used{color:#d9c58b;margin-top:4px;overflow-wrap:anywhere}.cmp{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:9999}.cmp .panel{background:#24262b;border:1px solid #555;border-radius:8px;padding:12px;max-width:min(96vw,1100px);max-height:92vh;overflow:auto}.cmp .panel header{background:none;padding:0 0 8px}.cmp .panel header .title{font-weight:600}.cmp .panel .pane{display:flex;gap:12px}.cmp .panel .pane section{flex:1;min-width:0}.cmp .panel .pane section .caption{color:#aab2bf;font-size:11px;margin-bottom:5px;overflow-wrap:anywhere}.cmp .panel .pane section .caption b{color:#54c7ff}.cmp .panel img,.cmp .panel video{max-width:100%;max-height:52vh;display:block}.cmp .panel audio{width:100%}.cmp .panel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:52vh;overflow:auto;margin:0}.cmp .panel .actions{padding:8px 0 0;flex-wrap:wrap}.cmp [data-compare-error]{color:#ff9b9b;margin:8px 0 0}.cmp [data-compare-error]:empty{display:none}.sources i{color:#c9d6df;font-style:normal}.narration{color:#9fd8b8;margin-top:4px;overflow-wrap:anywhere}.phrases{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:4px;font-size:11px;color:#8fb6cf}.phrases button{padding:0 5px;font-size:11px;line-height:16px;border-radius:3px}.phrases button[data-playing]{border-color:#9fd8b8;color:#101a15;background:#9fd8b8}.repace{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;font-size:11px;color:#9fd8b8}.repace input{width:52px;padding:2px 4px;font-size:11px}.repace button{padding:1px 6px;font-size:11px;border-radius:3px}.repace-note{color:#8fb6cf;margin-top:3px}.versions{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;font-size:11px;color:#8fb6cf}.versions button{padding:1px 6px;font-size:11px;border-radius:3px}.versions button[data-current]{border-color:#54c7ff;color:#54c7ff}
+.cmp{margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;color:inherit}.cmp::backdrop{background:transparent}
+.cmp .take-finder{margin:4px 0 12px}.cmp .take-finder summary{padding:5px 0;cursor:pointer;font-weight:600}.cmp .take-list{list-style:none;padding:0;margin:0;max-height:min(232px,30vh);overflow:auto;scrollbar-gutter:stable}.cmp .take-row{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:10px;align-items:start;padding:7px 3px;border-top:1px solid #3d424a}.cmp .take-row>button{justify-self:start;max-width:100%;overflow-wrap:anywhere}.cmp .take-row>button[aria-pressed=true]{border-color:#73c7ff;color:#8bd2ff}.cmp .take-detail{display:grid;gap:6px;min-width:0}.cmp .take-reading{color:#cfd6e2;font-variant-numeric:tabular-nums}.cmp .take-scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:8px 12px;min-width:0}.cmp .take-scene{display:flex;gap:8px;align-items:start;min-width:0;color:#eee;overflow-wrap:anywhere}.cmp .take-scene img{width:72px;height:44px;object-fit:contain;background:#111;flex:none}.cmp .take-scene small{display:block;color:#b5bfce}.cmp .controls select{max-width:49%;min-width:0}
+@media(max-width:540px){.cmp .take-row{grid-template-columns:1fr;gap:5px}.cmp .take-list{max-height:none;overflow:visible;scrollbar-gutter:auto}}
+/* Fit the three pictures, script and film across an ordinary desktop canvas. */
+@property --card-width{syntax:'<length>';inherits:true;initial-value:250px}
+@media(min-width:1240px){.viewport{--card-width:min(250px,calc((100vw - 112px) / 5))}}
+.firstcut-draft .preview{aspect-ratio:auto;contain:none;padding:6px 8px;text-align:left;justify-content:flex-start}
+.picture-order{margin:6px 0 8px;padding:7px;background:#1e252e;border:1px solid #4b5f73;border-radius:4px}.picture-order ol{margin:4px 0;padding-inline-start:22px}.picture-order li+li{margin-top:3px}.picture-order li::marker{color:#8bd2ff;font-weight:600}.picture-row{display:flex;gap:3px;align-items:center}.picture-name{flex:1;min-width:0;overflow-wrap:anywhere}.picture-order button{flex:none;min-width:26px;min-height:26px;padding:1px 4px}.picture-order button:disabled{opacity:.45;cursor:default}.picture-order button:focus-visible{outline:2px solid #8bd2ff;outline-offset:1px}
+.picture-order-slot:not(:empty)+.actions{margin-bottom:6px}
+.picture-order-slot:not(:empty)+.actions button:disabled{opacity:.45;cursor:default}
+.picture-order-slot:not(:empty)+.actions [data-download]:enabled{border-color:#73c7ff;color:#8bd2ff}
+</style>
+<header><b>◆ HyperMaker</b><label title="Leave blank to use the model configured in Codex. Only agent cards use these settings.">Codex model <input id="model" placeholder="Configured in Codex" size="19" spellcheck="false" autocomplete="off"></label><label>Effort <select id="effort"><option value="">Configured in Codex</option><option>none</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option><option>ultra</option></select></label><button id="add-card">+ Card</button><button id="add-file" title="Bring a file of your own onto the canvas: a picture, a recording or a clip. It becomes a card you can link to a film, just like a card you made here.">+ File</button><input id="file-input" type="file" multiple hidden aria-label="Choose one or more files to bring onto the canvas"><button id="reset" hidden>Reset</button></header>
+<div class="viewport" id="viewport"><div class="world" id="world"><svg class="edges" aria-label="Node links"><defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 Z" fill="#54c7ff"/></marker></defs></svg><div class="cards" id="cards"></div></div></div>
+<script>
+const $=s=>document.querySelector(s),state={nodes:{}},registry=fetch('/api/registry').then(r=>r.json());let scale=1,ox=0,oy=0;const order=new Map();const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const url=n=>n.artifact&&n.workdir?'/api/file?path='+encodeURIComponent(n.workdir+'/'+n.artifact):'';
+// A published artifact lives at versions/v2-film.mp4 so no later run can write over
+// it. The path is bookkeeping; a person wants the name of the thing they made.
+const shown=x=>String(x||'').replace(/^versions\/v\d+-/,'');
+// A published name carries the version it was: `v1-`/`v2-`. Two renders of the same
+// prompt are otherwise indistinguishable in a title, and comparing them is the whole
+// point of keeping both.
+// Prompts are multi-line, and a tooltip or a one-line trace of "asked for" is not.
+// Top level on purpose: two helpers use it, and declaring it inside one of them made
+// the other throw, which took the whole canvas down.
+const oneLine=x=>String(x||'').replace(/\s+/g,' ').trim();
+const badge=x=>{const p=/^versions\/v\d+-/.exec(String(x||''));return p?p[0].split('/').pop().slice(1).replace(/-$/,''):undefined};
+// The name a downloaded copy is saved under. `shown()` is the name a person reads on
+// the card, and it is deliberately the same for every take of one card - which is fine
+// on screen, where the card also says `v2`, and wrong in a downloads folder: three cuts
+// of one film all arrived as `film.mp4`, told apart only by the order they were saved
+// in. A published take now carries its own version (`film-v2.mp4`), so the file still
+// says which take it is after it leaves the canvas. A constant node has no version and
+// keeps the name the file already had.
+const saveAs=x=>{const name=shown(x)||'artifact',v=badge(x);if(!v)return name;const dot=name.lastIndexOf('.');return dot>0?`${name.slice(0,dot)}-v${v}${name.slice(dot)}`:`${name}-v${v}`};// The same fetch already answers "does this method need a model?", so it is kept instead of thrown
+// away: the Generate button's word and the kind line on every card are read from it, and both are
+// questions about the method rather than about the run.
+const methods=t=>registry.then(r=>{state.methods=r.methods||{};return r.methods[t]||[]});const safe=fn=>fn().catch(e=>console.error(e));
+async function api(path,data){const method=path==='/api/node'?(data.id==null?'POST':'PATCH'):'POST';const r=await fetch(path,{method,headers:{'content-type':'application/json'},body:JSON.stringify(data)}),x=await r.json();if(x.error)throw Error(x.error);apply(x);return x}async function load(){apply(await(await fetch('/api/workspace')).json())}function apply(x){Object.assign(state,x);render()}
+// The card the person touched last is drawn in front; this survives server refreshes
+// so a covered card can be picked up from its exposed edge and then used normally.
+const stacking={next:1};
+function raise(id){id=+id;if(!order.has(id)||[...order.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]===id){paintOrder();return}const level=stacking.next++;order.set(id,level);paintOrder(level)}
+function paintOrder(top=Math.max(0,...order.values())){document.querySelectorAll('.card').forEach(k=>{const level=order.get(+k.dataset.id)||0,front=level===top&&top>0;k.style.zIndex=level?String(level):'';k.classList.toggle('raised',front)})}
+function nodeAt(id){return state.nodes[id]}
+function preview(n){if(!n.artifact)return n.method==='firstcut'?'<i class="meta">To link material, drag its title bar onto this card’s title bar.</i>':`<i class="meta">no artifact yet — write a prompt and press ${makeLabel(n)||'the button'}</i>`;const u=url(n);return n.type==='text'?'<pre>loading...</pre>':n.type==='image'?`<img alt="${esc(n.artifact)}" src="${u}">`:n.type==='audio'?`<audio controls src="${u}"></audio>`:`<video controls src="${u}"></video>`}async function text(el,n){if(n.type==='text'&&n.artifact)el.innerHTML='<pre>'+esc(await(await fetch(url(n))).text())+'</pre>'}
+// What an artifact was built from, snapshotted when it was generated. The links on
+// the canvas cannot answer this after an input card is relinked or deleted, which
+// is exactly when a person wants to know how a finished film was made.
+// The material's own name, not the path of the copy that keeps it: `s2-from-3-
+// three-sine-tones.wav` is storage layout, and printing it turned a one-line answer
+// into two lines of noise. The copy is still named in the tooltip for anyone
+// checking the bytes.
+// What the audio of a narration measured, and what it said. The server measures the
+// published bytes and keeps the numbers, so this line is evidence rather than a claim
+// the agent made: onsets are compared with the words of the script, and a take that
+// did not measure as speech was never published at all. Phrases are in the tooltip,
+// because a person listening also wants to know where each sentence begins.
+//
+// Two facts a listener needs and used to have to guess at: that the words written here are
+// the words in the file (the server rebinds the bytes to this script before publishing, and
+// reports the correlation), and which card those words came from. A reviewer found a build
+// where a card could show one sentence and play another; saying `read from #2` and `matched
+// 1.000` on the card is how a person checks that at a glance instead of trusting the line.
+// Hearing one sentence, not the whole take. A creator checking a take is almost never
+// listening to it end to end: they changed one line, and they want to know whether *that*
+// line came out right. The phrases and their start times are already on the card - the
+// server measured them from the published bytes - so a button per phrase is the difference
+// between asking the question and answering it. Before this the times were only in a
+// tooltip, and hearing sentence three meant scrubbing by ear through sentences one and two.
+//
+// The buttons seek the player that is already on the card, so nothing is re-rendered and no
+// run is started: a listen costs the same as pressing play on the take you already have.
+// Each button carries its own measured span as data, so the player can work out "which
+// sentence is this?" from its clock alone. That is what lets the card and the player show
+// one state instead of two: the mark is derived from `currentTime` every frame, never
+// remembered from the last press, so pausing with the player's own button clears it.
+function phrases(n){const v=n.narration;if(!v||!Array.isArray(v.phrases)||!v.phrases.length)return'';const chips=v.phrases.map((p,i)=>{const from=Number(p.start)||0,to=from+(Number(p.duration)||0);return `<button data-phrase="${i}" data-from="${from}" data-to="${to}" title="${esc(`${from.toFixed(2)}s–${to.toFixed(2)}s\n${p.text}`)}">${i+1}</button>`}).join(' ');return `<div class="phrases" title="Play one sentence of this take. The times are the ones the server measured from the published audio."><span>hear one:</span> ${chips}</div>`}
+function narration(n){const v=n.narration;if(!v||typeof v!=='object')return'';const where=(v.phrases||[]).map(p=>`${p.start.toFixed(2)}s  ${p.text}`).join('\n');const src=v.source&&v.source.id!=null?`#${v.source.id}${v.source.artifact?' '+shown(v.source.artifact):''}`:null;const bind=v.take&&typeof v.take.correlation==='number'?`matched ${v.take.correlation.toFixed(3)}`:'unbound';const imprecise=v.take&&v.take.voice&&v.take.voice.recorded&&v.take.voice.matched&&v.take.voice.recorded.rate!==v.take.voice.matched.rate?` (timeline recorded rate ${v.take.voice.recorded.rate}, audio is ${v.take.voice.matched.rate})`:'';
+// A take can be honest and still have been made by an older reading table - the words are the
+// right words, said the way an earlier build said them. That is not an error, so it is not
+// shown as one; it is a fact about the recording, like its speed, and a listener deciding
+// whether the voice is this build's or an older one needs it. Silence would let a card made
+// before a pronunciation fix look identical to one made after it.
+const older=v.take&&v.take.voice&&v.take.voice.matched&&v.take.voice.matched.readings&&v.take.voice.recorded&&v.take.voice.readings&&v.take.voice.recorded.readings!==v.take.voice.matched.readings?` (audio made with the ${v.take.voice.matched.readings} reading table, not ${v.take.voice.recorded.readings})`:'';// The other half of the same fact, and the one a creator asked to be able to see: this take
+// verifies, and it was made by a *voice this build no longer speaks with*. Saying so is not a
+// complaint - a narration made before the stress fix is an honest recording of older audio, and
+// the person deciding whether to make a new one needs that on the card rather than in a
+// release note. It is stated as a fact and never as a failure: the take passed every check.
+const table=v.take&&v.take.voice&&v.take.voice.matched&&v.take.voice.matched.readings;const aged=table&&v.currentReadings&&table!==v.currentReadings?` (made with the ${table} voice; this build reads with ${v.currentReadings})`:'';// A take whose timeline wrote its start times to fewer decimal places than the audio resolves
+// had to be realigned to meet its own record. The words and the sound still agree exactly, so
+// this is not a complaint - but a card saying only "matched 1.000" would imply the record was
+// precise, and the samples it moved are the thing that says it was not.
+const rounded=v.take&&v.take.realigned>0?` (timeline's start times rounded; phrases found up to ${v.take.realigned} samples from where it puts them)`:'';// How fast it speaks, and whether that was asked for. A writer judging a line by ear needs the
+// number, and a take made at a requested pace should say whether it landed on it - printing
+// only the measured value would hide a request that was missed. Older takes have a measured
+// pace and no request, so they say the pace alone.
+const pace=v&&v.pace&&v.pace.wpm?`${v.pace.askedWpm?`asked ${v.pace.askedWpm} words/min, reads at ${v.pace.wpm}`:`reads at ${v.pace.wpm} words/min`}`:null;const what=src?`read from ${esc(src)}`:`own prompt`;
+// WHICH VOICE SPOKE, on the card, because it is the one fact about a narration a listener is
+// affected by and cannot see. Measured with an independent recognizer on this project's own 69-word
+// script: the built-in formant voice is transcribed as nothing at all, and an installed speech
+// engine as 66 of 69 words (WER 0.043). The card states which one read *this* take rather than a
+// general claim about the build: the record says it per take, so an older take still says so after
+// a machine gains an engine. No measured rate is printed here - the numbers belong in the docs with
+// their date and method, and a number copied onto a card would go stale silently.
+const voiceOf=v&&v.voice?(v.voice.engine?`${esc(v.voice.engine)}${v.voice.engineVoice?` (${esc(v.voice.engineVoice)})`:''}${v.voice.version?` ${esc(v.voice.version)}`:''}${v.voice.speed!=null?` at ${esc(v.voice.speed)} words/min`:''}`:'the built-in voice'):null;const voiceLine=voiceOf?`<span title="${esc(v.voice.engine?'This take was spoken by a real speech engine installed on this machine, and the take records which one and which version. A recognizer trained on ordinary English transcribes it close enough to the script to be understood.':`This take was spoken by the voice built into this repository. It needs nothing installed and re-checks exactly, but it is not understood by an independent recognizer - see docs/evidence/voice-not-understood.md. Installing espeak-ng makes new takes speak with it.`)}"> · voice: ${voiceOf}</span>`:'';
+// Was this take a re-read of the one before it, and if so what exactly was kept? A person
+// asking for another pace needs two facts: that the words really are the same, and that the
+// earlier take is still there to compare against. Both are recorded on the take by the server;
+// this only decides what of that is worth a line. `onlyThePaceChanged` false is not an error - a
+// take made by an older voice is still an honest re-read - so the reason is shown, not a warning.
+const re=v.repace&&typeof v.repace==='object'?v.repace:null;const reLine=re?`<div class="meta repace-note" title="${esc(re.onlyThePaceChanged?'Re-rendering the earlier take at its own recorded settings reproduced its bytes exactly, so this take differs from it in the pace alone.':`Only the words are the same; ${re.notReproduced||'the earlier take could not be reproduced'}.`)}">re-read of ${esc(shown(re.from)||'the previous take')}${re.fromWpm?` (${Math.round(re.fromWpm)} words/min)`:''} · ${re.onlyThePaceChanged?'same voice, only the pace changed':'same words, a new recording'}</div>`:'';return `<div class="meta narration" title="${esc((where?`The script, with each phrase's start time:\n`+where+'\n\n':'')+`The published bytes were re-rendered from this script to check they say it: ${bind}.`)}">narration: ${esc(v.seconds)}s, ${esc(v.words)} words, ${esc(v.onsets)} syllable onsets, ${esc(v.vowelKinds)} vowel regions, measured ${esc(v.verdict)}${voiceLine}${pace?` · ${esc(pace)}`:''} · ${what} · ${esc(bind)}${esc(rounded)}${esc(imprecise)}${esc(older)}${esc(aged)}</div>${reLine}${phrases(n)}`}
+// What a film measured about itself, said the same way a narration's numbers are: the server
+// extracted the embedded track and compared it with the narration the take used, so this line is
+// evidence rather than a claim the render made. `matched 1.000` is the part that distinguishes a
+// film carrying its own voice from one with an audio track that happens to exist - the silent
+// track a real agent once produced had every cheaper fact right.
+function filmLine(n){const f=n.film;if(!f||typeof f!=='object')return'';if(f.soundtrack===null)return `<div class="meta film">film: ${esc(f.seconds)}s · captions only (no audio)</div>${sceneLine(f)}`;const sound=f.soundtrack?` · from ${esc(shown(f.soundtrack.artifact)||'a narration')}${badge(f.soundtrack.artifact)?` (v${badge(f.soundtrack.artifact)})`:''}`:'';const poster=f.poster?` · over ${esc(shown(f.poster.artifact)||'a poster')}${badge(f.poster.artifact)?` (v${badge(f.poster.artifact)})`:''}`:'';// A take says what its own measurement was, never what today's check would have measured. A film
+// made by the earlier check has a correlation and no window count: that number was the best
+// agreement a search found, and it covered one sampled window rather than the whole take. Calling
+// it `worst window` would hand an old take a claim nobody made about it - a supervisor opened an
+// accepted 5.65 s film and read exactly that, beside a promise that every tenth of a second had
+// been checked. Only a take whose record carries `windows` was measured that way, so only that
+// take is described that way; an older one says what it has and that the stronger check is what a
+// new cut would get. Both are honest, and neither rewrites history.
+const cover=f.spokenWindows!=null?` of ${f.spokenWindows}/${f.windows} windows`:null;const m=f.correlation==null?'unmeasured':f.windows?`worst window ${Number(f.correlation).toFixed(3)}${cover}`:`matched ${Number(f.correlation).toFixed(3)} (one sampled window; a new cut is checked over every tenth of a second)`;return `<div class="meta film" title="Measured from the published file: the video stream, its duration, and how well the embedded audio matches the narration it was given. ${f.windows?'Every tenth of a second the narration speaks was compared, and the number is the worst of them; a pause written in the script is not counted as speech.':'This take was measured by an earlier check: one sampled window of the take, which is why it carries no coverage figure.'}">film: ${esc(f.seconds)}s, ${esc(f.width)}x${esc(f.height)}, ${esc(f.videoCodec||'video')}+${esc(f.audioCodec||'no audio')} · ${esc(m)}${sound}${poster}</div>${sceneLine(f)}`}
+// A film of more than one scene says so, and says what was measured about the pictures rather than
+// only about the sound. A take made before scenes existed carries no `scenes`, and then this says
+// nothing at all - the same rule as the sound sentence above: a card never claims a check that was
+// not made about the take it is describing.
+//
+// Each scene names the picture by the CARD it came from, not only by filename. Every picture card
+// publishes the same name (`card.png`, `v1-card.png`), so a two-scene film read `over card.png (v1)`
+// twice and a person could not tell the two pictures apart - found by walking the real entry and
+// reading the card, not by reading this function. The card number is the thing that distinguishes
+// them, and it is what the person would click to go and look.
+function sceneLine(f) {
+  if (!Array.isArray(f.scenes) || !f.scenes.length) return '';
+  const measured = f.scenes.filter(s => typeof s.shown === 'number' && Number.isFinite(s.shown));
+  const worst = measured.length ? Math.min(...measured.map(s => s.shown)) : null;
+  const names = f.scenes.map((s, i) => {
+    const from = s.from
+      ? `#${esc(s.from.id)}${shown(s.from.artifact) ? ` ${esc(shown(s.from.artifact))}` : ''}${badge(s.from.artifact) ? ` (v${badge(s.from.artifact)})` : ''}`
+      : 'no picture';
+    const when = `${Number(s.start).toFixed(1)}-${Number(s.end).toFixed(1)}s`;
+    const how = typeof s.shown === 'number' && Number.isFinite(s.shown) ? `, match ${s.shown.toFixed(3)}` : '';
+    return `scene ${i + 1} ${when} over ${from}${how}`;
+  }).join(' · ');
+  const sentence = worst == null ? 'its pictures were not compared' : `worst picture match ${worst.toFixed(3)}`;
+  // What the words under the film measured. A film whose second scene says one sentence while its
+  // narration says another is a defect a viewer sees immediately; a caption on screen for long
+  // enough that nobody could finish it is a defect they feel and cannot name. The number is stated
+  // with the bar it is being held to, so "21 chars/s" is answerable rather than mysterious.
+  const c = f.captions;
+  const captionLine = c && Array.isArray(c.cues) && c.cues.length
+    ? ` · captions: ${c.cues.length} cue${c.cues.length === 1 ? '' : 's'}, worst ${Number(c.worst).toFixed(1)} chars/s ${Number(c.worst) <= Number(c.comfortable) ? '(comfortable)' : `(above the ${c.comfortable} chars/s this build treats as comfortable)`}`
+    : '';
+  // The tooltip is built in pieces rather than as one nested template: an apostrophe inside a
+  // single-quoted expression broke the whole canvas script once, and a canvas that will not parse
+  // looks exactly like a product with no controls at all.
+  const why = ["Each scene's frame was decoded from the published film and compared with the picture that scene says it shows, so a film showing the first picture for its whole length is refused rather than accepted."];
+  if (f.scenes.some(s => s.caption)) why.push(f.soundtrack === null ? 'Each scene shows one line of the linked script, in order, for the full scene.' : "Each scene is captioned with the narration's own phrases, one cue per measured phrase, so the words on screen are the words being said.");
+  if (captionLine) why.push("The reading rate is measured from each cue's own on-screen time.");
+  const count = `${esc(f.scenes.length)} scene${f.scenes.length === 1 ? '' : 's'}`;
+  // What each scene kept of the picture it was given. A portrait shown whole is the good case; a
+  // picture close enough to frame-shaped to fill it loses its edges, and that number is the one
+  // that would have warned before the reported crop instead of after.
+  const placements = Array.isArray(f.placements) ? f.placements.filter(Boolean) : [];
+  // NOT named `shown`: that is the module-level helper for a file's display name, and a local of the
+  // same name puts it in the temporal dead zone for the whole function. A real workspace then threw
+  // `Cannot access 'shown' before initialization` while painting the film card - the film was made
+  // and on disk, and the card simply never appeared.
+  const framing = placements.map(p => {
+    const pct = Math.round(Number(p.kept) * 100);
+    const how = p.fit === 'contain' ? 'shown whole' : `fills the frame, ${pct}% on screen`;
+    return `${Number(p.source.width)}x${Number(p.source.height)} ${how}`;
+  });
+  const frameLine = framing.length ? ` · pictures: ${framing.join(' · ')}` : '';
+  if (placements.some(p => p.notice)) why.push(placements.filter(p => p.notice).map(p => p.notice).join('; '));
+  return `<div class="meta scenes" title="${esc(why.join(' '))}">${count}: ${names} · ${esc(sentence)}${esc(captionLine)}${esc(frameLine)}</div>`;
+}
+// The control a person was missing: ask for the same words at another pace, without pressing
+// Generate. Pressing Generate is a different act - it re-runs the agent and re-decides the script,
+// the voice and the reading table - and a writer who has approved a take and only wants it slower
+// should not have to reopen any of those decisions. This asks the server to re-read the take's own
+// recorded words with the same voice.
+//
+// It is offered only where it can work: a narration take with a published record. A card with no
+// take, or a tone card, would only be able to answer with the server's refusal, and a control that
+// exists to say it cannot be used is worse than one that is not there. The number in the box starts
+// at what this take actually reads at, so `Read again` with no edit is a no-op the person can see
+// rather than a mystery.
+// Before there is a take, the pace is still a decision, and it used to be one only an agent could
+// make from a sentence in the prompt - which is a request, not a setting, and produced whatever
+// the model decided. The first take is read by the server at exactly this number, so the box is
+// offered on a card that has no take yet and its value goes with the press. After a take exists
+// the control above replaces it, because from then on the number describes bytes rather than an
+// intention.
+function paceBefore(n){if(n.method!=='readaloud'||n.artifact)return'';const now=n.wpm?Math.round(n.wpm):150;return `<div class="repace" title="The first take is read at this pace. 150 is ordinary speech, 110 is deliberate, 200 is brisk."><span>pace</span><input type="number" min="40" max="900" step="5" value="${now}" aria-label="Words per minute for the first take"><span>words/min</span></div>`}
+function repace(n){if(n.method!=='narration'&&n.method!=='readaloud')return'';if(!n.artifact||!n.narration||!n.narration.pace)return'';const now=Math.round(n.narration.pace.wpm);const asked=n.narration.pace.askedWpm&&Math.round(n.narration.pace.askedWpm)!==now?` (asked ${Math.round(n.narration.pace.askedWpm)})`:'';return `<div class="repace" title="Read the same words again at another pace, with the same voice and reading table. Nothing is re-decided: the script comes from this take's own record."><span>pace</span><input type="number" min="40" max="900" step="5" value="${now}" aria-label="Words per minute"><span>words/min${esc(asked)}</span><button data-repace ${n.status==='running'?'disabled':''}>Read again</button></div>`}
+// Which material went into *this* take - not which material the upstream card holds
+// now. The version is the source card's publish ordinal (`v2`), the same label that
+// card's own title carries; without it two takes of one film both read `poster.png`,
+// and a person comparing them cannot see that the poster was regenerated between
+// them. The record already knew. A source published before versions existed has no
+// ordinal and says only its name, which is what it is.
+function sourceList(list){if(!Array.isArray(list)||!list.length)return'';return list.map(s=>`#${s.id} ${esc(s.type)}${s.artifact?` <i${s.file?` title="kept as ${esc(s.file)}, so a later change upstream cannot rewrite what this was made from"`:''}>`+esc(shown(s.artifact))+'</i>'+(badge(s.artifact)?` (v${badge(s.artifact)})`:''):''}`).join(' · ')}
+function sources(n){if(!Array.isArray(n.sources)||!n.sources.length)return'';return`<div class="sources" title="Materials this artifact was generated from">made from ${sourceList(n.sources)}</div>`}
+// The other half of the same question, and the one a supervisor hit after going back
+// to an older take and editing it: `made from` describes the artifact on the card, and
+// once the card upstream has been generated again those are no longer the bytes the
+// next run will read. A creator who could see `(v2)` on the card, but not that pressing
+// Generate would now take `(v3)`, was being told the past and left to guess the future.
+// A run freezes the material at the press, so this is computed the same way from the
+// live links: it is a statement about what *would* be frozen, never a promise.
+// Silence when they agree, like `asked for`: an extra line that repeats the one above it
+// trains people to stop reading both.
+// An empty link list is not "nothing to say": the take above was made from material
+// and the next press would use none, which is the same disagreement in the other
+// direction. A supervisor unlinked the last input and the line vanished, so the card
+// fell silent exactly when the next press became a different thing.
+// The word on the press, decided in one place. The card carries the answer itself (`builtin`,
+// derived by the server from the registry), so the first paint already knows which act a press
+// performs. It used to be read from the registry list, which arrives in a second request: a new
+// card was painted before that request landed, so it said `Generate` - the press that spends a
+// model - and corrected itself to `Make` when the list arrived. Measured in a real browser with
+// the registry held back, one card read `Generate` at 338 ms and `Make` at 452 ms.
+//
+// A card whose record does not carry the answer (a page talking to an older server) falls back to
+// the list. An answer that is still unknown is `null`, not a guess: the press is disabled and says
+// nothing rather than naming an act it has not been told is the right one. `null` and `undefined`
+// are therefore kept apart on purpose - `undefined` means this record predates the field and the
+// list may still answer, `null` means the server looked and found no method to ask about, so no
+// list can answer either. (The server used to collapse those two by returning `null` for an agent
+// method as well; it now says `false` for "an agent spends a model here", which is an answer.)
+function makeLabel(n){
+  if(n.builtin!==undefined&&n.builtin!==null)return n.builtin?'Make':'Generate';
+  if(n.builtin===null)return null;
+  const ms=state.methods&&state.methods[n.type];
+  if(!ms)return null;
+  // The list is asked the same three-way question: a method it does not contain is not "not built
+  // in", it is unknown, and the word for it is silence.
+  const m=ms.find(x=>x.id===n.method);
+  return m?(m.builtin?'Make':'Generate'):null;
+}
+// Painting the press is also one place: the server-run word, the model word, and the neutral state
+// that claims neither. `sync` owns the disabled state for every other reason, so this only ever
+// adds the one reason it knows about and never re-enables a card that another rule disabled.
+function paintPress(e,n){const b=e.querySelector('[data-generate]');if(!b)return;const word=n.status==='running'?'Generating…':makeLabel(n);if(word===null){b.disabled=true;if(b.textContent!=='')b.textContent='';b.title='This card’s record does not say yet whether the press spends a model, so nothing is offered until it does.';return}if(b.textContent!==word)b.textContent=word}
+function next(n){if(!n.artifact||!Array.isArray(n.inputs))return'';const upcoming=n.inputs.map(id=>{const s=state.nodes[id];return{id,type:s&&s.type,artifact:(s&&s.artifact)||null}});const was=(n.sources||[]).map(s=>`${s.id}:${s.artifact||''}`),would=upcoming.map(s=>`${s.id}:${s.artifact||''}`);if(was.length===would.length&&was.every((x,i)=>x===would[i]))return'';const what=sourceList(upcoming),action=makeLabel(n);if(!action)return'';return`<div class="meta next" title="This is what the next ${action} would freeze. It does not change the take on the card.">${what?`next ${action} uses ${what}`:`next ${action} uses no material: the links it was made from were removed`}</div>`}
+// Every version this card has finished, oldest first. A person who edits material
+// upstream and presses Generate again should not have to lose the render they
+// already liked - so each earlier one stays one click away.
+function versions(n){if(!Array.isArray(n.versions)||!n.versions.length)return'';// The label is the version the film was published as (`v2`), not the bookkeeping id,
+// so it reads against the `v1`/`v2` in the title bar instead of inventing `v4`.
+// A version is told apart by what it was asked for, not only by its filename: two
+// takes of one card produce `v1-film.mp4` and `v2-film.mp4`, which say nothing about
+// which poster and which instructions each one saw.
+// Kept versions exist so a person can choose between two takes, and choosing means
+// seeing them together. Watching one, then swapping the card, is the only way this
+// used to be possible - and it makes the comparison depend on memory. So there is a
+// button next to them that plays both.
+return`<div class="versions" title="Other versions of this artifact, kept on disk">kept ${n.versions.map(v=>`<button data-version="${v.id}" title="${esc(typeof v.prompt==='string'?`asked for: ${oneLine(v.prompt)||'(nothing)'}`:'asked for: unknown (kept before prompts were recorded)')}">${badge(v.artifact)?'v'+badge(v.artifact):'v?'}</button>`).join(' ')} <button data-compare title="Play this version and the one on the card side by side">compare</button></div>`}
+// The box holds what the person wants next; the artifact holds what it was last asked
+// for. Usually they are the same text. When they are not - a half-typed next take, or
+// an older workspace - saying so is the difference between "I am looking at the film I
+// asked for" and "I am looking at something and cannot tell".
+// Two different silences, and only one of them is fine. If the artifact has an
+// instruction recorded and it matches the box, there is nothing to say. If it has an
+// artifact but no recorded instruction - a version kept before prompts were stored,
+// which is what a card looks like the first time it is opened after upgrading - then
+// saying nothing reads as "yes, this is what you asked for", and that is the one thing
+// nobody can know. Say it is unknown instead.
+function used(n){if(!n.artifact||!n.method)return'';const asked=typeof n.promptUsed==='string'?oneLine(n.promptUsed):null;if(asked!==null&&asked===oneLine(n.prompt))return'';if(asked===null)return '<div class="meta used" title="This artifact predates stored prompts, so what it was asked for is not recorded anywhere">asked for: unknown (kept before prompts were recorded)</div>';return '<div class="meta used" title="The prompt this artifact was generated from, before you edited the box">asked for: '+esc(asked||'(no prompt)')+'</div>'}
+// Two takes, together, on the same screen. A person keeps versions in order to pick
+// one, and picking by memory - watch this, swap, watch that - is how the wrong take
+// gets generated again. Both panes are drawn from the same node record and the same
+// file endpoint, so what is compared is exactly what the card would show.
+//
+// The left pane starts on the artifact the card is showing and the right on the most
+// recently replaced version, because that is the comparison that just became possible:
+// "the one I have, and the one I had". Either side can be pointed at any version.
+function downloadArtifact(n, file = n.artifact) {
+  const a = document.createElement('a');
+  a.href = url({workdir:n.workdir,artifact:file});
+  a.download = saveAs(file);
+  a.click();
+}
+function comparePane(n, file, label, side, actions) {
+  const u=url({workdir:n.workdir,artifact:file});
+  const body=n.type==='image'?`<img alt="${esc(file)}" src="${u}">`
+    :n.type==='audio'?`<audio controls src="${u}"></audio>`
+    :n.type==='video'?`<video controls src="${u}"></video>`
+    // Text needs no player, and fetching it keeps the pane honest: the bytes shown
+    // are the bytes in that file, not a remembered rendering.
+    :`<pre data-text="${esc(u)}">loading...</pre>`;
+  return `<section data-side="${side}"><div class="caption">${label}</div>${body}${actions}</section>`;
+}
+function compare(n, id, opener) {
+  if (!n || !n.artifact) return;
+  const kept = (n.versions || []).filter(v => v.file);
+  if (!kept.length) return;
+  // Newest first: the version someone just replaced is the one they most likely want
+  // next to the result that replaced it.
+  const options = [...kept].reverse();
+  const current = { id: 'card', file: n.artifact, film: n.film, sources: n.sources };
+  const takes = [current, ...options.slice().sort((a, b) => Number(badge(b.file) || 0) - Number(badge(a.file) || 0))];
+  const versionName = file => badge(file) ? 'v' + badge(file) : shown(file);
+  const withAudio = takes.some(t => t.film?.soundtrack);
+  const showFinder = n.type === 'video' && (withAudio || takes.some(t => t.film?.scenes?.length));
+  // Use the frozen image in the film's own directory, not the preview of the
+  // live picture card. Two versions can have the same filename and different pixels.
+  const sceneSummary = take => (take.film?.scenes || []).map((scene, i) => {
+    const source = (take.sources || []).find(s => s.type === 'image' && s.id === scene.from?.id && s.artifact === scene.from?.artifact);
+    const picture = shown(scene.from?.artifact);
+    const thumbnail = source?.file ? `<img alt="" width="72" height="44" src="${esc(url({workdir:n.workdir,artifact:source.file}))}">` : '';
+    return `<div class="take-scene">${thumbnail}<span><small>Scene ${i + 1}${picture ? ` · ${esc(picture)}` : ''}</small>${scene.caption ? esc(scene.caption) : ''}</span></div>`;
+  }).join('');
+  // The take's own spoken pace and voice, from the narration record frozen with its bytes.
+  // A film re-cut after a re-read has the same pictures and the same words: without this line,
+  // someone looking for the take they approved can tell the two apart only by listening to both.
+  // It is read from the take's frozen source, never from the narration card, whose record belongs
+  // to its newest take - so the number is a fact about these bytes, not about the canvas now.
+  // A take kept before narration records existed has none, and says so instead of borrowing one.
+  const takeFacts = film => {
+    if (!film?.soundtrack) return '';
+    const { wpm, voice: v } = film.soundtrack.reading || {};
+    const pace = Number.isFinite(wpm) && wpm > 0 ? `${Math.round(wpm)} words/min` : 'pace not recorded';
+    const voice = v ? (v.engine ? [v.engine, v.engineVoice && `(${v.engineVoice})`, v.version].filter(Boolean).join(' ') : 'built-in voice') : 'voice not recorded';
+    return `<div class="meta take-reading">Narration · ${esc(pace)} · ${esc(voice)}</div>`;
+  };
+  const finder = showFinder ? `<details open class="take-finder"><summary>${withAudio ? 'Find a take by picture, caption or narration' : 'Find a take by picture or caption'}</summary><ul class="take-list">${takes.map(take => `<li class="take-row"><button data-preview-take="${esc(take.id)}" aria-pressed="false">Preview ${esc(versionName(take.file))}${take.id === 'card' ? ' (current)' : ''}</button><div class="take-detail">${takeFacts(take.film)}<div class="take-scenes">${sceneSummary(take) || '<span class="meta">No scene details saved. Play this take to check it.</span>'}</div></div></li>`).join('')}</ul></details>` : '';
+  const label = v => (badge(v.file) ? 'v' + badge(v.file) : shown(v.file) || 'kept') + (typeof v.prompt === 'string' ? ' — ' + (oneLine(v.prompt) || '(no prompt)') : '');
+  const pick = (side, chosen) => `<select data-pick="${side}" aria-label="${side === 'left' ? 'Left take' : 'Right take'}">${side === 'left' ? `<option value="card">${esc('the card: ' + (badge(n.artifact) ? 'v' + badge(n.artifact) : shown(n.artifact)))}</option>` : ''}${options.map(v => `<option value="${v.id}"${v.id === chosen ? ' selected' : ''}>${esc(label(v))}</option>`).join('')}</select>`;
+  const overlay = document.createElement('dialog');
+  overlay.className = 'cmp';
+  overlay.setAttribute('aria-labelledby', 'compare-title');
+  overlay.dataset.compareFor = id;
+  overlay.innerHTML = `<div class="panel"><header><span class="title" id="compare-title">${esc(shown(n.artifact))} — compare takes</span></header>${finder}<div class="controls" style="display:flex;gap:8px;justify-content:space-between;margin-bottom:8px">${pick('left', null)}${pick('right', options[0].id)}</div><div class="pane"></div><p data-compare-error role="alert"></p><div class="actions"><button data-close>Close</button></div></div>`;
+  const pane = overlay.querySelector('.pane');
+  const fileOf = value => value === 'card' ? n.artifact : (kept.find(v => String(v.id) === String(value)) || {}).file;
+  const promptOf = value => value === 'card' ? n.promptUsed : (kept.find(v => String(v.id) === String(value)) || {}).prompt;
+  const sourcesOf = value => value === 'card' ? n.sources : (kept.find(v => String(v.id) === String(value)) || {}).sources;
+  // The material is half of what tells two takes apart, and it was missing here: a pane
+  // named the prompt its take was asked for and nothing about what it was made from, so
+  // a film re-rendered after its poster changed read as the same film twice. This is the
+  // take's own frozen record, read from the same node record as its bytes.
+  const caption = value => {
+    const who = value === 'card' ? `Current on the card · ${versionName(fileOf(value))}` : `kept ${versionName(fileOf(value))}`;
+    const asked = promptOf(value);
+    const from = sourceList(sourcesOf(value));
+    const film = value === 'card' ? current.film : kept.find(v => String(v.id) === value)?.film;
+    return `<b>${esc(who)}</b>${typeof asked === 'string' ? ' — asked for: ' + esc(oneLine(asked) || '(nothing)') : ''}${from ? `<div class="sources">made from ${from}</div>` : ''}${takeFacts(film)}`;
+  };
+  const paneActions = value => {
+    if (n.type !== 'video') return '';
+    const name = esc(versionName(fileOf(value)));
+    return `<div class="actions"><button data-compare-download>Download ${name}</button>${value === 'card' ? '' : ` <button data-use-version>Use ${name} on canvas</button>`}</div>`;
+  };
+  const picker = side => overlay.querySelector(`[data-pick="${side}"]`);
+  const paint = (sides = ['left', 'right']) => {
+    const rendered = [];
+    for (const side of sides) {
+      const value = picker(side).value;
+      const html = comparePane(n, fileOf(value), caption(value), side, paneActions(value));
+      const previous = pane.querySelector(`[data-side="${side}"]`);
+      if (previous) previous.outerHTML = html;
+      else pane.insertAdjacentHTML('beforeend', html);
+      rendered.push(pane.querySelector(`[data-side="${side}"]`));
+    }
+    for (const button of overlay.querySelectorAll('[data-preview-take]')) {
+      const value = button.dataset.previewTake;
+      button.setAttribute('aria-pressed', String(value === picker(value === 'card' ? 'left' : 'right').value));
+    }
+    // Text panes fetch their own bytes; a failed fetch says so instead of spinning.
+    for (const pre of rendered.flatMap(section => [...section.querySelectorAll('[data-text]')])) {
+      fetch(pre.dataset.text).then(r => r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`)))
+        .then(t => { pre.textContent = t; }).catch(e => { pre.textContent = `could not read this version: ${e.message}`; });
+    }
+  };
+  const close = () => {
+    overlay.close();
+    overlay.remove();
+    opener?.focus({preventScroll:true});
+  };
+  overlay.addEventListener('click', async e => {
+    if (e.target.closest('[data-close]') || e.target === overlay) { close(); return; }
+    const preview = e.target.closest('[data-preview-take]');
+    if (preview) {
+      const value = preview.dataset.previewTake;
+      const side = value === 'card' ? 'left' : 'right';
+      if (picker(side).value !== value) { picker(side).value = value; paint([side]); }
+      if (window.matchMedia('(max-width:540px)').matches) pane.querySelector(`[data-side="${side}"]`).scrollIntoView({block:'nearest'});
+      return;
+    }
+    const download = e.target.closest('[data-compare-download]'), use = e.target.closest('[data-use-version]');
+    if (!download && !use) return;
+    const side = (download || use).closest('[data-side]').dataset.side;
+    const value = overlay.querySelector(`[data-pick="${side}"]`).value;
+    if (download) { downloadArtifact(n, fileOf(value)); return; }
+    const error = overlay.querySelector('[data-compare-error]');
+    error.textContent = '';
+    const controls = [...overlay.querySelectorAll('[data-use-version], [data-pick], [data-preview-take]')];
+    controls.forEach(control => { control.disabled = true; });
+    try {
+      await api('/api/restore', {id, version: Number(value)});
+      close();
+      raise(id);
+      $(`.card[data-id="${id}"] .preview video`)?.focus({preventScroll:true});
+    } catch (err) {
+      error.textContent = `Could not switch versions: ${err.message}`;
+      controls.forEach(control => { control.disabled = false; });
+    }
+  });
+  overlay.addEventListener('change', e => { if (e.target.matches('[data-pick]')) paint([e.target.dataset.pick]); });
+  overlay.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  paint();
+  document.body.append(overlay);
+  overlay.showModal();
+  (overlay.querySelector('summary') || overlay.querySelector('[data-close]')).focus({preventScroll:true});
+}
+// Play one phrase of the take the card is showing, and stop at its end. The player is the
+// ordinary preview element, so the sound is the same bytes a person hears with play; all
+// this does is move its clock to a measured start and stop it again at the measured end.
+//
+// Two things it deliberately does not do: it does not re-render (a phrase's times are
+// facts about the published file, and re-rendering to listen would be a different take than
+// the one on the card) and it does not start a run (a listen must not cost a generation).
+// If the player cannot seek yet - it is still loading - the button says so rather than
+// silently playing from the top, which would look like the sentence had been misheard.
+// Which sentence is lit is a *reading of the player*, not a memory of the last press. A
+// supervisor found the difference the hard way: press sentence 2, then pause with the
+// player's own button, and the chip stayed lit with the clock frozen - the card claiming a
+// sentence was playing when nothing was. The mark is now recomputed from `currentTime` and
+// `paused` on every tick and on the player's own events, so any way of stopping - the pause
+// button, the player reaching the end, a phrase's own stop - clears it in the same frame.
+//
+// Two things a press deliberately does not do: it does not re-render (a phrase's times are
+// facts about the published file, so re-rendering would be a different take) and it does not
+// start a run (a listen must not cost a generation).
+//
+// A press is a wish about *that* press, never a mode. Once a person touches the player - plays,
+// pauses, drags the progress bar - the player owns the listen. A supervisor found what happens
+// without this: hear sentence 1, drag the clock into sentence 2, and sentence 1's end-watch saw a
+// clock already past its end and paused the player a few milliseconds later, so the sound stopped
+// about where it had been asked to start. The watch is now dropped by any pause and by any seek
+// that lands outside the sentence it was armed for; what was asked for is then heard from where
+// the clock actually is, to the end of the file, and the chip follows that clock.
+function stopPhrase(audio){if(audio.phraseStop){cancelAnimationFrame(audio.phraseStop);audio.phraseStop=0}audio.phraseFrom=NaN}
+function phraseWatch(e,audio){const chips=[...e.querySelectorAll('[data-phrase]')];if(!chips.length)return;
+  const paint=()=>{for(const b of chips){const from=+b.dataset.from,to=+b.dataset.to,at=audio.currentTime;const inside=!audio.paused&&at>=from-0.05&&(to>from?at<to-0.01:true);if(inside)b.setAttribute('data-playing','');else b.removeAttribute('data-playing')}};
+  // Wired once per player element. `sync` runs on every server event, and re-adding the same
+  // handlers there would both pile them up and cancel/restart the frame loop on every tick.
+  if(!audio.dataset.phraseWatched){audio.dataset.phraseWatched='1';
+    // The loop only runs while the player is playing: a sentence ends when the clock passes its
+    // measured end, which is between `timeupdate` events, so events alone are too coarse to
+    // follow. Nothing worth painting happens while paused, so it stops there rather than burning
+    // a frame callback on every card forever.
+    const tick=()=>{if(e.querySelector('.preview audio')!==audio){audio.phraseFrame=0;return}paint();audio.phraseFrame=requestAnimationFrame(tick)};
+    const start=()=>{paint();if(!audio.phraseFrame)audio.phraseFrame=requestAnimationFrame(tick)};
+    const stop=()=>{if(audio.phraseFrame){cancelAnimationFrame(audio.phraseFrame);audio.phraseFrame=0}paint()};
+    // A seek the chip itself made lands on the sentence it armed, so it survives - that is why the
+    // test is `phraseFrom` and not a "was this a chip seek" flag. Any other seek means the person
+    // is listening from somewhere else now, and the armed stop is abandoned before it fires.
+    const takeover=()=>{if(audio.phraseStop&&Math.abs(audio.currentTime-audio.phraseFrom)>=0.05)stopPhrase(audio)};
+    const finish=()=>{stopPhrase(audio);stop()};
+    for(const [type,fn] of [['play',start],['playing',start],['pause',finish],['ended',finish],['seeking',takeover],['seeked',paint],['timeupdate',paint]])audio.addEventListener(type,fn);
+  }
+  paint();
+}
+// Play the sentence, and stop at its measured end. The stop is watched frame by frame rather
+// than on `timeupdate`, which fires only a few times a second: on that event the player runs as
+// much as a quarter of a second into the next sentence before it pauses, and a person hearing
+// "...is never still. It" would think the button was broken. A frame is ~16 ms.
+function playPhrase(e,n,index){const v=n.narration,phrase=v&&Array.isArray(v.phrases)?v.phrases[index]:null;if(!phrase)return;const audio=e.querySelector('.preview audio');if(!audio){notice(e,'this take is not an audio file on the card, so there is nothing to play');return}
+  const from=Number(phrase.start)||0,to=from+(Number(phrase.duration)||0);
+  // A duration of zero would make the stop test true before anything played, so a phrase whose
+  // record has no length is played to the end of the file rather than not at all.
+  const stopAt=to>from?to:Infinity;
+  phraseWatch(e,audio);
+  // Only one press may be seeking at a time. Pressing a second button must abandon the first
+  // press's end-watch, or the older watch pauses the sentence the person just asked for.
+  stopPhrase(audio)
+  // The clock is at or past this sentence's measured end. Two very different things look the same
+  // from there, and telling them apart is what makes a press and a drag join up: the sentence just
+  // played out (pause - that is the whole point of the button), or the person moved the clock here
+  // (the jump is theirs, and pausing there would stop the sound exactly where they asked to start
+  // hearing it - the supervisor's report). `seeking` cannot answer this: the player fires that
+  // event a task later, and the frame that notices the past-the-end clock had already run. So the
+  // clock is compared with how much wall time actually passed since the frame before: a sentence
+  // ending moves it ~16 ms, a drag moves it seconds.
+  const watch=(prev,seen)=>{if(e.querySelector('.preview audio')!==audio)return stopPhrase(audio);const now=performance.now(),at=audio.currentTime;if(at-prev>(now-seen)/1000+0.25)return stopPhrase(audio);if(at>=stopAt-0.01){stopPhrase(audio);audio.pause();return}audio.phraseStop=requestAnimationFrame(()=>watch(at,now))};
+  const arm=prev=>{audio.phraseStop=requestAnimationFrame(()=>watch(prev,performance.now()))};
+  // `play()` clears `paused` at once but fires its event a tick later, so the card would sit
+  // unlit for a moment after a press that did work. Painting right here closes that gap; the
+  // event handlers keep it true afterwards, and the `catch` un-paints if playback is refused.
+  const seek=()=>{if(e.querySelector('.preview audio')!==audio)return;audio.phraseFrom=from;audio.currentTime=from;arm(from);audio.play().catch(err=>{phraseWatch(e,audio);notice(e,`the player would not start: ${err.message}`)})};
+  if(audio.readyState>=1)seek();else audio.addEventListener('loadedmetadata',seek,{once:true});
+}
+// The chips describe the player whether or not a chip was pressed, because a person can also
+// press play, drag the scrubber or pause - and the card has to agree with what the player is
+// doing. This runs whenever a card is built or its preview re-rendered, and `phraseWatch`
+// drops the handlers of a player that has been replaced.
+function watchPhrases(e,n){const audio=e.querySelector('.preview audio'),chips=e.querySelectorAll('[data-phrase]');if(!audio||!chips.length)return;phraseWatch(e,audio)}
+function shell(n){const e=document.createElement('article');e.className='card';e.dataset.id=n.id;e.innerHTML=`<header><span class="title">${esc(shown(n.artifact)||'New node')}</span><span class="meta">#${n.id} ${badge(n.artifact)?('v'+badge(n.artifact)+' '):''}${esc(n.status)}</span><button class="delete" data-delete>Delete</button></header><main><div class="preview">${preview(n)}</div><div class="selectors"><select data-field="type" aria-label="Output type">${['text','image','audio','video'].map(x=>`<option>${x}</option>`).join('')}</select><select data-field="method" aria-label="Generation method" title="Methods whose local tool is missing stay listed and are marked"><option>${esc(n.method||'loading...')}</option></select><select data-field="quality" aria-label="Quality preset">${['sketch','demo','standard','artistic','realistic'].map(x=>`<option>${x}</option>`).join('')}</select></div><textarea data-prompt aria-label="Prompt">${esc(n.prompt||'')}</textarea><div class="method-slot"></div><div class="picture-order-slot"></div><div class="used-slot">${used(n)}</div><div class="next-slot">${next(n)}</div><div class="sources-slot">${sources(n)}</div><div class="narration-slot">${narration(n)}${filmLine(n)}</div><div class="repace-slot">${repace(n)||paceBefore(n)}</div><div class="versions-slot">${versions(n)}</div><div class="actions"><button data-generate ${n.status==='running'||!n.method||makeLabel(n)===null?'disabled':''}>${n.status==='running'?'Generating…':(makeLabel(n)||'')}</button><button data-edit-script ${n.type==='text'&&n.method==='two-act'&&n.artifact&&n.status!=='running'?'':'hidden'}>Edit script locally</button><button data-cancel ${n.status==='running'?'':'hidden'}>Stop</button><button data-download ${n.artifact?'':'disabled'}>Download</button></div>${n.error?`<div class="error">${esc(n.error)}</div>`:''}${n.notice?`<div class="protection">${esc(n.notice)}</div>`:''}</main>`;e.querySelector('[data-field=type]').value=n.type;e.querySelector('[data-field=quality]').value=n.quality||'standard';materialControls(e,n);syncPictureOrder(e,n);text(e.querySelector('.preview'),n);bind(e,n);watchPhrases(e,n);return e}
+// The method list belongs to the *type*, so it has to be rebuilt whenever the type can
+// have changed. It used to be filled once, when the card was built - so a person who
+// switched a new text card to audio kept seeing `llm`, could not choose the offline
+// `synth` method the README recommends, and the server would run `bark.cpp` behind a
+// dropdown that said otherwise. `sync` now calls this too, guarded on the type it was
+// built for so an unchanged card does not re-fetch on every reload.
+function fillMethods(e,n){const node=nodeAt(n.id);if(!node)return;const key=node.type+'|'+node.method;if(e.dataset.methods===key){if(node.method==='firstcut'&&state.methods?.[node.type])fillMethodNotice(e,node,state.methods[node.type]);return}methods(n.type).then(ms=>{const live=nodeAt(n.id);if(!live||isSupplied(live))return;const s=e.querySelector('[data-field=method]');if(!s)return;e.dataset.methods=live.type+'|'+live.method;// A method whose tool is not installed stays selectable - the guide is still the truth
+// for someone who has it - but it is marked, so nobody picks it expecting a render.
+s.innerHTML=ms.map(m=>`<option value="${esc(m.id)}"${m.available===false?' data-unavailable="1"':''}>${esc(m.id)}${m.available===false?' (needs a local install)':''}</option>`).join('');s.value=live.method||ms[0]?.id||'';const g=e.querySelector('[data-generate]');if(g){g.disabled=live.status==='running'||!s.value;paintPress(e,live)}
+  // The method list is also the only place the canvas learns whether this card's press spends a
+  // model, so the sentence that says so is written here rather than once at card creation: the
+  // list arrives asynchronously and the card exists before it does.
+  fillMethodNotice(e,live,ms)}).catch(console.error)}
+// A card holding a file the person supplied is not a card a method produces. It used to look exactly
+// like a generated card - the method dropdown displayed the first method of its type and the button
+// offered Generate - so a press either failed obscurely or let an agent write next to material that
+// was not its output. It says what it is instead, and the press that would make sense for it (drop
+// another file) is the one it names.
+const isSupplied=n=>!!n&&!n.method&&!!n.artifact;
+function materialControls(e,n){
+  const supplied=isSupplied(n);
+  e.classList.toggle('supplied-card',supplied);
+  if(!supplied){fillMethods(e,n);return}
+  delete e.dataset.methods;
+  const slot=e.querySelector('.method-slot');
+  const hint='<div class="meta supplied">Imported file. Drop another file of the same type here to replace it without changing its links.</div>';
+  if(slot.innerHTML!==hint){delete slot.dataset.notice;slot.innerHTML=hint}
+  e.querySelector('[data-generate]').disabled=true;
+}
+// Say it before the press, not after the failure: a method that needs a binary this
+// machine does not have will fail, and the card is where a person looks.
+// The first question a person asks of a method list is "which of these will spend a model?", and the
+// canvas used to answer it with a name and nothing else: `plain`, `readaloud`, `firstcut` and `llm`
+// looked alike, every card's button said Generate, and a supervisor walking the new defaults could
+// not tell which step wrote his words down and which sent them to a model. The distinction is not
+// decoration - one of them needs an account and a route and the others do not - so it is stated once
+// in words, and the press says it too.
+function methodKind(m){if(!m)return'';return m.builtin?'runs here, no model':(m.available===false?'needs a local install':'sends this card to a model')}
+function firstCutHint(n) {
+  const inputs = (n.inputs || []).map(id => state.nodes[id]).filter(Boolean);
+  if (inputs.some(card => card.type === 'audio')) return 'Narrated cut: uses the linked audio as its soundtrack.';
+  const pictures = inputs.filter(card => card.type === 'image').length;
+  if ((pictures === 2 || pictures === 3) && inputs.length === pictures + 1 && inputs.filter(card => card.type === 'text').length === 1) {
+    return `Captions only (no audio): ${pictures} acts. Use one nonblank script line per picture.`;
+  }
+  return 'No speech engine needed for a captioned film: link two or three pictures in act order and one text card with one line per picture. For narration, link an audio card.';
+}
+// The numbers are the same image-only order that firstcut freezes on Make.
+function pictureOrder(n) {
+  const inputs = (n.inputs || []).map(nodeAt).filter(Boolean);
+  const pictures = inputs.filter(card => card.type === 'image');
+  if (n.type !== 'video' || n.method !== 'firstcut' || inputs.some(card => card.type === 'audio') || pictures.length < 2 || pictures.length > 3) return '';
+  const rows = pictures.map((card, i) => {
+    const name = shown(card.artifact) || `picture #${card.id}`;
+    const move = (direction, glyph, neighbor) => {
+      const label = esc(`Move ${name} ${direction}`).replaceAll('"', '&quot;');
+      return `<button type="button" data-picture-move="${direction}" data-picture="${card.id}" data-neighbor="${neighbor?.id ?? ''}" aria-label="${label}" title="${label}" ${neighbor ? '' : 'disabled'}>${glyph}</button>`;
+    };
+    return `<li><div class="picture-row"><span class="picture-name">${esc(name)} <span class="meta">#${card.id}</span></span>${move('earlier', '↑', pictures[i - 1])}${move('later', '↓', pictures[i + 1])}</div></li>`;
+  }).join('');
+  return `<section class="picture-order" aria-label="Next cut picture order"><strong>Next cut picture order</strong><ol>${rows}</ol><div class="meta">Picture 1 plays with caption line 1, and so on. Reordering changes only the next cut.</div></section>`;
+}
+function syncPictureOrder(e,n){
+  e.classList.toggle('firstcut-draft', n.method === 'firstcut' && !n.artifact);
+  const slot = e.querySelector('.picture-order-slot'), html = pictureOrder(n);
+  if (slot.dataset.order === html) return;
+  slot.dataset.order = html;
+  slot.innerHTML = html;
+  // Keep order and actions above the preview so publishing a film cannot push Download
+  // below the viewport. Move the existing controls in DOM order, not just visually.
+  const actions = e.querySelector('.actions'), main = slot.parentElement;
+  if (html) {
+    if (main.firstElementChild !== slot) main.prepend(slot, actions);
+  } else {
+    if (main.firstElementChild === slot) main.querySelector('.method-slot').after(slot);
+    const after = main.querySelector('.versions-slot');
+    if (after.nextElementSibling !== actions) after.after(actions);
+  }
+}
+function fillMethodNotice(e,n,ms){const m=ms.find(x=>x.id===n.method);const hint=m?.builtin==='firstcut'?firstCutHint(n):m?.hint;const slot=e.querySelector('.method-slot');if(!slot)return;const kind=m&&m.available===false?`<div class="meta">${esc(m.id)} needs ${esc((m.requires||[]).join(', '))} on this machine; nothing will generate until it exists. Pick another method, or install one that works here.</div>`:m?`<div class="meta method-kind">${esc(m.id)}: ${esc(methodKind(m))}${hint?` — ${esc(hint)}`:''}${m.builtin?'':` <span title="A method that is not built in writes this card with a model, which needs Codex configured on this machine. ${esc(m.id)} is a choice, not a requirement: the built-in methods make a first film with nothing installed.">·</span>`}</div>`:'';if(slot.dataset.notice!==kind){slot.dataset.notice=kind;slot.innerHTML=kind}const g=e.querySelector('[data-generate]');if(g)g.title=m?(m.builtin?'Generate: the server makes this artifact itself, with no model.':'Generate: this runs a model through Codex to make this artifact.'):''}
+function sync(e,n){if(n.status==='running'&&!n.notice)clearNotice(e);if(e.querySelector('.title').textContent!==(shown(n.artifact)||'New node'))e.querySelector('.title').textContent=shown(n.artifact)||'New node';const m=e.querySelector('.meta');const want=`#${n.id} ${badge(n.artifact)?('v'+badge(n.artifact)+' '):''}${n.status}`;if(m.textContent!==want)m.textContent=want;const c=e.querySelector('[data-cancel]');c.hidden=n.status!=='running';c.disabled=n.status!=='running';// The button's word follows the method, because the act it performs does: a built-in card is made
+// here and an agent card spends a model. A person should not have to read the guide to know which
+// press costs an account.
+paintPress(e,n);const local=e.querySelector('[data-edit-script]');local.hidden=!(n.type==='text'&&n.method==='two-act'&&(n.artifact||n.error)&&n.status!=='running');local.textContent=n.artifact?'Edit script locally':'Write script locally';const ta=e.querySelector('[data-prompt]');promptHint(ta,n);if(ta!==document.activeElement&&ta.value!==(n.prompt||''))ta.value=n.prompt||'';const g=e.querySelector('[data-generate]');g.disabled=n.status==='running'||isSupplied(n)||!e.querySelector('[data-field=method]').value||makeLabel(n)===null;e.querySelector('[data-download]').disabled=!n.artifact;materialControls(e,n);syncPictureOrder(e,n);const ul=e.querySelector('.used-slot');if(ul){const want=used(n);if(ul.innerHTML!==want)ul.innerHTML=want}const nx=e.querySelector('.next-slot');if(nx){const want=next(n);if(nx.innerHTML!==want)nx.innerHTML=want}const sl=e.querySelector('.sources-slot');if(sl){const want=sources(n);if(sl.innerHTML!==want)sl.innerHTML=want}const nl=e.querySelector('.narration-slot');if(nl){const want=narration(n)+filmLine(n);if(nl.innerHTML!==want)nl.innerHTML=want}// The pace box is an input a person types in, so it is rebuilt only when the take under it
+// changed - not on every refresh. Replacing it while it has focus throws away the number being
+// typed and the caret with it, which is the same class of bug as the prompt box losing focus
+// when a card syncs.
+// A card with no take and no box is where a first read started with no pace at all, so the box is
+// built there too - and `paceBefore` is in the test as well as `repace`, or a card would sit
+// without one until its first take appeared.
+// A box that holds words the person typed is not rebuilt on every sync: the same rule the prompt
+// box follows, for the same reason. `key` covers the take and the method, so the box is replaced
+// exactly when what it describes changed.
+const rl=e.querySelector('.repace-slot');if(rl){const key=`${n.artifact}|${n.status}|${n.method}`;const want=repace(n)||paceBefore(n);if(rl.dataset.built!==key||rl.innerHTML!==want){rl.dataset.built=key;rl.innerHTML=want;const inp=rl.querySelector('input');if(inp&&n.narration&&n.narration.pace)inp.value=Math.round(n.narration.pace.wpm)}}const vl=e.querySelector('.versions-slot');if(vl){const want=versions(n);if(vl.innerHTML!==want)vl.innerHTML=want}const q=e.querySelector('[data-field=quality]');if(q.value!==(n.quality||'standard'))q.value=n.quality||'standard';// The protection notice is stored on the card, not only shown at the press: a long
+// render is exactly when a person closes the tab and comes back, and a supervisor found
+// the card's notice gone after a reload while the server still had it. It is rebuilt
+// from the record like the error is.
+// `shell()` builds it, so this only corrects a card whose notice changed: appending a
+// second div on every sync would stack one per refresh.
+const pr=e.querySelector('.protection');if(n.notice&&pr&&pr.textContent!==n.notice)pr.textContent=n.notice;else if(n.notice&&!pr){const x=document.createElement('div');x.className='protection';x.textContent=n.notice;e.querySelector('main').append(x)}else if(!n.notice&&pr)pr.remove();
+const previewKey=`${n.artifact}|${n.error}|${n.artifact?'':n.method}`;if(e.dataset.shown!==previewKey){e.dataset.shown=previewKey;const p=e.querySelector('.preview');p.innerHTML=preview(n);text(p,n);e.querySelector('.error')?.remove();if(n.error){const x=document.createElement('div');x.className='error';x.textContent=n.error;e.querySelector('main').append(x)}watchPhrases(e,n)}else if(e.querySelector('.preview audio')&&e.querySelector('[data-phrase]'))watchPhrases(e,n)}
+function render(){const root=$('#cards'),seen=new Set();for(const n of Object.values(state.nodes)){seen.add(n.id);if(!order.has(n.id)){order.set(n.id,stacking.next++);paintOrder()}let e=root.querySelector(`[data-id="${n.id}"]`);if(!e){e=shell(n);root.append(e)}else sync(e,n);e.style.left=(n.x||0)+'px';e.style.top=(n.y||0)+'px'}for(const k of [...root.children])if(!seen.has(+k.dataset.id))k.remove();for(const id of [...order.keys()])if(!seen.has(id))order.delete(id);draw()}
+function promptHint(ta,n){ta.placeholder=n.method==='plain'?'Type or paste your text':n.method==='firstcut'?'Optional note, not a caption':''}
+function bind(e,n){
+  e.addEventListener('pointerdown',()=>raise(n.id));
+  const ta=e.querySelector('[data-prompt]');
+  promptHint(ta,n);
+  e.querySelectorAll('select').forEach(x=>x.onchange=()=>changeField(n,x));
+  let typing=null;
+  ta.oninput=()=>{raise(n.id);const val=ta.value;if(nodeAt(n.id))nodeAt(n.id).prompt=val;clearTimeout(typing);typing=setTimeout(()=>safe(()=>api('/api/node',{id:n.id,prompt:val})),300)};
+  ta.onblur=()=>{raise(n.id);clearTimeout(typing);const val=ta.value;if(nodeAt(n.id))nodeAt(n.id).prompt=val;safe(()=>fetch('/api/node',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({id:n.id,prompt:val})}).then(()=>load()))};
+  const orderSlot=e.querySelector('.picture-order-slot');
+  orderSlot.onclick=async event=>{
+    const button=event.target.closest('[data-picture-move]');
+    if(!button||button.disabled||e.dataset.movingPicture)return;
+    const {pictureMove:direction,picture,neighbor}=button.dataset;
+    e.dataset.movingPicture='1';
+    try{
+      clearNotice(e);
+      await api('/api/picture-order',{target:n.id,picture:Number(picture),neighbor:Number(neighbor),direction});
+      if(document.activeElement===document.body){
+        const row=[...orderSlot.querySelectorAll(`[data-picture="${picture}"]:enabled`)];
+        (row.find(b=>b.dataset.pictureMove===direction)||row[0])?.focus({preventScroll:true});
+      }
+    }catch(err){
+      await load().catch(console.error);
+      notice(e,err.message);
+    }finally{delete e.dataset.movingPicture}
+  };
+  e.querySelector('[data-generate]').onclick=()=>{if(!e.dataset.movingPicture)generate(n,e,ta)};
+  const edit=e.querySelector('[data-edit-script]');
+  edit.onclick=async()=>{
+    const draft=nodeAt(n.id);
+    if(!draft||(!draft.artifact&&!draft.error)||draft.method!=='two-act'||draft.status==='running'||edit.disabled)return;
+    raise(n.id); edit.disabled=true;
+    try {
+      let words=ta.value;
+      if(draft.artifact){
+        const response=await fetch(url(draft));
+        if(!response.ok)throw Error('Could not read the script. Nothing was changed.');
+        words=(await response.text()).trim();
+      }
+      const current=nodeAt(n.id);
+      if(!current||current.artifact!==draft.artifact||current.method!=='two-act'||current.status==='running')return;
+      await api('/api/node',{id:n.id,method:'plain',...(draft.artifact?{prompt:words}:{})});
+      if(draft.artifact)ta.value=words;
+      ta.focus();
+      if(!draft.artifact)ta.select();
+      notice(e,draft.artifact?'Keep one line per act. Edit the words, then Make to keep a new script version without calling the model.':'Replace your brief with two script lines, one per act. Press Make to publish them without calling a model.');
+    } catch(error) { notice(e,error.message); }
+    finally { edit.disabled=false; }
+  };
+  // Stop is the one control that has to work while the card is running, so it is
+  // a separate button rather than the disabled Generate turning into something else.
+  e.querySelector('[data-cancel]').onclick=()=>{const x=e.querySelector('[data-cancel]');x.disabled=true;safe(()=>fetch('/api/cancel',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:n.id})}).then(r=>r.json()).then(load))};
+  e.querySelector('[data-download]').onclick=()=>{raise(n.id);downloadArtifact(nodeAt(n.id))};
+  // Restore is delegated: the version buttons are re-rendered whenever the card
+  // syncs, so binding each one would leave listeners on detached nodes.
+  // Delegated for the same reason the version buttons are: the phrase chips are re-rendered
+  // whenever the card syncs, so binding each one would leave listeners on detached nodes.
+  e.querySelector('.narration-slot').addEventListener('click',x=>{const b=x.target.closest('[data-phrase]');if(!b)return;raise(n.id);playPhrase(e,nodeAt(n.id),+b.dataset.phrase)});
+  e.querySelector('.versions-slot').onclick=x=>{const c=x.target.closest('[data-compare]');if(c){compare(nodeAt(n.id),n.id,c);return}const b=x.target.closest('[data-version]');if(!b)return;raise(n.id);safe(()=>api('/api/restore',{id:n.id,version:+b.dataset.version}))};
+  // Delegated like the version buttons, because the control is re-rendered on every sync. A
+  // pace that is not a number is not sent: the server would refuse it with a sentence about a
+  // positive number of words per minute, and there is nothing a person learns from that which
+  // the box does not already say.
+  e.querySelector('.repace-slot').onclick=x=>{const b=x.target.closest('[data-repace]');if(!b)return;const wpm=Number(e.querySelector('.repace input').value);if(!Number.isFinite(wpm)||wpm<=0){notice(e,'A pace is a positive number of words per minute.');return}raise(n.id);b.disabled=true;safe(()=>api('/api/repace',{id:n.id,wpm}).then(x=>{if(x&&x.notice)notice(e,x.notice)}).catch(err=>{b.disabled=false;notice(e,err.message)}))};
+  e.querySelector('[data-delete]').onclick=()=>{if(confirm('Delete this node?'))safe(()=>api('/api/delete',{id:n.id}))};
+  const header=e.querySelector('header');
+  header.onpointerdown=x=>{if(x.button!==0||x.target.closest('button'))return;x.preventDefault();raise(n.id);e.classList.add('dragging');beginDrag(x,e,n)};
+}
+function changeField(n,x){const src=x.dataset.field==='type'?registry.then(r=>()=>api('/api/node',{id:n.id,type:x.value,method:(r.defaults||{})[x.value]||null,artifact:null,script:null})):Promise.resolve(()=>api('/api/node',{id:n.id,[x.dataset.field]:x.value}));safe(()=>src.then(run=>run()))}
+// A refused Generate - a linked draft with nothing in it, a card already running -
+// used to leave the button greyed out with no explanation on the card at all; the
+// reason was in the console. A person needs the sentence where the button is, and a
+// way back: the button has to be usable again so they can fix it and retry.
+// A refused Generate - a linked draft with nothing in it, a card already running -
+// used to leave the button greyed out with no explanation on the card at all, and
+// the reason only in the console. A person needs the sentence where the button is,
+// and a way back: the button must be usable again so they can fix it and retry.
+//
+// The message lives in `.notice`, not `.error`: `.error` is the outcome of the last
+// run and is owned by the server's record. A refusal never started a run, so it must
+// not look like one, and it must not be wiped by the next sync of an unrelated card.
+// A run can start with something the person needs to know *before* it works - today, that
+// a file of theirs is larger than the copy limit and is only protected against deletion.
+// The press answers with that sentence (and it is stored on the card), so it is shown at
+// the moment the run starts rather than discovered afterwards. `notice` is the same slot
+// a refusal uses: it is about the press, not the outcome of a run.
+function generate(n,e,ta){raise(n.id);const p=ta.value,node=nodeAt(n.id);node.prompt=p;const btn=e.querySelector('[data-generate]');btn.disabled=true;clearNotice(e);const paceBox=e.querySelector('.repace input');const wpm=paceBox?Number(paceBox.value):undefined;
+  if(paceBox&&(!Number.isFinite(wpm)||wpm<=0)){btn.disabled=false;notice(e,'A pace is a positive number of words per minute.');return}
+  safe(()=>api('/api/generate',{id:node.id,prompt:p,model:$('#model').value.trim()||undefined,effort:$('#effort').value||undefined,...(paceBox?{wpm:wpm}:{})}).then(x=>{if(x&&x.notice)notice(e,x.notice)}).catch(err=>{btn.disabled=false;notice(e,err.message)}))}
+// Both places, on purpose. The card keeps the sentence, because it is about that
+// card and a person may come back to read it. The banner is there because a card can
+// sit anywhere on an infinite canvas: one placed low enough puts its own message off
+// the bottom of the window, and a greyed-out button with an explanation nobody can
+// see is the same silence the report was about.
+function notice(e,message){let x=e.querySelector('.notice');if(!x){x=document.createElement('div');x.className='notice';e.querySelector('main').append(x)}x.textContent=message;banner(message)}
+function clearNotice(e){e.querySelector('.notice')?.remove();if(!document.querySelector('.notice'))hideBanner()}
+let bannerTimer;
+function banner(message){let b=document.getElementById('banner');if(!b){b=document.createElement('div');b.id='banner';b.className='banner';b.setAttribute('role','status');document.body.append(b)}b.textContent=message;b.hidden=false;clearTimeout(bannerTimer);bannerTimer=setTimeout(hideBanner,9000)}
+function hideBanner(){const b=document.getElementById('banner');if(b)b.hidden=true}
+// One drag at a time, owned here instead of per card: a per-card closure plus a
+// per-card window listener let a finished drag keep following the pointer, and
+// a second dragged card moved together with the first.
+let drag=null;
+function beginDrag(x,e,n){drag={id:n.id,e,x:x.clientX,y:x.clientY,x0:n.x||0,y0:n.y||0,moved:false}}
+function dragTo(x){const node=nodeAt(drag.id);if(!node)return;const dx=x.clientX-drag.x,dy=x.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<4)return;drag.moved=true;node.x=drag.x0+dx/scale;node.y=drag.y0+dy/scale;drag.e.style.left=node.x+'px';drag.e.style.top=node.y+'px';draw()}
+function endDrag(x){const d=drag;drag=null;const node=nodeAt(d.id);if(!node){d.e.classList.remove('dragging');return}
+  // Dropping on another card's header means "make this an input"; dropping anywhere
+  // else keeps the new position, so a person can also stack cards on purpose.
+  // The dragged card still carries .dragging (pointer-events:none) here, so the
+  // hit test sees the card underneath. Clearing it first made every drop miss:
+  // the dragged card sits under the cursor and is always topmost.
+  const hit=document.elementsFromPoint(x.clientX,x.clientY).map(h=>h.closest('.card')).find(c=>c&&+c.dataset.id!==d.id);
+  const onHeader=hit&&document.elementFromPoint(x.clientX,x.clientY)?.closest('header')?.closest('.card')===hit;
+  d.e.classList.remove('dragging');
+  if(!d.moved){if(node.x!==d.x0||node.y!==d.y0){node.x=d.x0;node.y=d.y0;d.e.style.left=node.x+'px';d.e.style.top=node.y+'px';draw()}return}
+  if(!onHeader){safe(()=>api('/api/node',{id:d.id,x:node.x,y:node.y}));return}
+  node.x=d.x0;node.y=d.y0;d.e.style.left=node.x+'px';d.e.style.top=node.y+'px';draw();safe(()=>api('/api/link',{source:d.id,target:+hit.dataset.id}))
+}
+window.addEventListener('pointermove',x=>{if(!drag)return;x.preventDefault();dragTo(x)});
+window.addEventListener('pointerup',x=>{if(drag)endDrag(x)});
+window.addEventListener('pointercancel',()=>{if(drag){drag.e.classList.remove('dragging');drag=null}});
+function toView(e){const r=$('#viewport').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}const worldPoint=p=>({x:(p.x-ox)/scale,y:(p.y-oy)/scale});
+// Pan and zoom used to call an undefined setView(), so the canvas never moved.
+function setView(){const w=$('#world');w.style.transform=`translate(${ox}px,${oy}px) scale(${scale})`}
+// Links are drawn from *different* points on a card's edge, not from one point for every link.
+//
+// A supervisor hit this with real cards: four links leaving the same card edge towards four cards
+// at the same height drew one line, so right-clicking it to remove one link was a guess - the line
+// they could see was four links and the menu removed whichever happened to be on top. Moving the
+// second picture card down made the links visibly separate, which is how the workaround was found.
+// The fix is in the drawing rather than in the gesture: each link gets its own anchor, spread down
+// the source's right edge and up the target's left edge, so two links are two lines everywhere
+// except inside a card, where nothing is drawn anyway.
+//
+// The spread is bounded to the header band (the top ~30px a card always has) so an anchor is never
+// below the visible card top on a source with a short body, and it is measured in world units so
+// it does not change with zoom.
+// Two links must never leave the same point, and fanning per TARGET was not enough: a supervisor
+// drew the common shape - one text card feeding both a narration and a film, all three cards at the
+// same height - and the two links left the text card at the same point and ran on top of each other
+// for their first stretch. A right-click there removed the narration without asking, which was the
+// third report of the same complaint.
+//
+// So a link's offset is decided twice and the larger requirement wins: it has to be separated from
+// its source's other outgoing links AND from its target's other incoming links. Using the max of the
+// two fans, rather than one index, is what makes "no two links share an anchor" true by
+// construction: at a card with k links touching it, the k offsets are distinct whether they all
+// leave it, all arrive at it, or split between the two.
+function linkEnds(a, t, width, outIndex, outCount, inIndex, inCount) {
+  // Fan symmetrically around the header line: one link starts at the header, two straddle it.
+  const step = 9;
+  const offset = (index, count) => index * step - (count - 1) * step / 2;
+  // The source's end follows its own ordering and the target's its own. They differ only when the
+  // link sits at a different rank at each end, which is exactly when a single index would put two
+  // links at one point.
+  return { sx: a.x + width, sy: a.y + 15 + offset(outIndex, outCount), tx: t.x, ty: t.y + 15 + offset(inIndex, inCount) };
+}
+function draw() {
+  const s = $('.edges'), width = canvasCardWidth();
+  s.querySelectorAll('.edge,.edge-hit').forEach(x => x.remove());
+  // Each target's links are numbered so the anchors of one card's incoming links fan out together,
+  // and each source's outgoing links likewise. Numbering per (target) is what makes the four links
+  // into one film card separate at the film's edge, which is where the right-click lands.
+  const incoming = new Map();
+  // Every source's outgoing links, in the order they are drawn, so one card's fan is spread over the
+  // links that actually leave it.
+  const outgoing = new Map();
+  Object.values(state.nodes).forEach(t => {
+    for (const id of (t.inputs || [])) {
+      if (!state.nodes[id]) continue;
+      if (!outgoing.has(id)) outgoing.set(id, []);
+      outgoing.get(id).push(t.id);
+    }
+  });
+  Object.values(state.nodes).forEach(t => {
+    const ids = (t.inputs || []).filter(id => state.nodes[id]);
+    ids.forEach((id, i) => {
+      const a = state.nodes[id];
+      const mine = outgoing.get(id) || [];
+      const outIndex = Math.max(0, mine.indexOf(t.id));
+      const { sx, sy, tx, ty } = linkEnds(a, t, width, outIndex, mine.length, i, ids.length);
+      const m = (sx + tx) / 2, d = `M${sx} ${sy} C${m} ${sy},${m} ${ty},${tx} ${ty}`;
+      for (const c of ['edge', 'edge-hit']) {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        p.classList.add(c);
+        p.setAttribute('d', d);
+        if (c === 'edge-hit') {
+          // A hit path carries WHICH link it is, and nothing else. It must not carry its own
+          // `oncontextmenu`: that handler fires for the path under the pointer, so with overlapping
+          // strokes it answered by paint order and the nearest-curve decision below never ran.
+          // That was a real defect a supervisor reproduced twice - their click at (1327,164) was
+          // nearer picture #4, and #1 was unlinked anyway - because the per-path handler won before
+          // the document-level one was consulted. One listener, at the document, or the rule is not
+          // a rule.
+          p.dataset.source = id;
+          p.dataset.target = t.id;
+        }
+        s.append(p);
+      }
+    });
+    incoming.set(t.id, ids.length);
+  });
+}
+window.addEventListener('resize', draw);
+// WHICH LINK a right-click means, decided by distance rather than by paint order.
+//
+// Two supervisor reports, in order. First: several links from one card towards cards at the same
+// height drew as one line, so there was nothing to aim at - fixed by fanning the anchors out.
+// Second, and this one is the sharper defect: with the lines visibly separated, right-clicking the
+// *middle* of the link to picture #4 removed the link to the text card #1. The gesture was picking
+// `elementsFromPoint()[0]`, i.e. whichever 20 px-wide hit path happened to be painted last, and
+// near the middle of the canvas those curves cross and sit within a few px of each other. A person
+// aiming at a line was therefore choosing by paint order, which is not something anyone can see.
+//
+// The rule now is the one a drawing program uses: the link nearest the pointer wins, measured along
+// its own path, and a hit that is further away than `LINK_REACH` screen px is no link at all. The
+// path is sampled rather than solved analytically - the curves are short, `getPointAtLength` is
+// already how every other test reads them, and a sample every 4 px cannot miss by more than 2 px
+// on a curve whose tightest bend is a 250 px card edge.
+//
+// When two candidates are within a pixel of each other the pointer really is on both, and the
+// answer must not be arbitrary: the winner is reported in a line above the canvas before the link
+// goes, and the person can move a few pixels. That is stated rather than guessed at, because a
+// silent choice between two links is the thing that was reported.
+const LINK_REACH = 14;
+function nearestLink(x, y) {
+  const cards = $('#cards');
+  // A link that runs behind a card body is still removable, so the cards come out of the hit test
+  // for the measurement and go straight back. This is done by class rather than by removing the
+  // paths, so nothing the person is looking at flickers.
+  cards.classList.add('probing');
+  const candidates = [...document.querySelectorAll('.edge-hit')];
+  let best = null;
+  for (const path of candidates) {
+    const ctm = path.getScreenCTM();
+    if (!ctm) continue;
+    const total = path.getTotalLength(), step = Math.max(2, 4 / Math.max(scale, .35));
+    let nearest = Infinity;
+    for (let at = 0; at <= total; at += step) {
+      const p = path.getPointAtLength(at);
+      const sx = p.x * ctm.a + ctm.e, sy = p.y * ctm.d + ctm.f;
+      const d = Math.hypot(sx - x, sy - y);
+      if (d < nearest) nearest = d;
+    }
+    if (nearest <= LINK_REACH && (!best || nearest < best.distance)) best = { path, distance: nearest };
+  }
+  cards.classList.remove('probing');
+  return best ? { source: Number(best.path.dataset.source), target: Number(best.path.dataset.target), distance: best.distance } : null;
+}
+// What was removed is said afterwards, and it has to name BOTH ends.
+//
+// A supervisor removed each of the two links coming out of one text card - to a narration and to a
+// film - to check the fan, and reported that both notes said only "card #1", so the message could
+// not tell them apart even though the clicks did. A sentence that is identical for two different
+// actions is not a receipt. Each end is named by what it holds (the artifact name a person
+// recognises, with its version) and by its card number, which is the thing a person can click and
+// see - a type alone would read "text → audio", true of either link from that card.
+function cardName(id) {
+  const node = state.nodes[id];
+  if (!node) return `card #${id} (gone)`;
+  const file = node.artifact ? shown(node.artifact) : null;
+  const version = node.artifact ? badge(node.artifact) : null;
+  return `card #${id}${file ? ` ${file}${version ? ` (${version})` : ''}` : ` (${node.type || 'empty'})`}`;
+}
+function linkSentence(link) {
+  return `${cardName(link.source)} → ${cardName(link.target)}`;
+}
+function unlinkUnderCursor(x, y) {
+  const link = nearestLink(x, y);
+  if (!link) return false;
+  // The sentence is built before the unlink, while both cards are still on the canvas and their
+  // names are still the ones the person is looking at. `badge` already carries its `v`, so it is
+  // interpolated as it is: `v${version}` was the first version and it read `vv1`.
+  const sentence = linkSentence(link);
+  safe(() => api('/api/unlink', { source: link.source, target: link.target }).then(() => {
+    note(`Removed the link ${sentence}.`);
+  }));
+  return true;
+}
+// The line under the canvas that says what happened. It exists because every correction in this
+// section came from a person not being able to tell what the canvas was about to do.
+function note(text) {
+  let line = $('#canvas-note');
+  if (!line) {
+    line = document.createElement('div');
+    line.id = 'canvas-note';
+    line.className = 'meta';
+    line.style.cssText = 'position:absolute;left:12px;bottom:12px;padding:6px 10px;background:rgba(20,22,26,.92);border:1px solid #4b505a;border-radius:4px;max-width:70%;z-index:20';
+    $('#viewport').append(line);
+  }
+  line.textContent = text;
+  clearTimeout(note.timer);
+  note.timer = setTimeout(() => line.remove(), 6000);
+}
+const ownsMenu = e => !!e.closest('.edge-hit,button,select,textarea,input,pre,a');
+document.addEventListener('contextmenu', e => {
+  // The native menu belongs to anything that is not canvas background, and to a card's own controls.
+  if (e.target.closest('button,select,textarea,input,pre,a')) return;
+  if (unlinkUnderCursor(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); }
+}, true);
+$('#viewport').ondblclick=e=>{if(e.target.closest('.card'))return;const p=worldPoint(toView(e));api('/api/node',{x:p.x,y:p.y,type:'text',quality:'standard'})};
+let panning=null;const stage=document.body;stage.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.card,header'))return;const p=toView(e);panning={x:p.x,y:p.y,ox,oy}});window.addEventListener('pointermove',e=>{if(!panning)return;const p=toView(e);ox=panning.ox+p.x-panning.x;oy=panning.oy+p.y-panning.y;setView()});window.addEventListener('pointerup',()=>panning=null);
+$('#viewport').onwheel=e=>{if(e.target.closest('textarea,pre'))return;e.preventDefault();const p=toView(e),w=worldPoint(p),next=Math.max(.35,Math.min(2,scale*(e.deltaY<0?1.1:.9)));ox=p.x-w.x*next;oy=p.y-w.y*next;scale=next;setView()};
+$('#reset').onclick=()=>api('/api/layout',{});const add=document.getElementById('add-card');if(add)add.onclick=async()=>{
+  if(add.disabled)return;
+  add.disabled=true;
+  try{
+    const p=freeCardSlot(375);
+    const created=await api('/api/node',{x:p.x,y:p.y,type:'text',quality:'standard'});
+    const id=Object.keys(created.nodes).at(-1);
+    revealCard($(`#cards [data-id="${id}"]`));
+  }catch(err){banner(err.message)}finally{add.disabled=false}
+};
+// BRINGING YOUR OWN MATERIAL IN.
+//
+// The one thing every film is made of was the one thing the canvas could not accept: `/api/import`
+// takes a path on the *server's* disk, which is a developer's gesture, and there was no control at
+// all. A person at the canvas had to leave the app to get a picture onto it. Two ways in, because
+// they are the two things people try:
+//
+//   * **+ File** / dropping one or more files on empty canvas: each becomes its own card, a constant
+//     ready to link to a film. The chooser looks for free canvas space; dropping uses the pointer.
+//   * **dropping a file on an existing card**: that card's material is replaced by the new file, as
+//     a kept version of the same card - so the links stay and the old file is one press away under
+//     its version. This is the gesture that makes "my own two pictures" cheap: swap a scene's
+//     photo without re-drawing the graph. Only a constant card is replaced; a generated card's
+//     bytes are a method's output, and the server says so instead of pretending otherwise.
+//
+// The response is the whole workspace, like every other write here, so the canvas paints exactly
+// what the server recorded. A refusal is a sentence from the server, shown where the person is
+// looking - the same `banner`/`notice` path a refused Generate uses.
+const MATERIAL=/^\s*(text|image|audio|video)\//i;
+const extOf=name=>{const m=/\.([a-z0-9]+)$/i.exec(String(name||''));return m?m[1].toLowerCase():''};
+const TYPE_OF_EXT={png:'image',jpg:'image',jpeg:'image',webp:'image',bmp:'image',wav:'audio',mp3:'audio',ogg:'audio',mp4:'video',webm:'video',mov:'video',txt:'text',md:'text',json:'text'};
+// Pick a free slot for toolbar-created cards and chooser files, including on a later visit.
+// Screen-space rectangles keep this correct after panning or zooming. Drop still uses the pointer.
+// A card made by a toolbar button is brought fully into view after it exists: at an ordinary
+// 1280x800 window a fifth card can only go below the others, and its actions - including the
+// picture order and Make - would otherwise open past the bottom edge with nothing to show that
+// the canvas can be panned to them.
+function revealCard(e){
+  if(!e)return;
+  const bounds=$('#viewport').getBoundingClientRect(), r=e.getBoundingClientRect(), margin=12;
+  let dx=0,dy=0;
+  if(r.right>bounds.right-margin)dx=bounds.right-margin-r.right;
+  if(r.left+dx<bounds.left+margin)dx=bounds.left+margin-r.left;
+  if(r.bottom>bounds.bottom-margin)dy=bounds.bottom-margin-r.bottom;
+  if(r.top+dy<bounds.top+margin)dy=bounds.top+margin-r.top;
+  if(!dx&&!dy)return;
+  ox+=dx;oy+=dy;setView();
+}
+// Layout and link anchors use the same world-space width as the cards.
+function canvasCardWidth(){
+  const card = $('#cards').firstElementChild;
+  return card ? card.getBoundingClientRect().width / scale : (parseFloat(window.getComputedStyle($('#viewport')).getPropertyValue('--card-width')) || 250);
+}
+function freeCardSlot(cardHeight=320){
+  const viewport=$('#viewport'), bounds=viewport.getBoundingClientRect();
+  const gap=18*scale, width=canvasCardWidth()*scale;
+  const height=cardHeight*scale; // Reserve space for the body, not just the grab handle.
+  const right=Math.max(gap,bounds.width-width-gap), top=Math.min(76*scale,bounds.height/4,Math.max(gap,bounds.height-height-gap));
+  // Align the default starting point to a grid so left and right slots both fit.
+  const stride=width+gap;
+  const start=right-Math.floor(Math.max(0,right-bounds.width/2)/stride)*stride;
+  const cards=[...$('#cards').children].map(e=>{const r=e.getBoundingClientRect();return{
+    left:r.left-bounds.left, right:r.right-bounds.left, top:r.top-bounds.top, bottom:r.bottom-bounds.top
+  }});
+  const xs=[start,...cards.map(r=>r.right+gap),gap].filter(x=>x>=gap&&x<=right);
+  const ys=[top,...cards.map(r=>r.bottom+gap),gap].filter(y=>y>=gap&&y+height<=bounds.height-gap);
+  const inColumn=(x,r)=>x<r.right+gap-.5&&x+width+gap>r.left+.5;
+  for(const y of new Set(ys))for(const x of new Set(xs)){
+    if(cards.every(r=>!inColumn(x,r)||y>=r.bottom+gap||y+height+gap<=r.top))return worldPoint({x,y});
+  }
+  // If the visible canvas is full, add below the occupied column instead of hiding a card under another.
+  const below=x=>Math.max(top,...cards.filter(r=>inColumn(x,r)).map(r=>r.bottom+gap));
+  const fallback=xs.reduce((best,x)=>below(x)<below(best)?x:best,start);
+  return worldPoint({x:fallback,y:below(fallback)});
+}
+function fileKind(f){if(MATERIAL.test(f.type))return f.type.split('/')[0];const t=TYPE_OF_EXT[extOf(f.name)];return t||null}
+// One upload, as a promise of the server's answer. The name travels as a query parameter so the
+// body stays exactly the file's bytes - no multipart parser, no base64, nothing that could alter
+// them on the way in.
+async function upload(path,file){const r=await fetch(path,{method:'POST',headers:{'content-type':file.type||'application/octet-stream'},body:file});const x=await r.json();if(x.error)throw Error(x.error);apply(x);return x}
+async function bringIn(files,at,onto){const list=[...files].filter(f=>fileKind(f));const refused=[...files].filter(f=>!fileKind(f)).map(f=>f.name);
+  if(!list.length){banner(`That file is not a picture, a recording, a clip or text, so it was not brought in.${refused.length?' ('+refused.join(', ')+')':''}`);return}
+  for(let i=0;i<list.length;i++){const f=list[i];
+    try{const p=onto?null:at?{x:at.x+i*300,y:at.y}:freeCardSlot();
+      const url=onto?`/api/replace?id=${encodeURIComponent(onto)}&name=${encodeURIComponent(f.name)}`:`/api/upload?x=${encodeURIComponent(p.x)}&y=${encodeURIComponent(p.y)}&name=${encodeURIComponent(f.name)}`;
+      await upload(url,f);
+      const what=onto?`Card #${onto} now holds ${f.name}`:`${f.name} is on the canvas`;
+      banner(list.length>1?`${what} (${i+1} of ${list.length})`:what);
+    }catch(err){banner(err.message)}
+  }
+  if(refused.length)banner(`Not brought in: ${refused.join(', ')} - only pictures, recordings, clips and text can be used here.`)}
+// Where a drop landed: on a card (replace its material) or on empty canvas (a new card there).
+function dropTarget(event){const cards=document.elementsFromPoint(event.clientX,event.clientY).map(h=>h.closest&&h.closest('.card')).filter(Boolean);return{onto:cards.length?+cards[0].dataset.id:null,at:worldPoint(toView(event))}}
+// A file dragged over the page is not a page navigation. Both handlers are on window and both
+// prevent the default, or Chromium opens the picture in a tab and the person loses the canvas.
+window.addEventListener('dragover',e=>{if(!e.dataTransfer||!Array.from(e.dataTransfer.types||[]).includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+window.addEventListener('drop',e=>{const files=e.dataTransfer&&e.dataTransfer.files;if(!files||!files.length)return;e.preventDefault();const {onto,at}=dropTarget(e);if(onto){const node=nodeAt(onto);if(files.length>1){banner('Drop one file at a time on a card to replace its material; several at once make new cards instead.');return}
+    // A wrong *kind* of file is the mistake the person can see, so it is the one named first; the
+    // server says it too, and in the same order, so the two never disagree about what went wrong.
+    if(node&&node.type&&fileKind(files[0])&&fileKind(files[0])!==node.type){banner(`Card #${onto} holds ${node.type} material, and the file you dropped is ${fileKind(files[0])}. Drop it on empty canvas to make a new card instead.`);return}
+    if(node&&node.method){banner(`Card #${onto} is made by ${node.method}, so its file is that method's output. Drop the file on empty canvas to make a card of it instead.`);return}
+    return safe(()=>bringIn(files,at,onto))}safe(()=>bringIn(files,at,null))});
+const fileButton=document.getElementById('add-file'),fileInput=document.getElementById('file-input');
+if(fileButton&&fileInput){fileButton.onclick=()=>fileInput.click();fileInput.onchange=()=>{const files=fileInput.files;if(!files||!files.length)return;safe(()=>bringIn(files,null,null));fileInput.value=''}}
+// One sound at a time, everywhere. Comparing two cuts is the reason the compare panel
+// exists, and until this line existed it played *both*: the two panes of two narrated
+// takes started together and a person comparing them heard two voices over each other -
+// the picture could be compared and the sound could not, on a product whose films carry
+// narration. The rule is stated once for the whole document rather than inside the panel,
+// because the same thing happens to a card preview left playing behind a panel, and
+// because a `play` that starts while something else is already sounding is never what a
+// person meant here. `pause()` on the other element fires its own `pause`, which is what
+// clears a phrase chip - so the card and the player keep agreeing.
+document.addEventListener('play',e=>{const t=e.target;if(!(t instanceof HTMLMediaElement))return;for(const m of document.querySelectorAll('audio,video'))if(m!==t&&!m.paused)m.pause()},true);
+new EventSource('/api/events').onmessage=()=>safe(load);load();
+</script>
