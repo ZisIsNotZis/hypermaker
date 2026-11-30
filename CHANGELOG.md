@@ -103,6 +103,17 @@ The declared total stays 232.
   file was then restored byte-identically (`08e2639d…`). The 232 declared cases are unchanged, and
   `versions`+`revision`+`stop-ui`+`draft-link` are 15/15 with `docs` and `html-syntax` added for a
   29/29 sweep.
+- **The measurement behind those two bullets is in the tree, six files, no scratch directory.**
+  `docs/evidence/prompt-box-race/` holds the account (`receipt-4480.md`, sha256 `aadf246c…`; a file cannot carry its own hash, so it is stated here), the
+  four race arms that produced those numbers (`race-prefix-hold.json` `f11a7bba…` — the red,
+  verbatim; `race-prefix-none.json` `7fb029bb…`; and the same pair on the fixed page,
+  `80ba7067…` and `46f982bb…`), and the guard's own two runs (`guard-inline-reverted.log`
+  `02163d4f…` red, `guard-inline-fixed.log` `af864e53…` green) — with the pre-fix page beside them
+  (`8c1f1418…`, byte-identical to `aa70764:public/index.html`). The reverted log's stack frame
+  points at `test/versions.test.mjs:471`, which is the committed assertion, so the red is
+  checkable rather than quoted. The seven probe scripts that produced the JSONs are deliberately
+  not committed: the guard is the part that repeats and it ships with the fix. Those two `.log`
+  files fall under this file's `*.log` ignore rule and were added by explicit path.
 - **Two receipts on the press-word page were wrong, and both are fixed there.**
   (1) The `678.91 ms` pass printed on that page came from `62afa81`, whose `test/e2e.test.mjs` is blob
   `0a412344ba85d62cc43c29417bb971b98398a1d7` - a test that strips `builtin` with `delete` alone and

@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-30T14:31:10.525Z",
+  "mode": "hold",
+  "notes": [
+    {
+      "kind": "after first take",
+      "box": "first take",
+      "focused": false,
+      "meta": "#1 v1 idle",
+      "askedFor": null,
+      "keptTitle": null
+    },
+    {
+      "kind": "after edit",
+      "box": "second take",
+      "focused": false,
+      "meta": "#1 v1 idle",
+      "askedFor": "asked for: first take",
+      "keptTitle": null
+    },
+    {
+      "kind": "after late apply",
+      "appliedPrompt": "first take",
+      "box": "first take",
+      "focused": false,
+      "meta": "#1 v1 idle",
+      "askedFor": null,
+      "keptTitle": null
+    },
+    {
+      "kind": "after second take",
+      "box": "first take",
+      "focused": false,
+      "meta": "#1 v2 idle",
+      "askedFor": null,
+      "keptTitle": "asked for: first take",
+      "presses": [
+        "{\"id\":1,\"prompt\":\"first take\"}",
+        "{\"id\":1,\"prompt\":\"first take\"}"
+      ]
+    },
+    {
+      "kind": "after restore",
+      "box": "first take",
+      "focused": false,
+      "meta": "#1 v1 idle",
+      "askedFor": null,
+      "keptTitle": "asked for: first take"
+    }
+  ]
+}

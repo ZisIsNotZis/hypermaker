@@ -1,0 +1,30 @@
+✖ two takes get different version numbers, and the canvas survives the render (2526.364785ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2867.622475
+
+✖ failing tests:
+
+test at test/versions.test.mjs:54:34
+✖ two takes get different version numbers, and the canvas survives the render (2526.364785ms)
+  AssertionError [ERR_ASSERTION]: an older snapshot landing late does not put the old words back in the box
+  + actual - expected
+  
+  + 'first take'
+  - 'a fourth thought'
+  
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/registry-race-4424/base/test/versions.test.mjs:471:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'first take',
+    expected: 'a fourth thought',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

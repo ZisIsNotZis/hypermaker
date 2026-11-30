@@ -11,6 +11,24 @@ server runs. The page gives the replay command, the four negative controls (incl
 invalid and thrown away), and the honest boundary: the browser-free half of the suite ran green, a
 clean full round was not obtained on this host, and the release evidence is still `a1e0bec`.
 
+## `prompt-box-race/`
+
+[The one unexplained red, resolved](prompt-box-race/receipt-4480.md) is a test that failed once in
+four and could not be made to fail again: `two takes get different version numbers` read
+`keptTitle` as `asked for: first take`. On this host it is green — 3 isolated runs, the same case
+in the four-file shape, 24 consecutive repeats. The test file, the page and the server are
+byte-identical from `3778d82` to `aa70764`, so it was not introduced by that round either.
+
+The cause was a repaint that snapshots the record *before* a person's edit and lands *after* it,
+putting the old words back in the box the next press sends. The probe fetches a real snapshot in
+the browser before the edit and delivers it late through the page's own `apply()` — no page
+patching — and the published page then reproduces the recorded value verbatim. Four JSON arms
+(red and fixed, each with a control that replays nothing) and the guard's two runs are kept here
+with their sha256, and the pre-fix page is `index.before-fix.html`, byte-identical to
+`aa70764:public/index.html`. The guard itself lives at the end of an existing case in
+`test/versions.test.mjs`, so the declared 232 does not move, and it fails on its own assertion
+when the one condition is reverted.
+
 ## `editable-handoff.md`
 
 [Hand off an editable captions-only short](editable-handoff.md) moves an approved cut and a workspace copy from author to editor. The editor revises one subtitle, recovers the approved bytes without switching the canvas, and plays both downloads with the server stopped. Includes the ordinary launch recipe, replay command, and two sample MP4s.
