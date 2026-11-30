@@ -20,12 +20,42 @@ test("canvas script blocks parse as JavaScript", () => {
     assert.equal(check.status, 0, `script block ${index} failed to parse:\n${check.stderr}`);
   });
 });
-
 test("canvas keeps the promised interaction hooks", () => {
   for (const hook of ["data-delete", "data-generate", "data-download", "data-prompt", "raise(", "function draw(", "worldPoint", "add-card"]) {
     assert.ok(html.includes(hook), `missing ${hook}`);
   }
   assert.equal(html.includes("document.addEventListener('click'"), false, "duplicate capture-phase click handlers removed");
+  // The word on the press, checked here because the three answers are different and one of them
+  // used to be read as another. The server puts `builtin` on every card: a string for a method it
+  // runs itself, `false` for a method that spends a model, and `null` when the card's method is
+  // not in this build's registry at all. The page used to test `n.builtin !== undefined`, which
+  // made `null` mean "not built in" - so a card whose method nobody could resolve was named
+  // `Generate`, the press that spends a model, and offered, which is exactly the guess this fix
+  // exists to remove. That path is reachable: opening a workspace written by a build whose
+  // registry has a method this build does not (measured through `/api/workspace`, the record came
+  // back `builtin: null`). This sits in the syntax case rather than a new file on purpose: a new
+  // `test(...)` would raise the declared total, which is pinned to a 232-case receipt that ran.
+  const source = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join("\n");
+  const start = source.indexOf("function makeLabel(");
+  assert.ok(start !== -1, "the page declares makeLabel");
+  const end = source.indexOf("\n}\n", start);
+  assert.ok(end !== -1, "makeLabel is closed by a column-0 brace, so it can be sliced by its body");
+  // The arms are read out of `state.methods`, the list that answers for a method the record did
+  // not name. Both are supplied here, so nothing is left undefined by accident.
+  const makeLabel = new Function(`${source.slice(start, end + 3)}\nlet state = { methods: null };\nreturn (n, methods) => { state = { ...state, methods }; return makeLabel(n); };`)();
+  const list = { text: [{ id: "llm" }, { id: "plain", builtin: "plain" }] };
+  const arms = [
+    ["a method the server runs", { type: "text", builtin: "plain" }, "Make"],
+    ["a method that spends a model", { type: "text", builtin: false }, "Generate"],
+    ["a method this build cannot resolve", { type: "text", method: "two-act-old", builtin: null }, null],
+    ["an older server, list has the method", { type: "text", method: "llm", builtin: undefined }, "Generate"],
+    ["an older server, unresolved method", { type: "text", method: "two-act-old", builtin: undefined }, null],
+    ["a resolved method, list already here", { type: "text", method: "plain", builtin: null }, null],
+  ];
+  for (const [what, node, want] of arms) {
+    const got = makeLabel(node, list);
+    assert.equal(got, want, `${what} reads ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+  }
 });
 // Every name the canvas script calls must be declared somewhere in that script.
 // Pan and zoom both called an undefined setView(), so the canvas silently never

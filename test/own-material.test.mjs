@@ -60,7 +60,7 @@ async function withServer(fn) {
 }
 
 test("a person's own file becomes a card whose bytes are theirs", async () => {
-  await withServer(async ({ workdir, upload, view, called }) => {
+  await withServer(async ({ workdir, upload, view, called, json }) => {
     const res = await upload("my two.png", red);
     assert.equal(res.status, 200, `the upload was refused: ${await res.text()}`);
     const graph = await view();
@@ -76,6 +76,24 @@ test("a person's own file becomes a card whose bytes are theirs", async () => {
     // Nothing was left in the staging area, and no model was involved.
     assert.equal(existsSync(join(workdir, ".upload-tmp")), false, "the upload staging directory is gone after the request");
     assert.equal(existsSync(called), false, "bringing a file in must not run an agent");
+    // The record answers three different questions about a press, and one used to be read as
+    // another. A card holding this person's file has no method at all, so nothing can say whether
+    // its press spends a model - that is `null`. A method the server runs is named; a method that
+    // hands the work to an agent is `false`; and a card naming a method this build does not have
+    // is `null` again, because no answer exists rather than because the answer is "not built in".
+    // The canvas reads this field and used to read `null` as `false`, so a card nobody could
+    // resolve was named `Generate` - the press that spends a model - and offered. Measured here
+    // rather than only in the page, so the server cannot go back to collapsing the two.
+    assert.equal(card.builtin, null, "a supplied card's press has no act to name");
+    const made = await json("POST", "/api/node", { x: 300, y: 40, type: "text" });
+    const madeId = Number(Object.keys(made.nodes).at(-1));
+    assert.equal(made.nodes[madeId].builtin, "plain", "a card the server runs names its act");
+    await json("PATCH", "/api/node", { id: madeId, method: "llm" });
+    const agent = await view();
+    assert.equal(agent.nodes[madeId].builtin, false, "a method that spends a model says false, not unknown");
+    await json("PATCH", "/api/node", { id: madeId, method: "two-act-old" });
+    const unknown = await view();
+    assert.equal(unknown.nodes[madeId].builtin, null, "a method this build cannot resolve is unknown, not 'not built in'");
   });
 });
 

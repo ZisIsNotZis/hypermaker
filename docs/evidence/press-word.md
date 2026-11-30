@@ -60,6 +60,60 @@ which would have "proved" the guard works while it proved nothing. `node --check
 extracted from `public/index.html` is what caught it, and every control since was checked that
 way before being run. Control B is the one to cite: it is the published page, unmodified.
 
+## The branch the controls skipped, and what it cost
+
+Control D above stripped the field with `delete`, which leaves `undefined` - the shape an older
+server produces - and so it never touched `null`. The server's answer for a card whose method
+nothing in the registry can resolve is `null`, and `public/index.html` read it with
+
+```js
+if (n.builtin !== undefined) return n.builtin ? 'Make' : 'Generate';
+```
+
+which treats `null` as "not built in" and names `Generate` - the press that spends a model - and
+offers it. So one of the two answers the record can give was still guessed, and the guard said it
+was not. The lesson is the same one the discarded control taught, one level down: a control has to
+sit on the value the code actually receives, not on a neighbouring shape of it.
+
+**Is that branch reachable?** Yes, through the ordinary entry, and it was measured rather than
+argued:
+
+| step | what was done | what came back |
+|---|---|---|
+| open | a workspace file naming `method: "two-act-old"`, opened with `POST /api/workspace` | card 1: `{"method":"two-act-old","builtin":null,"status":"draft"}`, and the registry for `text` was `["llm","plain","two-act"]` - it does not contain that method |
+| patch | `POST /api/node` with `method: "gone"` | `builtin: null` |
+| patch | the same card with `method: "llm"` | `builtin: false` |
+
+A workspace file is plain text people are invited to read, and `types/*/methods/*.mjs` is where a
+method can appear or disappear, so neither step needs a hand-written API call. A card left over
+from a build whose registry had a method this one does not is exactly the shape.
+
+**The fix keeps three answers apart, on both sides of the request.** The server now returns a
+string for a method it runs, `false` for a method that spends a model, and `null` only when
+`methodFor` finds nothing to ask about - a resolved method with no `builtin` key is `false`, not
+"unknown". The page reads `null` as unknown (no name, no press offered), `undefined` as an older
+record that the method list may still answer, and a method the list does not contain as unknown
+too, instead of as "not built in". `null` and a missing field are therefore *not* treated as the
+same thing, which is the sentence a reader needs in order not to assume both are covered.
+
+**Both guards are checked to go red on the intended assertion.** Neither is in a new case: the
+declared total stays 232.
+
+| guard | where | red arm, run | green arm |
+|---|---|---|---|
+| the page's word | `test/html-syntax.test.mjs`, inside `canvas keeps the promised interaction hooks` | restoring the published line makes `a method this build cannot resolve reads "Generate", expected null` fail | six arms pass: named method → `Make`, agent method → `Generate`, `null` → nothing, older record with the list's answer → the list's word, older record without it → nothing, `null` with a list in flight → still nothing |
+| the record's answer | `test/own-material.test.mjs`, inside `a person's own file becomes a card whose bytes are theirs` | restoring `methodFor(...)?.builtin ?? null` makes `a method that spends a model says false, not unknown` fail | supplied card → `null`, server-run card → `"plain"`, after `llm` → `false`, after an unregistered method → `null` |
+
+Both files were parse-checked (`node --check`) before the arms were run and after each edit, and
+`node --test` on the four browser-free files that hold or touch this change ran **29 pass, 0 fail**
+(`core`, `html-syntax`, `own-material`, `docs`, `workspace`, `registry`; `docs` alone is 10/10).
+
+**What is still not run.** The browser case `double-click creates a card…` in
+`test/e2e.test.mjs` now reads both shapes (`undefined` and `null`), and that edit has **not been
+executed in a browser**: this host runs one browser at a time and the slot was held by another
+project's job for the whole round. The same six arms are covered browser-free above; the browser
+pass is a missing run, not a passing one.
+
 ## What is not claimed
 
 - **No clean full round.** The browser-free half of the suite ran 181 cases: 169 pass, 0 fail,

@@ -339,11 +339,21 @@ function freezeSources(workdir, id, sources = []) {
 // never quietly turns back into a draft after a crash.
 // The registry answers one question each card asks before it is painted - does this press make
 // the artifact here, or spend a model? - and it used to answer it in a second round trip, so the
+// The registry answers one question each card asks before it is painted - does this press make
+// the artifact here, or spend a model? - and it used to answer it in a second round trip, so the
 // card was painted from the workspace alone and had to guess `Generate`. `builtin` is that answer,
 // carried with the card: the record itself is written by `nodeRecord` and never holds it, so a
 // method that appears or disappears (an installed binary, a renamed method) cannot leave a stale
 // word on disk.
-const builtinFor = n => methodFor(n.type, n.method)?.builtin ?? null;
+//
+// It is a three-way answer, not a truthy one, because the two ways of not being built in are
+// different questions. A resolved method with no `builtin` key is an agent method - this press spends
+// a model - and `false` says so. A record whose `method` resolves to nothing (the workspace names a
+// method this build's registry does not have) has no answer at all, and `null` says that instead.
+// Collapsing both into `null`, which a `?? null` here used to do, made every agent card's record say
+// "unknown": the page had to treat "sends this card to a model" and "nobody knows" as one value,
+// and it guessed `Generate` for both.
+const builtinFor = n => { const method = methodFor(n.type, n.method); return method ? (method.builtin ?? false) : null; };
 const view = () => ({ workdir, nodes: Object.fromEntries(Object.entries(nodes).map(([id, n]) => [id, { ...nodeRecord(id, n), id: Number(id), builtin: builtinFor(n), workdir: existsSync(join(workdir, id)) ? join(workdir, id) : null, status: claimFor(id) ? "running" : (n.status || (n.artifact ? "idle" : "draft")), attempt: claimFor(id) ? attemptDirs.get(slot(workdir, Number(id))) ?? null : null }])) });
 const save = () => writeWorkspace(workdir, nodes);
 const emit = event => { const data = `data: ${JSON.stringify(event)}\n\n`; for (const client of clients) client.write(data); };

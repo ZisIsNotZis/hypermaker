@@ -102,26 +102,40 @@ canvasTest("double-click creates a card, typing persists, and Generate produces 
   // The empty card's sentence names the same act, so the two never disagree.
   assert.match(await page.locator(`.card[data-id="${id}"] .preview`).innerText(), /press (?:Make|Generate|the button)/i, "the empty card's sentence names an act its press offers");
   // AND WHEN NEITHER SOURCE HAS ANSWERED. A page from this build talking to a server that predates
+  // AND WHEN NEITHER SOURCE HAS ANSWERED. A page from this build talking to a server that predates
   // the field, while the list is still in flight, has nothing true to say. Guessing `Generate` and
   // correcting itself later is the defect, so the press says nothing and offers nothing until it
   // knows - checked here, where both sources are silent, by stripping the field the way an older
   // server would and repainting from that record.
+  //
+  // This block used to strip the field with `delete` alone, which only covers `undefined` - and the
+  // server's answer for "no method to ask about" is `null`, a value that used to be read as "not
+  // built in" and named `Generate`. Both shapes are read here, because they are two different
+  // questions: `undefined` is an older record the list may still answer, `null` is a server that
+  // looked and found nothing, which no list can answer.
   const unknown = await page.evaluate(cardId => {
     const saved = state.nodes[cardId].builtin;
-    delete state.nodes[cardId].builtin;
-    state.nodes = { ...state.nodes };
-    render();
-    const b = document.querySelector(`.card[data-id="${cardId}"] [data-generate]`);
-    const reading = { text: b.textContent, disabled: b.disabled };
+    const read = () => {
+      const b = document.querySelector(`.card[data-id="${cardId}"] [data-generate]`);
+      return { text: b.textContent, disabled: b.disabled };
+    };
+    const out = {};
+    for (const [shape, value] of [["undefined", undefined], ["null", null]]) {
+      if (value === undefined) delete state.nodes[cardId].builtin; else state.nodes[cardId].builtin = value;
+      state.nodes = { ...state.nodes };
+      render();
+      out[shape] = read();
+    }
     state.nodes[cardId].builtin = saved;
     state.nodes = { ...state.nodes };
     render();
-    return reading;
+    return out;
   }, id);
-  assert.equal(unknown.text, "", "an unknown act is not named");
-  assert.equal(unknown.disabled, true, "and it is not offered");
+  for (const shape of ["undefined", "null"]) {
+    assert.equal(unknown[shape].text, "", `an unknown act is not named when the record says ${shape}`);
+    assert.equal(unknown[shape].disabled, true, `and it is not offered when the record says ${shape}`);
+  }
   assert.equal((await page.locator(`.card[data-id="${id}"] [data-generate]`).innerText()).trim(), early, "repainting from the real record puts the word back");
-
   releaseRegistry();
   // The list landing is observable on the card: the method dropdown gains the type's methods.
   await page.waitForFunction(cardId => (document.querySelector(`.card[data-id="${cardId}"] [data-field=method]`)?.options.length ?? 0) > 1, id, { timeout: 10000 });

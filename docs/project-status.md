@@ -210,11 +210,18 @@ Two honest gaps a first-time user will meet:
   same host: from the frozen commit
   `a1e0bec` exported with `git archive`, `npm ci` from the lock file, a full Chrome and eSpeak NG,
   run outside the shared command pool - **232 pass, 0 fail, 0 skip, 465 s, exit 0**. That commit is an
-  ancestor of this branch: everything above it is documentation revised afterwards plus one doc
-  guard in `test/docs.test.mjs`, and no product file, so a clone can resolve the hash the receipt
-  names (`git merge-base --is-ancestor a1e0bec HEAD`). So the
-  candidate's full suite is measured, not owed. What remains unmeasured is a person's judgment of
-  the narration. [The narrated handoff evidence](evidence/narrated-handoff.md#全套回归) carries
+  ancestor of this branch, so a clone can resolve the hash the receipt names
+  (`git merge-base --is-ancestor a1e0bec HEAD`).
+  **That receipt is not a reading of the tree as it stands now.** It is true of `a1e0bec`, which is
+  what it measured. Since then the press-word fix changed two product files - `public/index.html`
+  and `server/index.mjs` - so a reader must not take 232/232 as the current product's round. The
+  evidence of the fix is targeted runs, not a full round: one card read `Generate` at 338 ms and
+  `Make` at 452 ms before it, the press and the record are guarded by cases folded into existing
+  counted ones (the declared total stays 232), and each guard was proven red on its own assertion.
+  The browser case that now reads both shapes of the record has **not** been run in a browser here.
+  A full round on the tree as it stands is owed; what is also unmeasured is a person's judgment of
+  the narration. [The narrated handoff evidence](evidence/narrated-handoff.md#全套回归) separates
+  the historical round, what the fix actually ran, and what is still open. [The narrated handoff evidence](evidence/narrated-handoff.md#全套回归) carries
   both rounds and the limit.
   **To re-walk it, use the one block in
   [impl.md - Reproducing the receipt](impl.md#reproducing-the-receipt-for-a-round)**: it makes its own

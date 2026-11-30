@@ -229,13 +229,21 @@ function sources(n){if(!Array.isArray(n.sources)||!n.sources.length)return'';ret
 // the registry held back, one card read `Generate` at 338 ms and `Make` at 452 ms.
 //
 // A card whose record does not carry the answer (a page talking to an older server) falls back to
-// the list. An answer still unknown is `null`, not a guess: the press is disabled and says nothing
-// rather than naming an act it has not been told is the right one.
+// the list. An answer that is still unknown is `null`, not a guess: the press is disabled and says
+// nothing rather than naming an act it has not been told is the right one. `null` and `undefined`
+// are therefore kept apart on purpose - `undefined` means this record predates the field and the
+// list may still answer, `null` means the server looked and found no method to ask about, so no
+// list can answer either. (The server used to collapse those two by returning `null` for an agent
+// method as well; it now says `false` for "an agent spends a model here", which is an answer.)
 function makeLabel(n){
-  if(n.builtin!==undefined)return n.builtin?'Make':'Generate';
+  if(n.builtin!==undefined&&n.builtin!==null)return n.builtin?'Make':'Generate';
+  if(n.builtin===null)return null;
   const ms=state.methods&&state.methods[n.type];
   if(!ms)return null;
-  return ms.find(m=>m.id===n.method)?.builtin?'Make':'Generate';
+  // The list is asked the same three-way question: a method it does not contain is not "not built
+  // in", it is unknown, and the word for it is silence.
+  const m=ms.find(x=>x.id===n.method);
+  return m?(m.builtin?'Make':'Generate'):null;
 }
 // Painting the press is also one place: the server-run word, the model word, and the neutral state
 // that claims neither. `sync` owns the disabled state for every other reason, so this only ever

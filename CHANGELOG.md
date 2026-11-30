@@ -29,13 +29,27 @@ round to pin, so the check rides inside a case that already had a page and a car
 `/api/registry` with `page.route`, reads the press **before** the list is released, asserts the
 record carries the answer, strips the field the way an older server would and asserts silence, then
 releases and asserts the word does not change.
-- Four negative controls, each red on the intended assertion and green again when restored: the
+- Three negative controls, each red on the intended assertion and green again when restored: the
 exact published page with the new server reads `"Generate"` where `text/plain` is run here; a page
-that consults the record only after guessing reads the same; a page that fills an unknown act with
-`Generate` fails *an unknown act is not named* (`'Generate' !== ''`); and a first attempt at the
+that consults the record only after guessing reads the same; and a page that fills an unknown act
+with `Generate` fails *an unknown act is not named* (`'Generate' !== ''`). A first attempt at the
 first control was **invalid and was thrown away** - a careless edit left a stray brace, the page
 did not parse, and the case failed at the card count instead of at the word. `node --check` on the
 extracted script is what caught it, and every control since was checked that way first.
+- **The fourth control did not cover what it was cited for, and the branch it skipped was real.**
+Control D stripped `builtin` with `delete`, which only produces `undefined` (an older server's
+shape); the server's answer for a card whose method nothing can resolve is `null`, and the page
+read `null` as "not built in" - naming `Generate`, the press that spends a model, and offering it.
+It is reachable through the ordinary entry (a workspace file naming a method this build's registry
+does not have; measured: `POST /api/workspace` returned `builtin: null`), so it was a defect, not a
+boundary. The record is now three-way - a string for a method the server runs, `false` for a method
+that spends a model, `null` only when nothing resolves - and the page keeps `null` (nobody can
+answer) apart from a missing field (an older record the method list may still answer). Both sides
+have a guard folded into an existing counted case, each proven red on its own assertion: the page's
+six arms in `test/html-syntax.test.mjs`, the record's four answers in `test/own-material.test.mjs`.
+The declared total stays 232. The browser case `double-click creates a card…` now reads both shapes
+and **has not been run in a browser here** - one browser at a time, and the slot was held by
+another project's job - so the browser pass is a missing run, not a passing one.
 
 What was run, and what it says. **The browser-free half of the suite** (37 files, everything that
 never launches a browser): **169 pass, 0 fail, 12 skipped, 181 cases.** **Files that read the press
