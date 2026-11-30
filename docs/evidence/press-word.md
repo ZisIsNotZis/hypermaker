@@ -104,22 +104,53 @@ declared total stays 232.
 | the page's word | `test/html-syntax.test.mjs`, inside `canvas keeps the promised interaction hooks` | restoring the published line makes `a method this build cannot resolve reads "Generate", expected null` fail | six arms pass: named method → `Make`, agent method → `Generate`, `null` → nothing, older record with the list's answer → the list's word, older record without it → nothing, `null` with a list in flight → still nothing |
 | the record's answer | `test/own-material.test.mjs`, inside `a person's own file becomes a card whose bytes are theirs` | restoring `methodFor(...)?.builtin ?? null` makes `a method that spends a model says false, not unknown` fail | supplied card → `null`, server-run card → `"plain"`, after `llm` → `false`, after an unregistered method → `null` |
 
-Both files were parse-checked (`node --check`) before the arms were run and after each edit, and
-`node --test` on the four browser-free files that hold or touch this change ran **29 pass, 0 fail**
-(`core`, `html-syntax`, `own-material`, `docs`, `workspace`, `registry`; `docs` alone is 10/10).
+Both files were parse-checked (`node --check`) before the arms were run and after each edit. The
+browser-free files that hold or touch this change were then run as one command, and it printed
+**29 tests, 29 pass, 0 fail**:
 
-**What is still not run.** The browser case `double-click creates a card…` in
-`test/e2e.test.mjs` now reads both shapes (`undefined` and `null`), and that edit has **not been
-executed in a browser**: this host runs one browser at a time and the slot was held by another
-project's job for the whole round. The same six arms are covered browser-free above; the browser
-pass is a missing run, not a passing one.
+```sh
+node --test --test-concurrency=1 test/core.test.mjs test/html-syntax.test.mjs \
+  test/own-material.test.mjs test/docs.test.mjs test/workspace.test.mjs
+```
+
+Per file, from separate runs, so the sum can be checked against the line above: `core` 4,
+`html-syntax` 4, `own-material` 4, `docs` 10, `workspace` 7 - 29. (An earlier version of this
+sentence said "four" files and then named six, one of which, `test/registry.test.mjs`, has never
+existed in this repository; the five files above are the ones that were actually run.)
+
+**What the browser ran, and what it did not.** The browser case `double-click creates a card…` in
+`test/e2e.test.mjs` now reads both shapes (`undefined` and `null`). It has since been executed in a
+real browser (headless Chrome 149, the published bytes), and it **passed in 3.39 s** once two fixed
+sleeps in the case were replaced by waits - see the receipt at the foot of this page, which prints
+the failing reading as well as the passing one. What that buys and what it does not:
+
+- It proves the six arms the page's guard is about, on the exact page bytes published as `3778d82`,
+  in a browser: the press names the method's act before the list lands, an unknown act is not named
+  in either shape, and the word does not change when the list arrives.
+- With the same waits, the whole `test/e2e.test.mjs` file is green here: **10 tests, 10 pass, 0 fail,
+  0 skipped, 36.3 s**. Before the waits it was 8/10 - the two other failures were the same fixed
+  150 ms, in two cases that add a card by double-click and then read ids out of `.card` with
+  `evaluateAll`, which does not wait the way a locator does. Both now use one helper that waits for
+  the card count, and both pass.
+- It does **not** prove a clean full round of the suite. Other files still carry reds this change did
+  not cause and does not touch (`canvas-publish-checks`, `captions`, `scenes-canvas`, and one case in
+  `versions`), listed below under "What is not claimed" and kept apart from this file's result.
+- The suite total is unchanged. No case was added - the helper is a function, not a `test(...)` - so
+  the 232 declared cases still stand.
 
 ## What is not claimed
 
 - **No clean full round.** The browser-free half of the suite ran 181 cases: 169 pass, 0 fail,
-  12 skipped. The files that read the press or the card's HTML are green (`e2e` 10/10,
-  `versions` 11/11, `docs` 10/10, plus `revision`, `stop-ui`, `draft-link`). Three browser/render
-  cases (`canvas-publish-checks` ×2, `captions`) fail on this host with `ECONNREFUSED` against their
+  12 skipped. "Green" needs saying exactly for the files that read the press or the card's HTML,
+  because without a browser they do not pass - they skip: `e2e` 0 pass / 10 skipped, `versions`
+  8 pass / 3 skipped, `revision` 0/1, `stop-ui` 0/2, `draft-link` 0/1, `docs` 10 pass. Nothing in
+  that group failed, and the skips are the cases that need the browser the round did not have. With
+  the browser, `e2e` is 10/10 (above) and those same four files give **14 pass, 1 fail**. The one red
+  is `two takes get different version numbers, and the canvas survives the render`, which reads
+  `keptTitle` as `asked for: first take` where it expects `asked for: second take`. It is not on the
+  press-word path, it is not caused by this change (nothing here touches versions or kept takes),
+  and it is left open rather than explained away. Three browser/render cases
+  (`canvas-publish-checks` ×2, `captions`) fail on this host with `ECONNREFUSED` against their
   own fixture server, which dies of an unhandled `write EPIPE` while a film renders; the
   **unmodified published commit fails identically**, and Remotion renders standalone in 7.9 s. That
   is the environment, not this change - but it is not a green run, and the release evidence is
@@ -154,8 +185,8 @@ git cat-file -e 8a57732^{commit} && git -c credential.helper= log --oneline -1 8
 ```
 
 What this page printed when it was written, copied from the terminal as output rather than offered
-as an expectation. Both command blocks above, and the replay command, were run from a fresh clone of
-the public repository in a scratch directory - not from the worktree the change was written in:
+as an expectation. Both command blocks above were run from a fresh clone of the public repository in
+a scratch directory - not from the worktree the change was written in:
 
 ```text
 $ git -c credential.helper= ls-remote git@github.com:ZisIsNotZis/hypermaker.git refs/heads/master
@@ -163,13 +194,99 @@ $ git -c credential.helper= ls-remote git@github.com:ZisIsNotZis/hypermaker.git 
 
 $ git cat-file -e 8a57732^{commit} && git -c credential.helper= log --oneline -1 8a57732
 8a57732 Say why the receipt always lags the page that carries it
-
-$ node --test --test-concurrency=1 --test-name-pattern='double-click creates a card' test/e2e.test.mjs
-✔ double-click creates a card, typing persists, and Generate produces an artifact (678.91 ms)
-ℹ pass 1
-ℹ fail 0
 ```
 
 The `1f57664` line is history: that was the tip on that day. A later reader will see a newer value,
 which is why the command is shown without one.
 
+
+## The browser run on the published bytes, and the receipt that was wrong about which case it ran
+
+### The 678.91 ms line was a different case
+
+An earlier version of this page printed, under the clone receipt, a passing browser run:
+
+```text
+✔ double-click creates a card, typing persists, and Generate produces an artifact (678.91 ms)
+```
+
+That reading is real, but it is **not a reading of the case on this page**. It was taken on commit
+`62afa81`, whose `test/e2e.test.mjs` is blob `0a412344ba85d62cc43c29417bb971b98398a1d7` (the same
+blob as `1f57664` and `8a57732`). That blob strips `builtin` with `delete` alone, so it reads the
+`undefined` shape and never the `null` one: the `null` arm this page is about does not exist in it
+(`grep -c 'undefined", "null'` = **0**, and `delete state.nodes[cardId].builtin` is there on line
+111). The published `3778d82` carries a different test file, blob
+`e9a9744a44f07b6823f71e24a4b681393e13a502`, where that count is **1**. Printing the old number under
+the new case's name invites a reader to conclude that the `null` arm passed in a browser on the day
+this page was written. It had not: that arm had never been run in a browser until the session below.
+
+### It failed first, and that reading is kept
+
+Headless Chrome 149 (`chrome-headless-shell`, 189,799,648 B), one browser at a time, on the
+published commit `3778d82` with a clean tree. The case **as published failed**:
+
+```text
+$ HYPERMAKER_CHROME=…/chrome-headless-shell node --test --test-concurrency=1 \
+    --test-name-pattern='double-click creates a card' test/e2e.test.mjs
+✖ double-click creates a card, typing persists, and Generate produces an artifact (1015.18954ms)
+ℹ pass 0
+ℹ fail 1
+
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (…/test/e2e.test.mjs:72:10)
+```
+
+Line 72 is `assert.equal(await page.locator(".card").count(), 1)`, immediately after
+`await page.mouse.dblclick(150, 150); await page.waitForTimeout(150);`. The card does arrive - a probe
+on the same bytes found the first `.card` at **392-478 ms** across six trials - so the case was
+failing on its own stopwatch, not on a card. **The pre-change commit `62afa81` fails identically**,
+at the same line with the same `0 !== 1`, which is what rules this change out as the cause.
+
+The 150 ms is a bet on how fast the page can round-trip to the server, and this host loses it: every
+request issued from inside the page cost **126-203 ms** (`/api/registry`, `/`, and `POST /api/node`
+measured), while Node's own `fetch` to the same server took **1-16 ms**. A bare 20-line HTTP server
+answering `{}` measured the same way from the same browser cost **126-158 ms**, so the toll belongs
+to this host's browser and not to this app. Two waits in the case were replaced, and only those two;
+no assertion was weakened and none was removed:
+
+- after the double-click, wait for the card:
+  `waitForFunction(() => document.querySelector(".card"), null, { timeout: 15000 })` instead of
+  `waitForTimeout(150)`;
+- before the artifact assertion, wait for the preview text itself. The old wait short-circuited -
+  `document.querySelector(".preview pre")?.textContent.includes("loading")` is `undefined` when no
+  `<pre>` is painted yet, so `!undefined` is `true` and the wait returned at once - and the next line
+  read `loading...`. With the wait on the text, the same assertion reads `程序员小明：热爱编程。`
+
+With those two waits, on the same published bytes:
+
+```text
+✔ double-click creates a card, typing persists, and Generate produces an artifact (3389.68855ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+```
+
+### The case is checked to go red on the assertion it is quoted for
+
+Restoring only the page's old line - `if (n.builtin !== undefined) return n.builtin ? 'Make' :
+'Generate'` - and changing nothing else made the same run fail at the `null` arm and name it:
+
+```text
+✖ double-click creates a card, typing persists, and Generate produces an artifact (1764.950686ms)
+  AssertionError [ERR_ASSERTION]: an unknown act is not named when the record says null
+    actual: 'Generate',
+    expected: ''
+```
+
+The page was restored afterwards and checked byte-for-byte against `3778d82:public/index.html`
+(`git hash-object public/index.html` matched the committed blob), so the passing run above is the
+published page rather than a modified one.
+
+**What this does not say.** It is one case, in one browser, on one host. The rest of
+`test/e2e.test.mjs` is not green here (the cases and their reasons are in `CHANGELOG.md` and in
+"What is not claimed" above, and each one fails on the published commit too). Nothing was added to
+the suite, so the declared 232 cases and the release evidence on `a1e0bec` are unchanged. No human
+listened to or watched this; the claim is still about a word on a button, read by a script.

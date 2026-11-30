@@ -47,9 +47,43 @@ that spends a model, `null` only when nothing resolves - and the page keeps `nul
 answer) apart from a missing field (an older record the method list may still answer). Both sides
 have a guard folded into an existing counted case, each proven red on its own assertion: the page's
 six arms in `test/html-syntax.test.mjs`, the record's four answers in `test/own-material.test.mjs`.
-The declared total stays 232. The browser case `double-click creates a card…` now reads both shapes
-and **has not been run in a browser here** - one browser at a time, and the slot was held by
-another project's job - so the browser pass is a missing run, not a passing one.
+The declared total stays 232.
+- **The browser case has now run - and it failed on its own stopwatch before it passed.**
+  `double-click creates a card…` ran in headless Chrome 149 against the published commit `3778d82`
+  with a clean tree. It failed first at `assert.equal(await page.locator(".card").count(), 1)`
+  (`0 !== 1`, 1015 ms), not at a press word, because it waited a fixed 150 ms after the double-click
+  and the card lands at 392-478 ms on this host. The pre-change commit `62afa81` fails the same way
+  at the same line, so this change is not the cause. The 150 ms is a bet on the page's round trip
+  and this host loses it: every request from inside the page cost 126-203 ms while Node's `fetch` to
+  the same server took 1-16 ms, and a bare 20-line HTTP server measured from the same browser cost
+  126-158 ms - the toll is the host's browser, not this app. Every wait in this file that a
+  double-click gated was replaced with a wait on the count or the text the assertion is about (the
+  card after the click; and the preview text, whose old `!…?.includes("loading")` short-circuited to
+  `true` when no `<pre>` existed and then read `loading...`). No assertion was weakened or removed.
+  With those waits the case passes in 3.39 s on the published bytes, and restoring only the page's
+  old two-way line makes it fail with `an unknown act is not named when the record says null`
+  (`'Generate' !== ''`). The page was then restored and hash-checked against
+  `3778d82:public/index.html`.
+- **The whole `e2e` file is green with the browser: 10 tests, 10 pass, 0 fail, 0 skipped, 36.3 s.**
+  Before the waits it was 8/10; the other two reds were the same fixed 150 ms, in cases that add a
+  card by double-click and then read ids with `evaluateAll`, which does not wait. All five
+  double-click sites now use one helper that waits for the card count. Without a browser the same
+  file is 0 pass / 10 skipped - so an earlier "`e2e` 10/10" in this entry was describing skips; the
+  page now says which of those files skip and which pass.
+- **One red was found and is left open rather than explained away.** With the browser, `versions`,
+  `revision`, `stop-ui` and `draft-link` give 14 pass / 1 fail. The failure is `two takes get
+  different version numbers, and the canvas survives the render`, reading `keptTitle` as
+  `asked for: first take` where it expects `asked for: second take`. Nothing in this change touches
+  versions or kept takes, and it is named here so the next reader need not find it alone.
+- **Two receipts on the press-word page were wrong, and both are fixed there.**
+  (1) The `678.91 ms` pass printed on that page came from `62afa81`, whose `test/e2e.test.mjs` is blob
+  `0a412344ba85d62cc43c29417bb971b98398a1d7` - a test that strips `builtin` with `delete` alone and
+  so reads only the `undefined` shape (`grep -c 'undefined", "null'` = 0; the published `3778d82` is
+  blob `e9a9744a…`, count 1), so it could not have exercised the `null` arm this page is about. The
+  page now names the blob the old number belongs to and prints the real run, red then green, with
+  its control. (2) The page said "the four browser-free files" and then named six, one of which
+  (`test/registry.test.mjs`) has never existed in this repository; it now lists the five files
+  actually run, with a copy-pasteable command and per-file counts that sum to 29 (4+4+4+10+7).
 
 What was run, and what it says. **The browser-free half of the suite** (37 files, everything that
 never launches a browser): **169 pass, 0 fail, 12 skipped, 181 cases.** **Files that read the press

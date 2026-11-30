@@ -65,10 +65,25 @@ const edgeEnds = page => page.evaluate(() => [...document.querySelectorAll(".edg
   return { start: at(0), end: at(path.getTotalLength()) };
 }));
 const cardBox = async (page, id) => page.locator(`.card[data-id="${id}"]`).boundingBox();
+// A double-click asks the server for a card and the canvas paints it when the answer lands, so a
+// fixed 150 ms after the click bets on the page's round trip. On this host that round trip costs
+// 126-203 ms (measured in-page, and against a bare 20-line server as well), so the bet loses - and
+// `evaluateAll` below does not wait the way a locator does, so it reads an empty list and every id
+// after it is `undefined`. Wait for the count the test is about instead.
+const addCard = async (page, x, y, count) => {
+  await page.mouse.dblclick(x, y);
+  await page.waitForFunction(n => document.querySelectorAll(".card").length === n, count, { timeout: 15000 });
+};
 
 canvasTest("double-click creates a card, typing persists, and Generate produces an artifact", async () => {
   const page = await blankPage({ width: 1100, height: 700 });
-  await page.mouse.dblclick(150, 150); await page.waitForTimeout(150);
+  // Wait for the card, not for a stopwatch. The canvas asks the server for the new card and paints it
+  // when the answer lands; a fixed 150 ms bets on how fast that round trip is. On the host this last
+  // ran on, every request from the page cost 127-203 ms - a bare two-line server measured the same,
+  // so the toll is the host's browser and not this app (Node's own fetch to the same server took
+  // 1-16 ms). The bet lost and the case failed at this count, which says nothing about a card.
+  await page.mouse.dblclick(150, 150);
+  await page.waitForFunction(() => document.querySelector(".card"), null, { timeout: 15000 });
   assert.equal(await page.locator(".card").count(), 1);
   const card = page.locator(".card").first();
   const id = await card.getAttribute("data-id");
@@ -151,7 +166,11 @@ canvasTest("double-click creates a card, typing persists, and Generate produces 
   await card.locator("[data-generate]").click();
   const node = await waitForNode(id);
   assert.match(node.artifact, /xiaoming_persona\.txt$/, JSON.stringify(node));
-  await page.waitForFunction(() => !document.querySelector(".preview pre")?.textContent.includes("loading"), null, { timeout: 5000 });
+  // The same bet, one level down: `waitForNode` returns when the record carries the artifact, and the
+  // preview then paints `loading...` and fetches the file. With no `.preview pre` yet the old wait
+  // below short-circuited to true (`?.` on a missing element is `undefined`) and the assert read
+  // `loading...`. Wait for the text itself, and keep asserting it.
+  await page.waitForFunction(() => /程序员小明/.test(document.querySelector(".preview pre")?.textContent ?? ""), null, { timeout: 15000 });
   assert.match(await page.locator(".preview pre").textContent(), /程序员小明/);
   await page.close();
 });
@@ -316,8 +335,8 @@ canvasTest("two links out of one card to cards at the same height do not share a
 
 canvasTest("drag links two cards and right-click removes the link", async () => {
   const page = await blankPage();
-  await page.mouse.dblclick(120, 120); await page.waitForTimeout(150);
-  await page.mouse.dblclick(620, 120); await page.waitForTimeout(150);
+  await addCard(page, 120, 120, 1);
+  await addCard(page, 620, 120, 2);
   const [a, b] = await page.locator(".card").evaluateAll(es => es.map(e => e.dataset.id));
   const boxA = await cardBox(page, a), boxB = await cardBox(page, b);
   await page.mouse.move(boxA.x + 100, boxA.y + 15); await page.mouse.down();
@@ -523,7 +542,7 @@ canvasTest("a card covered by another can still be generated after being raised"
 
 canvasTest("drag keeps tracking after the pointer leaves the header, and Delete asks confirmation", async () => {
   const page = await blankPage({ width: 900, height: 600 });
-  await page.mouse.dblclick(120, 120); await page.waitForTimeout(150);
+  await addCard(page, 120, 120, 1);
   const card = page.locator(".card").first(), box = await card.boundingBox();
   await page.mouse.move(box.x + 100, box.y + 15); await page.mouse.down();
   await page.mouse.move(box.x + 100, box.y + 180, { steps: 4 });
@@ -553,8 +572,8 @@ canvasTest("drag keeps tracking after the pointer leaves the header, and Delete 
 
 canvasTest("reopening the page restores cards, links and generated previews", async () => {
   const page = await blankPage();
-  await page.mouse.dblclick(120, 120); await page.waitForTimeout(150);
-  await page.mouse.dblclick(620, 120); await page.waitForTimeout(150);
+  await addCard(page, 120, 120, 1);
+  await addCard(page, 620, 120, 2);
   const [a, b] = await page.locator(".card").evaluateAll(es => es.map(e => e.dataset.id));
   await page.locator(`.card[data-id="${a}"] [data-prompt]`).fill("left card");
   await page.locator(`.card[data-id="${b}"] [data-prompt]`).fill("right card");
