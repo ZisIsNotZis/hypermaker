@@ -21,8 +21,10 @@ about the tree, so nothing could tell an honest gap from a page quietly demoted 
 
 - **The four films are committed**, so the hole is shut rather than counted. `captions-only/first.mp4`,
   `three-act-story/first.mp4`, `three-act-story/short.mp4` and `three-take-delivery/film-v2.mp4` now
-  sit under `docs/evidence/<page>/`, with the sha256 verified on both sides of the copy. They are
-  roughly 500 KB; the tree already carries 1.7 MB of evidence media. A committed mp4 is a blob like
+  sit under `docs/evidence/<page>/`, with the sha256 verified on both sides of the copy. The five
+  films (the recut with it) add **586 KiB**; `docs/evidence/` held **1.30 MiB** of media before and
+  **2.52 MiB** after - `git ls-tree -r -l <commit> -- docs/evidence` sums the size column.
+  A committed mp4 is a blob like
   any other, so the guard's existing digest rule confirms them and **no third rule was needed** - the
   same finding that closed the media-digest question a round earlier.
 - **So `DELIVERED` is empty and asserted empty**, and the three pages are judged by the same rule as
