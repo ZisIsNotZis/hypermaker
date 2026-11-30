@@ -51,9 +51,10 @@ supports the reading without being a full round. The clean round was then taken 
 unloaded environment on the same host: the frozen commit exported with `git archive`, `npm ci` from the lock file, a full Chrome and eSpeak NG, run
 outside the shared command pool: **232 pass, 0 fail, 0 skip, 465 s, exit 0**. The candidate's suite
 is therefore measured rather than owed. The round ran on `a1e0bec`, which is an ancestor of the
-shipped branch rather than a sibling of it - the branch adds only the four documents revised after
-the round, so product files, tests and samples are byte for byte the measured ones and a clone can
-resolve the hash the receipt names. What is still unmeasured is a person's judgment of the
+shipped branch rather than a sibling of it - what sits above it is documentation revised after the
+round plus one doc guard in `test/docs.test.mjs`, with no product file changed, so the samples, the
+server and the panel are byte for byte the measured ones and a clone can resolve the hash the
+receipt names. What is still unmeasured is a person's judgment of the
 narration - the recognition numbers and that limit are in the evidence file rather than rounded
 off here.
 

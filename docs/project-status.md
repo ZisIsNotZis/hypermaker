@@ -210,8 +210,9 @@ Two honest gaps a first-time user will meet:
   same host: from the frozen commit
   `a1e0bec` exported with `git archive`, `npm ci` from the lock file, a full Chrome and eSpeak NG,
   run outside the shared command pool - **232 pass, 0 fail, 0 skip, 465 s, exit 0**. That commit is an
-  ancestor of this branch: everything above it is the four documents revised afterwards, so a clone
-  can resolve the hash the receipt names (`git merge-base --is-ancestor a1e0bec HEAD`). So the
+  ancestor of this branch: everything above it is documentation revised afterwards plus one doc
+  guard in `test/docs.test.mjs`, and no product file, so a clone can resolve the hash the receipt
+  names (`git merge-base --is-ancestor a1e0bec HEAD`). So the
   candidate's full suite is measured, not owed. What remains unmeasured is a person's judgment of
   the narration. [The narrated handoff evidence](evidence/narrated-handoff.md#全套回归) carries
   both rounds and the limit.

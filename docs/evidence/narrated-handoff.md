@@ -73,11 +73,12 @@ HYPERMAKER_ESPEAK='/absolute/path/to/espeak-ng' \
 
 **干净整轮（最终依据）。** 同一宿主上另起的独立环境，从固定提交 `a1e0bec38d14fb76feca57c98cf4546be78f9226` 用 `git archive` 干净导出到 Linux 文件系统，按锁文件 `npm ci` 全新装了 247 个依赖，Node v24.22.3、独立临时目录、完整 Chrome、eSpeak NG 1.52.0，在共享命令池之外按仓库入口 `npm test` 顺序运行：**232 通过、0 失败、0 跳过，465.365 秒，退出码 0**。临时目录已清理。
 
-**这个哈希在任何检出里都能解析。** 那一轮跑的是 `a1e0bec`，它现在是本分支的**祖先**，不是同级的另一支：本分支在它之上只多一个提交，内容仅限这一轮结束后改写的文档（本页的回归段、`docs/project-status.md` 的状态段、CHANGELOG 条目、`docs/impl.md` 复跑块的默认值）。产品代码、测试、两支样片与收据都与之逐字节相同，所以这一轮仍然描述当前代码。收据点名的提交不必另取一份导出：
+**这个哈希在任何检出里都能解析。** 那一轮跑的是 `a1e0bec`，它现在是本分支的**祖先**，不是同级的另一支：本分支在它之上只多了这一轮结束后改写的文档（本页的回归段和重跑入口、`docs/project-status.md` 的状态段、CHANGELOG 条目、`docs/impl.md` 复跑块的默认值、两份 README 顶部状态），另加 `test/docs.test.mjs` 里一条跟文档的守卫（它检查本页点名的提交是否真有本页让你跑的脚本；此后再没改过文档的句子）。**服务端、面板、两支样片和收据都与之逐字节相同，测试文件只多了这条只读文档的断言**——所以这一轮仍然描述当前产品代码。收据点名的提交不必另取一份导出：
 
 ```sh
 git merge-base --is-ancestor a1e0bec38d14fb76feca57c98cf4546be78f9226 HEAD && echo "the measured commit is in this history"
-git diff --name-only a1e0bec38d14fb76feca57c98cf4546be78f9226 HEAD   # exactly these four documents
+git diff --stat a1e0bec38d14fb76feca57c98cf4546be78f9226 HEAD   # documents, plus a doc guard in test/docs.test.mjs
+git diff --name-only a1e0bec38d14fb76feca57c98cf4546be78f9226 HEAD -- server public test/story-narrated-handoff.mjs docs/evidence/narrated-handoff/
 ```
 
 **开发机那一轮（记录故障的形状，不是当前状态）。** 我在有其它并发负载的同一台机器上跑的是 231 项那一轮（含交接脚本、不含之后新加的内链守卫），结果是 **228 通过、2 失败、1 跳过**：
