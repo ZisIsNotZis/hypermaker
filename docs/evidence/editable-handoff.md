@@ -8,7 +8,7 @@
 
 基线为公开固定提交 `8a3e392d`。产品代码未改；[中文交接说明](../../README.zh-CN.md#交接可编辑短片)和 [English handoff](../../README.md#hand-off-an-editable-short)使用普通画布，没有额外导入或测试页面。
 
-从候选检出的仓库根目录执行。需要 Linux x86-64（或对应的 WSL 环境）、Node.js ≥20 和 npm、锁文件依赖（包括 Playwright 和 Remotion 自带的 FFmpeg 工具）、可渲染且能播放 H.264 的本机 Chromium，以及可用的拉丁字体。先执行 `npm ci`；依赖已装好后，重放不需要账号、模型、语音引擎或外部素材。
+从候选检出的仓库根目录执行。需要 Linux x86-64（或对应的 WSL 环境）、Node.js ≥20 和 npm、锁文件依赖（包括 Playwright 和 Remotion 自带的 FFmpeg 工具）、可渲染且能播放 H.264 的本机 Chromium，以及可用的拉丁字体。先执行 `npm ci`；依赖已装好后，重放不需要账号、模型、语音引擎或外部素材。本次使用 Node.js 24.22.3 和 Chrome for Testing 149.0.7790.0。
 
 ```sh
 mkdir -p .tmp
@@ -16,6 +16,8 @@ export STORY_OUT="$(mktemp -d "$PWD/.tmp/hand-off.XXXXXX")"
 HYPERMAKER_CHROME='/absolute/path/to/chromium' \
   node test/story-captions-only.mjs --local-files --handoff
 ```
+
+WSL 若把 `TMPDIR` 设在 `/mnt/...`，Chromium 可能在启动时崩溃；可在启动命令前加 `TMPDIR=/tmp`。这只改变浏览器等工具的临时文件位置，工作区和交付件仍留在 `$STORY_OUT`。
 
 退出码 0 时，`$STORY_OUT/receipt.json` 记录验收结果，同目录有 Compare 截图和下载件。`hyper-captions-*` 里有 `Received project` 和 `approved-v2.mp4`；手工复验时按 README 从 `Received project` 另做可写副本，不要打开已经改为 v3 的 `Editor working copy`。验完后可删除此次创建的 `$STORY_OUT`。参考哈希用于识别这里的样片；用 `cmp` 比较**自己那次重放**的原剪和找回的 MP4，不要求不同机器重新编码得到同一哈希。
 
