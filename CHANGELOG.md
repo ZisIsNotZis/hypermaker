@@ -200,6 +200,51 @@ Nothing about the voice was touched, so the negative result a reader deciding wh
 these films still needs stands unchanged: both narrated samples recognize at **WER 0.30**, and no
 listening session has been run on them.
 
+## Unreleased — the id guard owns its list, and every page is accounted for
+
+The docs id guard read its scan set from another case: `docs` was the relative-link test's list, and
+the guard appended `docs/evidence/README.md` to it. So its coverage was a side effect of a list kept
+for a different reason, and two faults fell out of that. The index was named twice, so its four ids
+were judged twice. Removing the duplicate opened the worse one: with the page dropped from the set
+and a fabricated id added to it, the case ran **green, exit 0**. Two of the three ways to shorten the
+set passed - editing the link list alone, or the guard's own entry alone, each exited 0.
+
+- `ID_SCAN` is now a literal in `test/docs.test.mjs`, and the link test copies it. **The judged
+tokens did not change**, and that is a diff rather than a claim: both versions were instrumented to
+fail with `JSON.stringify(judged)` and the arrays compared - 49 judgements, 49 distinct, on both
+sides, with `only-in-old=[]` and `only-in-new=[]`. Only the ownership of the list moved.
+- Every markdown page in the checkout is now classified before any id is judged: in `ID_SCAN`,
+  carrying digests no clone can confirm (`DELIVERED`, checked to be printed on that page *and* to not
+  be the digest of any committed blob), printed ids read by nothing here (`UNREAD`, each checked to
+  print at least one), or printing no id at all, which is computed rather than listed so no list can
+  be padded with blanks. A page with ids in none of them fails first, so a **new** page printing a
+  fabricated id now fails on the day it is added - the old structure had no way to notice one.
+- The arm that removes the index now fails in a different place, which was the point: from
+  `the evidence index is not in the id guard's scan set, so ids printed there are never looked up`
+  to `these pages print ids and are in none of ID_SCAN, DELIVERED or UNREAD, so whether those ids
+  are judged is an accident: docs/evidence/README.md`. Keeping the tree happy by calling the page
+  unread instead fails separately, on a one-line lock naming that file.
+- Ten arms were run against the new file: one green baseline and nine red, each on its own
+  assertion and green again when restored (B duplicate, C fabricated, D dropped, D2 demoted, E empty,
+  F2 an exemption hiding a digest the guard could have settled, F3 an unread page with no id, F4 a
+  record of a page that is gone, H a new page printing an id). The old structure's D1 and D2 arms are
+  published too, and both exit **0** - that is the measurement, not a passing control.
+  **Three attempts were thrown away**: a first
+  attempt at the exemption controls put a page in `DELIVERED` while it was already in `UNREAD`, so it
+  failed on "in both lists" and never reached the check; a second used a digest that was not printed
+  on its page and stopped one step early. Their logs are not published, because a red that proves a
+different assertion is how a negative control stops being one. Verbatim messages, the judged arrays
+  and the old-structure arms are in `docs/evidence/docs-id-guard/owning-the-list.md` and its logs.
+- The declared total is unchanged at 232 - no `test(...)` was added. `node --test test/docs.test.mjs`
+  is 10 pass / 0 fail, the same ten cases as before, and `npm test` is 178 pass / 54 skipped / 0 fail
+  on the committed tree.
+
+The limit is stated rather than papered over: five evidence pages print ids that resolve in a clean
+clone and are still unread, because moving them in would change the judged set this change holds
+fixed. The digests in `DELIVERED` are recorded as exemptions and can never be confirmed from a
+checkout. After this slice the guard can read one page too few only if a person names that page in
+`UNREAD` or records its digests in `DELIVERED` - an edit to this file that shows up in a diff.
+
 ## Unreleased — a replay page may not print an expectation it does not own
 
 The narrated-handoff page tells a stranger how to check that the fixed replay entry really landed.

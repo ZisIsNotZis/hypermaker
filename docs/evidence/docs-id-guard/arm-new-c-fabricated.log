@@ -1,0 +1,45 @@
+✔ every document that states a test count states the real one (15.482889ms)
+✔ the documents do not claim audio has no real-generation evidence (2.719547ms)
+✔ speech is claimed only as far as it was measured (2.502245ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (2.247898ms)
+✔ the status documents agree on where the project stands (3.226346ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (7.292571ms)
+✔ the capability list matches the registry it describes (79.259281ms)
+✔ no document states a word error rate the suite does not stand behind (13.772903ms)
+✖ every relative link in the public documents points at a file that exists (2069.048353ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (73.936134ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2369.317984
+
+✖ failing tests:
+
+test at test/docs.test.mjs:310:1
+✖ every relative link in the public documents points at a file that exists (2069.048353ms)
+  AssertionError [ERR_ASSERTION]: these ids are printed as things a reader can look up, but none of them is an object reachable from a ref here and none is the sha256 of committed bytes: docs/evidence/README.md:237 `deadbeef`
+  + actual - expected
+  
+  + [
+  +   'docs/evidence/README.md:237 `deadbeef`'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/idguard-list/test/docs.test.mjs:616:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'docs/evidence/README.md:237 `deadbeef`' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

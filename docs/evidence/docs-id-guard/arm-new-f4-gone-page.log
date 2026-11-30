@@ -1,0 +1,45 @@
+✔ every document that states a test count states the real one (21.878821ms)
+✔ the documents do not claim audio has no real-generation evidence (3.944618ms)
+✔ speech is claimed only as far as it was measured (2.87937ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (2.450517ms)
+✔ the status documents agree on where the project stands (3.769328ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (11.242294ms)
+✔ the capability list matches the registry it describes (103.729508ms)
+✔ no document states a word error rate the suite does not stand behind (21.676202ms)
+✖ every relative link in the public documents points at a file that exists (1621.51758ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (73.465651ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1996.153563
+
+✖ failing tests:
+
+test at test/docs.test.mjs:311:1
+✖ every relative link in the public documents points at a file that exists (1621.51758ms)
+  AssertionError [ERR_ASSERTION]: these pages are classified but do not exist, so the classification describes a file that is gone: docs/evidence/gone-page.md
+  + actual - expected
+  
+  + [
+  +   'docs/evidence/gone-page.md'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/idguard-list/test/docs.test.mjs:570:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'docs/evidence/gone-page.md' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

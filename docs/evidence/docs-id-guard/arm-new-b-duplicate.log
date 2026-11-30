@@ -1,0 +1,38 @@
+✔ every document that states a test count states the real one (19.599765ms)
+✔ the documents do not claim audio has no real-generation evidence (3.598372ms)
+✔ speech is claimed only as far as it was measured (2.953785ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (2.701163ms)
+✔ the status documents agree on where the project stands (3.916442ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (9.835061ms)
+✔ the capability list matches the registry it describes (76.057609ms)
+✔ no document states a word error rate the suite does not stand behind (15.430984ms)
+✖ every relative link in the public documents points at a file that exists (1343.386344ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (58.626993ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1646.192958
+
+✖ failing tests:
+
+test at test/docs.test.mjs:310:1
+✖ every relative link in the public documents points at a file that exists (1343.386344ms)
+  AssertionError [ERR_ASSERTION]: docs/evidence/README.md is named twice in ID_SCAN; a page is judged once, and a repeated name would report its ids twice
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/idguard-list/test/docs.test.mjs:559:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

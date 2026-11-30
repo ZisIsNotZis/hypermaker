@@ -1,0 +1,45 @@
+✔ every document that states a test count states the real one (15.906647ms)
+✔ the documents do not claim audio has no real-generation evidence (3.1008ms)
+✔ speech is claimed only as far as it was measured (2.412635ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (2.427779ms)
+✔ the status documents agree on where the project stands (3.210754ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (7.895975ms)
+✔ the capability list matches the registry it describes (71.684808ms)
+✔ no document states a word error rate the suite does not stand behind (13.79693ms)
+✖ every relative link in the public documents points at a file that exists (1555.587573ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (99.266717ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1878.62873
+
+✖ failing tests:
+
+test at test/docs.test.mjs:310:1
+✖ every relative link in the public documents points at a file that exists (1555.587573ms)
+  AssertionError [ERR_ASSERTION]: these pages print ids and are in none of ID_SCAN, DELIVERED or UNREAD, so whether those ids are judged is an accident: docs/evidence/README.md
+  + actual - expected
+  
+  + [
+  +   'docs/evidence/README.md'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/idguard-list/test/docs.test.mjs:566:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'docs/evidence/README.md' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

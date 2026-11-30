@@ -1,0 +1,38 @@
+✔ every document that states a test count states the real one (22.962017ms)
+✔ the documents do not claim audio has no real-generation evidence (3.819967ms)
+✔ speech is claimed only as far as it was measured (3.282227ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (3.152146ms)
+✔ the status documents agree on where the project stands (4.291451ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (10.867823ms)
+✔ the capability list matches the registry it describes (91.654945ms)
+✔ no document states a word error rate the suite does not stand behind (18.848013ms)
+✖ every relative link in the public documents points at a file that exists (1895.093684ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (93.526114ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2274.285633
+
+✖ failing tests:
+
+test at test/docs.test.mjs:310:1
+✖ every relative link in the public documents points at a file that exists (1895.093684ms)
+  AssertionError [ERR_ASSERTION]: the evidence index contributed no backticked id to the guard, so including it proved nothing
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/idguard-list/test/docs.test.mjs:625:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

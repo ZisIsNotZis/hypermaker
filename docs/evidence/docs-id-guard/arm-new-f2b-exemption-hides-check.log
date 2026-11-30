@@ -1,0 +1,38 @@
+✔ every document that states a test count states the real one (23.24218ms)
+✔ the documents do not claim audio has no real-generation evidence (3.618738ms)
+✔ speech is claimed only as far as it was measured (2.755069ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (2.488094ms)
+✔ the status documents agree on where the project stands (4.24228ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (10.190765ms)
+✔ the capability list matches the registry it describes (87.551363ms)
+✔ no document states a word error rate the suite does not stand behind (18.259971ms)
+✖ every relative link in the public documents points at a file that exists (1226.357027ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (52.384114ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1545.61939
+
+✖ failing tests:
+
+test at test/docs.test.mjs:308:1
+✖ every relative link in the public documents points at a file that exists (1226.357027ms)
+  AssertionError [ERR_ASSERTION]: DELIVERED calls 60b7dcf800dfe36dabff0d9bc5dbf72c881673a2e76188a7b741fee7d600116b unconfirmable, but it is the sha256 of a committed blob, so it can be confirmed and this exemption hides a real check
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/idguard-list/test/docs.test.mjs:586:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,38 @@
+✔ every document that states a test count states the real one (24.714138ms)
+✔ the documents do not claim audio has no real-generation evidence (3.994081ms)
+✔ speech is claimed only as far as it was measured (3.366719ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (3.026162ms)
+✔ the status documents agree on where the project stands (5.168077ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (11.944365ms)
+✔ the capability list matches the registry it describes (104.684966ms)
+✔ no document states a word error rate the suite does not stand behind (18.79ms)
+✖ every relative link in the public documents points at a file that exists (1883.074327ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (88.965655ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2287.878666
+
+✖ failing tests:
+
+test at test/docs.test.mjs:309:1
+✖ every relative link in the public documents points at a file that exists (1883.074327ms)
+  AssertionError [ERR_ASSERTION]: DELIVERED says docs/evidence/local-picture-cut.md prints 0000000000000000000000000000000000000000000000000000000000000000, but it does not; fix the record, not the page
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/idguard-list/test/docs.test.mjs:586:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

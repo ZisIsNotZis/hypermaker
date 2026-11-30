@@ -1,0 +1,18 @@
+✔ every document that states a test count states the real one (16.400443ms)
+✔ the documents do not claim audio has no real-generation evidence (2.86915ms)
+✔ speech is claimed only as far as it was measured (2.283504ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (1.990236ms)
+✔ the status documents agree on where the project stands (3.223195ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (7.370627ms)
+✔ the capability list matches the registry it describes (68.582147ms)
+✔ no document states a word error rate the suite does not stand behind (13.7632ms)
+✔ every relative link in the public documents points at a file that exists (1583.619566ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (55.278948ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1863.034732

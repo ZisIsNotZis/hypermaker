@@ -15,10 +15,50 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 
 const root = process.cwd();
 const doc = name => readFileSync(join(root, name), "utf8");
+
+// The pages whose ids the guard below judges. This is the guard's own list, and nothing else feeds it.
+// It used to be built from `docs`, the *link* test's list, plus an appended evidence index: a page
+// could therefore leave the id guard by an edit made for a link reason, and the index was named twice
+// so its ids were judged twice. Owning the list makes both impossible without an edit here.
+const ID_SCAN = ["README.md", "README.zh-CN.md", "docs/impl.md", "docs/design.md",
+  "docs/project-status.md", "CHANGELOG.md", "docs/evidence/README.md"];
+
+// The rest of the documents, recorded rather than left as an absence. A green build cannot tell "read
+// and correct" from "never read", and that ambiguity is what let thirteen evidence pages sit outside
+// this guard while its one coverage assertion still passed: eight print ids and three of those print
+// digests no checkout can confirm, while five print no id at all and needed no entry. Neither list
+// below adds a judged token - the ids checked are the same seven pages as before this change - so
+// what they buy is a *countable* gap, not a smaller one. Each claim a list makes is checked, so
+// neither can be padded:
+//
+//   DELIVERED - the page prints the sha256 of a file a reader was handed (a film they downloaded and
+//     played) that was never committed. No clone holds those bytes, so neither rule below could
+//     confirm such a digest, and reading those pages would produce false reds on true statements.
+//     Each digest must be printed by its page and must not be the digest of a committed blob - the
+//     second half is what stops this list being used to excuse a token the guard could settle.
+//
+//   UNREAD - a page that prints backticked ids and is read by nothing here, for no better reason than
+//     that widening the guard was a separate piece of work. This is a limit, listed so it can be
+//     counted and closed: adding a page to `ID_SCAN` is the whole of the fix. Measured 2026-12-01 on
+//     the five pages that were already outside the guard, every id on them resolves in a clean clone,
+//     so moving them in would add judged tokens and no failures - which is why that belongs in a
+//     reviewed change of its own. The receipt for this change is not listed here, and it was tried
+//     both ways: as first written it printed no backticked id and this case refused to list it, and
+//     once it quoted a token that token resolved - so it is neither a gap nor an exemption, and
+//     leaving it out is the measurement rather than a tidier list.
+const DELIVERED = new Map([
+  ["docs/evidence/captions-only.md", ["bfd3ebf8a073d02367b4c840b3966c8a3120d9d1d637ee21258a4bc4f5613ac5"]],
+  ["docs/evidence/three-act-story.md", ["28cc169a1863ed9baa76ee3c3c778220c2cc8a9a8843e553bed59575ab755d37",
+    "d1dceec361723183add55cfa19f3d45376671f00058cc4e00b6d866d25c9be31"]],
+  ["docs/evidence/three-take-delivery.md", ["043b4b6aa6e0afcbdad0dba4d38ef52ea6bf803e7e35f39fa7a1552796b784ba"]],
+]);
+const UNREAD = ["docs/evidence/editable-handoff.md", "docs/evidence/narrated-handoff.md",
+  "docs/evidence/press-word.md", "docs/evidence/prompt-box-race/receipt-4480.md",
+  "docs/evidence/standalone-handoff.md"];
 
 // The number the documents are allowed to state. Counted the same way `npm test`
 // discovers them: every `test(...)`/`canvasTest(...)` declaration in test/*.test.mjs.
@@ -277,8 +317,8 @@ test("every relative link in the public documents points at a file that exists",
   // `npm test` reads the prose and never follows it. A link is a promise about a file, so it can be
   // checked like one. Anchors are not resolved here - GitHub's slug rules are not worth re-deriving
   // - but a missing target is the failure a reader actually meets.
-  const docs = ["README.md", "README.zh-CN.md", "docs/impl.md", "docs/design.md",
-    "docs/project-status.md", "CHANGELOG.md", "docs/evidence/README.md"];
+  // The same pages the id guard reads, copied so that either list can change for its own reasons.
+  const docs = [...ID_SCAN];
   const missing = [];
   for (const name of docs) {
     for (const [, link] of doc(name).matchAll(/\]\(([^)\s]+)\)/g)) {
@@ -440,14 +480,11 @@ test("every relative link in the public documents points at a file that exists",
   // checked as a path: the commit must exist *and* hold that file, or the command prints
   // "path does not exist in that commit".
   //
-  // What this covers is the *scan set*, and it is narrower than the evidence tree. `docs` is the
-  // link test's list plus the evidence index; pages such as `docs/evidence/captions-only.md` and
-  // `docs/evidence/three-act-story.md` are in that tree and print full sha256 digests of media
-  // files, which are not committed bytes and could never resolve here. They are outside this
-  // guard by choice - widening it to every page would either red on accurate digests of files kept
-  // outside git, or force those pages to stop recording them - so the honest statement is that an
-  // id on one of those pages is *not* checked by anything here. The digest arm below proves its own
-  // half has something to compare, which is not the same as saying every page is covered.
+  // What is judged here is `ID_SCAN`, this case's own list; no other case can lengthen or shorten it.
+  // The pages it does not judge are not left as an absence either: every markdown page in the checkout
+  // is accounted for as judged, as carrying a digest no checkout can confirm, as a stated gap, or as
+  // printing no id at all. The assertions below hold that classification to the tree, so no page can
+  // become unjudged because another case edited its list, and no new page can arrive unclassified.
   const IDENTITY = /`([0-9a-f]{7,64})(?:…|\.\.\.)?`/g;
   const AT_PATH = /`([0-9a-f]{7,64}):([^`\s]+)`/g;
   const resolved = (args) => {
@@ -485,22 +522,84 @@ test("every relative link in the public documents points at a file that exists",
   // unreachable commit can still hold a perfectly real file, and a reader who clones cannot run it.
   const reachableCommits = execFileSync("git", ["rev-list", "--all"], { maxBuffer: 1 << 28 })
     .toString("utf8").split("\n").filter(Boolean);
-  // The scan set is deduped, and the two faults a scan set can have are kept apart here.
-  // `docs` above already ends with `docs/evidence/README.md` and the id guard appended it again,
-  // so the four backticked ids that file prints were each looked up twice, and one bad id occupied
-  // two entries in `unresolved` instead of one. Counting the failure in the log overstates even
-  // that, because node's reporter prints an entry more than once per run; the array is the honest
-  // count, so it is what `judged` records and what the assertion below compares.
-  // Judging a document twice is not extra proof; it only reads like corroboration. Deleting the
-  // second name fixes that and opens the worse fault, which was measured: with the file dropped
-  // from the set and a fabricated id added to it, this case ran green, exit 0. So the union stays
-  // explicit and is asserted to contain the file, and a shorter scan set cannot pass by checking
-  // less than it claims to.
+  // The two faults a scan set can have are kept apart here, because the fixes pull against each
+  // other. Judging the same page twice is not extra proof, it only reads like corroboration: the old
+  // union named the evidence index twice, so its four ids were looked up twice and one bad id would
+  // have occupied two entries in `unresolved`. Removing the repeat then opened the worse fault, which
+  // was measured: with the page dropped from the set and a fabricated id added to it, the case ran
+  // green, exit 0. The old answer was one assertion naming that file. The answer now is the
+  // classification below: a page cannot be in two lists, and it cannot be in none of them - so the
+  // repeat and the omission have one cause each, and neither is a shorter list passing quietly.
+  // The count that matters is `judged`, the array, not the log: node's reporter prints an entry more
+  // than once per run, so a log count would overstate a duplicate instead of measuring it.
+  // The classification is checked against the tree before any id is judged, because an unclassified
+  // page is the fault this shape exists to stop: the old guard was green while ten evidence pages were
+  // unread, and its one coverage assertion named a single file rather than the class. A page with ids
+  // that is in none of the lists fails here, so it cannot go unjudged by default - and a page removed
+  // from `ID_SCAN` has to be named in one of the records instead, which is a visible decision.
+  // Every markdown page in the checkout, not only the evidence tree: a page holding ids that lives
+  // outside `docs/` would otherwise be invisible to the classification, and deleting such a page from
+  // `ID_SCAN` would shrink what is judged with nothing to notice it.
+  const pages = [];
+  const walk = dir => {
+    for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
+      if (entry.name === "node_modules" || entry.name === ".git" || entry.name === ".tmp") continue;
+      const path = dir === "." ? entry.name : join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith(".md")) pages.push(path.split("\\").join("/"));
+    }
+  };
+  walk(".");
+  // Whether a page prints an id at all is a fact about the page, measured here rather than asserted by
+  // listing it. A page that prints none needs no entry, so neither list can be padded with blank pages
+  // to look like a complete record of what this guard leaves alone.
+  const printsAnId = name => {
+    const text = doc(name);
+    return [...text.matchAll(AT_PATH)].length + [...text.matchAll(IDENTITY)].length > 0;
+  };
+  const classified = new Map();
+  for (const [bucket, names] of [["ID_SCAN", ID_SCAN], ["DELIVERED", [...DELIVERED.keys()]], ["UNREAD", UNREAD]]) {
+    for (const name of names) {
+      assert.ok(!classified.has(name), classified.get(name) === bucket
+        ? `${name} is named twice in ${bucket}; a page is judged once, and a repeated name would report its ids twice`
+        : `${name} is in both ${classified.get(name)} and ${bucket}; a page is judged or it is not, and one list has to win - decide which`);
+      classified.set(name, bucket);
+    }
+  }
+  const unaccounted = pages.filter(p => printsAnId(p) && !classified.has(p));
+  assert.deepEqual(unaccounted, [],
+    `these pages print ids and are in none of ID_SCAN, DELIVERED or UNREAD, so whether those ids are judged is an accident: ${unaccounted.join(", ")}`);
+  const gone = [...classified.keys()].filter(p => !existsSync(join(root, p)));
+  assert.deepEqual(gone, [],
+    `these pages are classified but do not exist, so the classification describes a file that is gone: ${gone.join(", ")}`);
+  // The two records name pages this guard does not judge, so each has to be a page that exists and is
+  // markdown in this checkout; otherwise an entry could stand for a file that is elsewhere or gone while
+  // still reading as a record of what is unchecked here.
+  const strayed = [...DELIVERED.keys(), ...UNREAD].filter(p => !pages.includes(p));
+  assert.deepEqual(strayed, [],
+    `these pages are named as not-judged but are not markdown pages in this checkout: ${strayed.join(", ")}`);
+  // A `DELIVERED` entry is the one exemption with a reason a checkout can confirm, so it is confirmed
+  // in both directions: the digest must be on that page, and it must *not* be the digest of a committed
+  // blob. The first stops the record drifting away from the page it describes; the second stops the
+  // list being used to excuse a token that the digest rule below could have settled, which would turn a
+  // statement about a delivered file into a place to hide a wrong id.
+  for (const [name, digests] of DELIVERED) {
+    assert.ok(!ID_SCAN.includes(name), `${name} is in ID_SCAN, so its ids are judged; its DELIVERED entry excuses nothing and is stale`);
+    const text = doc(name);
+    for (const digest of digests) {
+      assert.ok(text.includes(digest), `DELIVERED says ${name} prints ${digest}, but it does not; fix the record, not the page`);
+      assert.ok(!trackedDigests.has(digest),
+        `DELIVERED calls ${digest} unconfirmable, but it is the sha256 of a committed blob, so it can be confirmed and this exemption hides a real check`);
+    }
+  }
+  // An `UNREAD` page has to print something, or the list would name files that leave nothing unjudged
+  // and "unread" would stop meaning "a gap" and start meaning "blank".
+  for (const name of UNREAD) {
+    assert.ok(printsAnId(name), `${name} is listed as UNREAD, but it prints no backticked id, so nothing is being left unjudged`);
+  }
   const unresolved = [];
-  const scanned = new Set();
   const judged = [];
-  for (const name of new Set([...docs, "docs/evidence/README.md"])) {
-    scanned.add(name);
+  for (const name of ID_SCAN) {
     const text = doc(name);
     const lineOf = index => text.slice(0, index).split("\n").length;
     for (const m of text.matchAll(AT_PATH)) {
@@ -520,19 +619,19 @@ test("every relative link in the public documents points at a file that exists",
   }
   assert.deepEqual(unresolved, [],
     `these ids are printed as things a reader can look up, but none of them is an object reachable from a ref here and none is the sha256 of committed bytes: ${unresolved.join(", ")}`);
-  // Coverage, stated rather than assumed. `docs` is the *link* test's list and this loop borrows
-  // it; an edit there for an unrelated reason could shorten it, and this case would then judge
-  // fewer documents while still passing. That is not hypothetical: the arm that removed the
-  // evidence index from the set, with a fabricated id in it, ran green.
-  assert.ok(scanned.has("docs/evidence/README.md"),
-    "the evidence index is not in the id guard's scan set, so ids printed there are never looked up");
-  // Being in the set is not enough if the file holds nothing to read: the ids in it have to be
-  // present and judged, or the coverage assertion above is satisfied by an empty page.
+  // The page this case was written for. The tree walk above already refuses a page that is classified
+  // nowhere, but it would accept `docs/evidence/README.md` moved into `UNREAD` - an explicit edit whose
+  // consequence is that the ids this guard exists for go unjudged. This line makes that edit red.
+  assert.ok(ID_SCAN.includes("docs/evidence/README.md"),
+    "the evidence index is not in the id guard's own scan set, so the ids it prints are not looked up by the case written for them");
+  // And being in the set is not enough if the page holds nothing to read: a page with no id satisfies
+  // every assertion above and proves nothing, so the index has to contribute at least one token.
   assert.ok(judged.some(j => j.startsWith("docs/evidence/README.md\u0000")),
     "the evidence index contributed no backticked id to the guard, so including it proved nothing");
-  // One judgement per token. The union used to name the evidence index twice, which duplicated
-  // every failure string from that file - three arms above showed 6 mentions where 3 belong -
-  // and duplication reads like corroboration when it is only the same check run twice.
+  // One judgement per token. The set is deduped and its members are distinct by the classification
+  // check, so this now guards a future edit rather than the duplicate that was there; counting the
+  // array rather than the log matters because node's reporter prints an entry more than once per run,
+  // and a duplicate reads like corroboration when it is only the same check twice.
   const repeats = judged.filter((j, i) => judged.indexOf(j) !== i);
   assert.deepEqual([...new Set(repeats)], [],
     `the same id was judged more than once, so its failure would be reported twice: ${[...new Set(repeats)].map(j => j.split("\u0000")[0]).join(", ")}`);

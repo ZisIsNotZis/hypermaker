@@ -1,0 +1,244 @@
+
+> test
+> node --test --test-concurrency=1 test/*.test.mjs
+
+✔ extra words are reported as extra, not as nothing heard (61.601301ms)
+✔ a recognizer that invents speech has recovered nothing, and says so (30.372799ms)
+✔ a high rate with every word recovered is called a noisy reading, not lost speech (31.962119ms)
+✔ the reading separates substitutions, insertions and deletions (0.800289ms)
+✔ the film approved before publishing existed is still playable after a run is cut off by a crash (1220.006135ms)
+✔ material the creator put in the card's directory stays readable at its own path through many failures and stops (5405.844533ms)
+✔ abandoned attempts are bounded, and a successful take leaves nothing behind (12155.233806ms)
+✔ each take keeps the instruction that produced it, and loses it only when the take goes (3925.033521ms)
+﹣ an audio node renders a real WAV and the canvas player can report its length (0.343674ms) # no browser for the canvas preview (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+✔ a narration is bound to the script beside it, not just to its length (1494.738252ms)
+✔ every way the audio can stop matching its own timeline is refused (2531.150616ms)
+✔ an edit that does not change the length at all is still refused, which only the frames catch (3082.350754ms)
+✔ a long take cannot hide a changed ending behind a long identical beginning (1940.987625ms)
+✔ the tool's own take always verifies, including at parameters it can only write down approximately (1310.51501ms)
+✔ recovering an imprecise rate does not accept different words (1610.021198ms)
+✔ a refusal always says why, even when no phrase failed outright (1120.91536ms)
+✔ a script may quote its material but may not invent words (0.679679ms)
+✔ the card records which card it read, and a take that read nothing is refused (317.078213ms)
+✔ a take made by an older reading table still verifies, and a different recording still does not (215.41132ms)
+✔ a reading table is named, so a take cannot be rendered with one the build does not have (34.770096ms)
+✔ the frozen rule table is the engine that actually shipped, not a lookalike (17.244442ms)
+✔ a stored take can be re-verified from the command line, which is how an old workspace is checked after an upgrade (692.493393ms)
+✔ an honest take whose record is written to two decimal places verifies, and a changed word still does not (1353.508962ms)
+✔ how far a written-down position may be from the truth is derived from how it was written (0.159527ms)
+✔ a widened alignment accepts a rounding and rejects a start that is simply wrong (5457.892868ms)
+✔ a refusal says whether the words or the record is what disagrees (1427.623256ms)
+﹣ a large file's protection notice is on the card before the run and still there after a reload (0.243013ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ an ordinary card shows no protection notice at all (0.055763ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ a panorama dragged onto a scene publishes through the canvas, and the card says it is shown whole (0.345808ms) # no browser for Remotion (set HYPERMAKER_CHROME)
+﹣ the checks are reached from the cut: a caption that is too fast is refused, a readable one publishes (0.063028ms) # no browser for Remotion (set HYPERMAKER_CHROME)
+✔ a scene holds one cue per spoken phrase, in the phrase's own time (0.900276ms)
+✔ the readability gate passes what a reader can follow and refuses what they cannot (0.286117ms)
+﹣ a real two-scene film carries one cue per phrase, and each cue is on screen while it is said (0.050745ms) # no browser for Remotion (set HYPERMAKER_CHROME)
+﹣ comparing two narrated takes plays one at a time, so they can be told apart by ear (0.336114ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+✔ registry maps MIME extensions and exposes only filesystem methods (5.20073ms)
+✔ prompt uses required sections and direct input metadata (12.562326ms)
+✔ a linked input with no artifact yet is stated as such, not passed off as nothing (5.712308ms)
+✔ workspace serialization preserves integer graph records and provenance (2.45928ms)
+✔ every document that states a test count states the real one (15.747069ms)
+✔ the documents do not claim audio has no real-generation evidence (2.843799ms)
+✔ speech is claimed only as far as it was measured (3.111945ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (2.148877ms)
+✔ the status documents agree on where the project stands (2.954507ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (8.146823ms)
+✔ the capability list matches the registry it describes (69.949884ms)
+✔ no document states a word error rate the suite does not stand behind (14.150866ms)
+✔ every relative link in the public documents points at a file that exists (1655.981672ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (57.998411ms)
+﹣ every kept take downloads under a name that still says which take it is (0.32116ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ a file that was imported keeps its own name, and a name with no extension is not mangled (0.08407ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ pressing Generate on a card whose input is still empty says why, and leaves nothing behind (0.276738ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ double-click creates a card, typing persists, and Generate produces an artifact (0.361229ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ the link under the pointer and the link nearest to it can differ, and the nearest one is what a right-click removes (0.067963ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ two links out of one card to cards at the same height do not share a line, and a right-click removes the one aimed at (0.050531ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ drag links two cards and right-click removes the link (0.053352ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ link lines stay attached to their cards through pan, zoom, drag and resize (0.054986ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ clicking the exposed edge of a covered card raises it, and its controls then work (0.045211ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ a link passing behind a card never steals that card's own controls, and stays removable (0.065591ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ a card covered by another can still be generated after being raised (0.058386ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ drag keeps tracking after the pointer leaves the header, and Delete asks confirmation (0.093926ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ reopening the page restores cards, links and generated previews (0.064372ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+✔ a take with no engine records the built-in voice, whether or not one is installed (159.939054ms)
+✔ a take that names an engine this build does not have is refused by name, not re-read by another voice (0.324424ms)
+✔ a take that names an engine this machine cannot run says so, and says what to install (28.243915ms)
+✔ no stored take is re-rendered by an engine that appears beside it (260.026328ms)
+﹣ an engine take records enough to reproduce itself, and refuses to be reproduced by another engine (0.077511ms) # no engine on this machine (no espeak-ng on PATH and HYPERMAKER_ESPEAK is unset, so this machine has no speech engine; the built-in voice is what speaks here)
+﹣ the engine's take is judged as speech by the project's own acoustics (0.055559ms) # no engine on this machine (no espeak-ng on PATH and HYPERMAKER_ESPEAK is unset, so this machine has no speech engine; the built-in voice is what speaks here)
+✔ the command line says whether this machine can speak, without being asked for a script (47.660569ms)
+﹣ a phrase that begins with a hyphen is spoken, not swallowed as an engine option (0.084709ms) # no engine on this machine (no espeak-ng on PATH and HYPERMAKER_ESPEAK is unset, so this machine has no speech engine; the built-in voice is what speaks here)
+﹣ the check a caller decides on verifies the pinned voice, not only that an engine exists (0.091219ms) # no engine on this machine (no espeak-ng on PATH and HYPERMAKER_ESPEAK is unset, so this machine has no speech engine; the built-in voice is what speaks here)
+﹣ an engine take's audio is the engine's own samples, not a rounded copy of them (0.097654ms) # no engine on this machine (no espeak-ng on PATH and HYPERMAKER_ESPEAK is unset, so this machine has no speech engine; the built-in voice is what speaks here)
+✔ no document claims the model backend is unreachable, because that is not what was measured (0.797265ms)
+✔ the documents that describe the attempt name the route and its status (0.193163ms)
+✔ the evidence file exists under a name that says where the run stopped (3.846283ms)
+✔ the evidence says what it does not prove, so it cannot be read as a pace result (0.143332ms)
+﹣ the film check hears every part of the narration, and still lets a pause between lines pass (0.489909ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ an older film's card describes the measurement it has, and the film is not remade (0.430417ms) # no browser (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ one card turns generated canvas material into a playable film with sound, and remembers its sources (0.373124ms) # no browser for Remotion or the canvas (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ a blank canvas makes a playable film from one sentence, with no model and no account (0.414751ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ a first read refuses what it cannot say, and publishes nothing (0.114739ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+✔ a captions-only cut refuses malformed input before rendering (38.157985ms)
+﹣ a first film with no links explains what it needs before rendering (0.138041ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ a server-read take can be re-read at another pace, and a film keeps the take it was made from (0.152927ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ Stop during a server-run film cancels it and keeps the approved take, its sources and its measurements (0.163449ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ the film check refuses silence, a truncated film, and another take's voice (0.154556ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ the canvas offers the pace before the first take, and pressing Generate sends it (0.141576ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+✔ a picture that already fits the frame is shown whole, with nothing cropped (0.794387ms)
+✔ a portrait is cropped by cover and only its middle survives - the reported loss (0.096943ms)
+✔ contain keeps a portrait whole, and says where the bars are (0.086575ms)
+✔ the default keeps content unless the loss would be small enough to be invisible (0.5971ms)
+✔ the prompt for a narration card tells the agent how to set the pace, and which setting not to use (11.378959ms)
+✔ the guide's own claim about the tool is true: a pace asked for is a pace reached (300.459162ms)
+✔ canvas script blocks parse as JavaScript (35.792737ms)
+✔ canvas keeps the promised interaction hooks (0.470623ms)
+✔ every canvas helper that gets called is declared in the canvas script (5.500498ms)
+✔ a helper used only inside a nested template interpolation is still checked (0.21789ms)
+✔ a successful run leaves the card's own files alone, and does not hand the agent the card directory (708.28073ms)
+✔ an agent that deletes a file next to the card is caught, the file comes back, and the run does not claim success (475.147364ms)
+✔ an in-place save is caught: same name, same size, different bytes (516.4686ms)
+✔ a stopped run puts the card back too, and keeps the take that was already approved (580.863749ms)
+✔ a failed run puts the card back too (485.371972ms)
+✔ a server that dies mid-run restores the card on the next open, and says so beside it (1061.905191ms)
+✔ a file larger than the copy limit is announced before the run, and is still put back if the run deletes it (666.935619ms)
+✔ a small file gets no notice at all, because there is nothing to warn about (560.230194ms)
+✔ the adapter speaks the codex exec contract the real CLI accepts (470.431006ms)
+✔ a second Generate on a running card is refused instead of starting a second process (1911.628059ms)
+✔ Stop ends the run, kills its whole process tree, and keeps the previous artifact (1830.63418ms)
+✔ a failed run is reported, is not mistaken for a result, and survives reopening (1033.198071ms)
+✔ editing a card cannot rewrite its run outcome, and a clone starts clean (434.225578ms)
+✔ a missing Codex CLI is reported as something a person can act on (329.43882ms)
+✔ a run interrupted by the server shutting down is not left looking idle (884.785218ms)
+✔ an agent that could not finish reaches the card with its own reason (420.222129ms)
+﹣ an image node renders a real PNG through Remotion and previews it (0.33118ms) # no browser for Remotion or the canvas (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ a video node renders a real MP4 through Remotion and previews it (0.13762ms) # no browser for Remotion or the canvas (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+✔ a method whose tool is missing is marked, and never sorts ahead of one that works (5.006359ms)
+✔ a card whose method needs a missing tool refuses before creating anything, and names the one that works (257.152975ms)
+✔ a card that can run is not refused, and its own method is what starts (10342.738103ms)
+✔ every registered method states its guide and tools, so a new one cannot be added silently (0.212837ms)
+﹣ canvas text becomes a narration that measures as speech, and a film that carries it (0.714621ms) # no browser for Remotion or the canvas (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ a real recording of the wrong words is refused, so the card cannot play one sentence and write another (0.168119ms) # no browser for Remotion or the canvas (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ a narration that does not measure as speech is refused, and the card says why (0.131118ms) # no browser for Remotion or the canvas (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+﹣ an honest agent that picks its own speed and pitch still publishes, and the card can say what was recorded (0.156893ms) # no browser for Remotion or the canvas (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+✔ an amount of money is read as money, and keeps its currency (1.034515ms)
+✔ the number a line says is 1,000,000,000,000 when it says 1,000,000,000,000 (142.230348ms)
+✔ a sign is said, so a negative line is not read as a positive one (0.395561ms)
+✔ a shape the reader cannot read is refused by name, never read as its leftover letters (1.301427ms)
+✔ the table that already has takes keeps every reading it published, wrong ones included (0.322845ms)
+✔ a take made by the old table still verifies, byte for byte, from this build (323.14953ms)
+✔ a line with no number in it is unchanged by the numeral fix (23.864834ms)
+✔ this build speaks with cmudict-4, and every table it ships is named in the usage (55.415886ms)
+✔ a true minus sign is read as minus, so a negative line stays negative (382.332208ms)
+✔ a symbol the voice cannot name is refused by name, with the reason, not dropped (0.62666ms)
+✔ the refusal reaches the person as a sentence naming the symbol (186.169883ms)
+✔ the pasted shapes do not disturb the table that already has takes (0.407015ms)
+✔ a written number is said the way a person reads it (1.088879ms)
+✔ shapes this reader does not understand are refused by name, not guessed at (132.541735ms)
+✔ the render of a sentence with numbers is speech, and the words are the ones written (351.381811ms)
+✔ the frozen reading sets read numbers exactly as they always did (27.586193ms)
+✔ the number a script writes does not change what an older take verifies as (225.507327ms)
+✔ the method guide and the command line name every reading table, and say what is refused (53.662077ms)
+✔ a person's own file becomes a card whose bytes are theirs (336.621775ms)
+✔ a file dropped on a supplied card replaces its material as a kept version, links intact (455.595349ms)
+✔ the refusals are sentences a person can act on (387.465311ms)
+✔ a refused upload leaves neither a card nor a directory behind (339.315303ms)
+✔ a narration can be asked for at a pace, and the bytes are at that pace (940.838849ms)
+✔ the pace setting is met by measuring the render, and the multiplier it writes is the one that made the bytes (539.180923ms)
+✔ the old multiplier keeps its own meaning, and the refusal names the limit (292.359588ms)
+✔ moving a picture swaps adjacent image slots only, and rejects stale or narrated moves (531.866541ms)
+✔ a panorama's placement is a narrow strip centred in the frame (0.687175ms)
+﹣ a film whose second scene is a panorama passes, and a film showing the wrong picture still fails (0.215463ms) # no browser for Remotion (set HYPERMAKER_CHROME)
+✔ two presses that arrive together start one run and publish one take (2296.948205ms)
+✔ Stop during the preparation stops the one run before it becomes a second press (4302.701611ms)
+✔ a run that settles does not release the claim of the run after it (2393.581794ms)
+✔ the card builds a stored protection notice, so a reload does not lose it (0.503444ms)
+✔ a notice is styled like the press-time one and is not the error (0.19523ms)
+✔ a script the voice refuses says which symbol, and never blames the directory (714.727041ms)
+﹣ a person can ask for another pace from the card, and see and hear both takes (0.267518ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ a film is not re-cut by re-reading its narration, and the card says which take it used (0.058007ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ a card that cannot be re-read offers no pace control at all (0.052786ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+✔ a take can be read again at another pace, and the earlier one is still there (2087.697141ms)
+✔ asking for the pace a take already has is not a new take (1548.3049ms)
+✔ a card that cannot be re-read says why instead of producing something else (1508.486129ms)
+✔ Stop during a re-read keeps the approved take and cancels the run (6168.54706ms)
+﹣ a take says which material version it was made from, and each compare pane says it for its own take (0.295421ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ two pictures made on the canvas become a film of two scenes, and the card says what was measured (0.649734ms) # no browser (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+✔ scenes are cut at phrase boundaries, apportioned by spoken time (1.14492ms)
+﹣ two pictures become a film of two checked scenes, with no model in the path (0.260787ms) # no browser for Remotion (set HYPERMAKER_CHROME); looked at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+✔ a finished artifact names the materials it was started with, and a mid-run link is kept (1871.255989ms)
+✔ a workspace read back from disk still names its sources by id (2242.224285ms)
+✔ a re-run that fails leaves the previous artifact's provenance alone (2353.168755ms)
+﹣ a running card offers Stop, and pressing it ends the run visibly (0.300758ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ a failed run shows its reason on the card, and survives reopening (0.066821ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+✔ the story refuses to pretend a real model ran when it did not (1722.666524ms)
+✔ a CODEX_BIN that is set but unused is reported rather than ignored (334.766864ms)
+✔ the receipt records which agent ran, and the entry point documents both (1.859339ms)
+✔ two-act is registered as one text method, and its two-line shape is the whole script (4.883287ms)
+✔ two-act refuses to start a model without two supplied pictures and an intent (1.78866ms)
+✔ a simulated Codex receives both frozen pictures in order, and its reply becomes a staged text artifact (100.479832ms)
+✔ a script that is not two lines is refused instead of returning an artifact to publish (62.197096ms)
+✔ a card is verified as the take the canvas is showing, not the newest file on disk (657.94932ms)
+✔ a named WAV is checked against its own timeline, not against a name guessed from a run directory (462.737347ms)
+✔ when the card's record cannot be read, the command says it guessed instead of implying it knew (250.184718ms)
+✔ a detached archive's fallback checks the newest publish by its number, and names what it picked (347.78986ms)
+✔ a record that names no reading table is described by what the audio proves, and old audio is not called current (551.884788ms)
+✔ a failed attempt cannot take the film the person is looking at, nor relabel it (759.732733ms)
+✔ a second version keeps the first one playable, its own bytes and its own material (338.688156ms)
+✔ a material swapped mid-render does not change what the film is made from, or what it records (2414.144495ms)
+✔ an agent that hands back the previous render fails instead of publishing it again (629.584251ms)
+✔ kept versions survive a restart, and a card that is generating refuses to be rewound (3100.880257ms)
+✔ a kept version carries the prompt that made it, and going back brings it too (660.196386ms)
+﹣ two takes get different version numbers, and the canvas survives the render (0.131445ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+✔ restoring a version from before prompts were recorded does not inherit the newer take's instruction (259.207789ms)
+﹣ a card whose artifact predates stored prompts says the instruction is unknown (0.164453ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+﹣ two takes can be watched side by side without moving the card (0.059874ms) # no Chromium at /home/z/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome: run `npx playwright install chromium` or set HYPERMAKER_CHROME
+✔ a run that really renders again is accepted even when the bytes are identical (645.819651ms)
+✔ an approved take still renders from the reading table it recorded (187.723752ms)
+✔ a real take on disk verifies against its own timeline with the shipped voice (712.935045ms)
+✔ the voice reads the words it claims, and refuses the ones it cannot (124.6589ms)
+✔ a spoken sentence measures as speech (280.48544ms)
+✔ the voice is not a square wave (25.675643ms)
+✔ every impostor fails the judge, and each for its own reason (188.7392ms)
+✔ the command line agrees with the exported judge, and its exit codes say which failure (538.366561ms)
+✔ the server accepts a narration whose timeline describes its bytes (260.162918ms)
+✔ the server refuses each way a narration can lie about itself (125.754375ms)
+✔ the pronunciation comes from a vendored dictionary, not from spelling rules (11.125151ms)
+✔ the vendored dictionary is regenerable from its public source (1.247222ms)
+✔ the check that measures pronunciation uses an independent dictionary, and reports honestly (4.495701ms)
+✔ the stress table is readable, aligned with the dictionary, and only lists words that need it (20.981482ms)
+✔ the audio puts the emphasis on the syllable the dictionary names (26.661106ms)
+✔ an older take still verifies, and the card can tell it was made by an older voice (573.114915ms)
+✔ a listening test does not put its own answer on the sheet or in the film (58.568778ms)
+✔ the listening score counts what was heard, not how it was spelled (5.321882ms)
+✔ a listening run leaves the deliverables and refuses to overwrite an answered sheet (1336.106166ms)
+✔ a sheet answered only under Notes is a result, and survives the run that used to erase it (823.158614ms)
+✔ what a listener writes under Notes is kept, but only the transcript decides the score (672.889398ms)
+✔ samples are read from the data chunk, not from byte 44 (8.851033ms)
+✔ a silent track measures as silent, and a non-WAV is rejected (11.92853ms)
+✔ the server starts against a workspace that already has cards (596.081406ms)
+✔ a failed open leaves the current workspace intact and the next open still works (375.97693ms)
+﹣ a workspace that cannot be written is refused and the open canvas is untouched (10.171847ms) # the fixture directory (/mnt/d/vibe/hypermaker/.tmp/idguard-list/.tmp) is on a filesystem that accepts chmod and ignores it, so a read-only folder cannot be made
+✔ a run that finishes while its workspace is being opened is visible afterwards (1783.979394ms)
+✔ a run belongs to its own workspace: another workspace's card neither inherits it nor blocks it (290.22354ms)
+✔ a run that finishes while another workspace is open lands in its own workspace, not on the open canvas (443.26568ms)
+✔ a workspace being opened is never half-visible: the path and the cards change together (1569.259933ms)
+✔ coming back to a workspace whose run is still going can still stop that run (241.736137ms)
+✔ workspace round trips exact node fields and integer input IDs (1.945914ms)
+✔ a chosen pace and a film's measurements survive a restart (0.316611ms)
+✔ a kept version remembers the prompt that made it, and a card remembers its own (0.214826ms)
+✔ a run outcome survives a round trip, so a restart cannot hide a failure (0.109104ms)
+✔ workspace reads empty and writes atomically (15.280818ms)
+✔ node files resolve only inside node workspace (2.148639ms)
+✔ prompt files exist outside JavaScript source (1.382568ms)
+ℹ tests 232
+ℹ suites 0
+ℹ pass 178
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 54
+ℹ todo 0
+ℹ duration_ms 137198.879894
