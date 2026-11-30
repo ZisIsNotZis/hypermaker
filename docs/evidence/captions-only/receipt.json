@@ -1,0 +1,142 @@
+{
+  "story": [
+    "The flood washes the market road away.",
+    "By dawn, the village takes the high crossing."
+  ],
+  "workspace": "/var/tmp/praxis2-vibe-tmp/hyper-captions-ZrwbIM/workspace",
+  "engineAvailable": false,
+  "modelCalls": 0,
+  "externalBrowserRequests": [],
+  "uploads": [],
+  "cut": {
+    "artifact": "versions/v1-film.mp4",
+    "sha256": "bfd3ebf8a073d02367b4c840b3966c8a3120d9d1d637ee21258a4bc4f5613ac5",
+    "seconds": 6,
+    "streams": [
+      "video"
+    ],
+    "scenes": [
+      {
+        "picture": {
+          "id": 2,
+          "artifact": "versions/v1-card.png"
+        },
+        "text": "The flood washes the market road away.",
+        "start": 0,
+        "end": 3,
+        "match": 0.927,
+        "cue": {
+          "scene": 0,
+          "seconds": 3,
+          "charactersPerSecond": 12.7
+        },
+        "captionPixels": [
+          5266,
+          5272,
+          5272
+        ]
+      },
+      {
+        "picture": {
+          "id": 3,
+          "artifact": "versions/v1-card.png"
+        },
+        "text": "By dawn, the village takes the high crossing.",
+        "start": 3,
+        "end": 6,
+        "match": 0.915,
+        "cue": {
+          "scene": 1,
+          "seconds": 3,
+          "charactersPerSecond": 15
+        },
+        "captionPixels": [
+          4885,
+          4884,
+          4882
+        ]
+      }
+    ],
+    "play": {
+      "at": 6,
+      "duration": 6,
+      "ended": true,
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "recut": {
+    "artifact": "versions/v2-film.mp4",
+    "sha256": "d5d343591414f444dc43f1b8bb927e59677f6e208a2a96644357e5a8bd7ba926",
+    "seconds": 6,
+    "streams": [
+      "video"
+    ],
+    "scenes": [
+      {
+        "picture": {
+          "id": 2,
+          "artifact": "versions/v1-card.png"
+        },
+        "text": "The flood washes the market road away.",
+        "start": 0,
+        "end": 3,
+        "match": 0.927,
+        "cue": {
+          "scene": 0,
+          "seconds": 3,
+          "charactersPerSecond": 12.7
+        },
+        "captionPixels": [
+          5266,
+          5272,
+          5272
+        ]
+      },
+      {
+        "picture": {
+          "id": 3,
+          "artifact": "versions/v2-card.png"
+        },
+        "text": "By dawn, the village takes the high crossing.",
+        "start": 3,
+        "end": 6,
+        "match": 0.939,
+        "cue": {
+          "scene": 1,
+          "seconds": 3,
+          "charactersPerSecond": 15
+        },
+        "captionPixels": [
+          4877,
+          4877,
+          4877
+        ]
+      }
+    ],
+    "play": {
+      "at": 0.500459,
+      "duration": 6,
+      "ended": false,
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "restored": {
+    "file": "versions/v1-film.mp4",
+    "sha256": "bfd3ebf8a073d02367b4c840b3966c8a3120d9d1d637ee21258a4bc4f5613ac5",
+    "play": {
+      "at": 0.500679,
+      "duration": 6,
+      "ended": false,
+      "width": 1280,
+      "height": 720
+    },
+    "links": [
+      1,
+      2,
+      3
+    ],
+    "secondStillKept": "versions/v2-film.mp4"
+  }
+}
