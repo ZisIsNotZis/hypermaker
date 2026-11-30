@@ -27,6 +27,15 @@ about the tree, so nothing could tell an honest gap from a page quietly demoted 
   A committed mp4 is a blob like
   any other, so the guard's existing digest rule confirms them and **no third rule was needed** - the
   same finding that closed the media-digest question a round earlier.
+- **"Roughly 500 KB" and "1.7 MB" were estimates, and the first version of this entry published
+  them next to a measured digest.** They were written from the copies in hand rather than from the
+  tree, and a reader cannot tell a rough number from a measured one when they stand in the same
+  sentence. No review caught them: I measured the tree while preparing this delivery, found the
+  figures disagreed, and corrected them - the way a fabricated digest reads exactly like a citation
+  until someone recomputes it. So the figures above are what the tree sums to, the sentence names
+  the command that produces them, and the correction is its own commit rather than a silent edit: an
+  estimate in prose belongs in the same class of defect as an id nobody can resolve, because what
+  makes both bad is that a reader has no way to check one.
 - **So `DELIVERED` is empty and asserted empty**, and the three pages are judged by the same rule as
   every other page. `DELIVERED` had no other exemption assertion to fall back on, and an empty map
   makes its loop vacuous, so the emptiness is what keeps the closure from being undone by one entry.
