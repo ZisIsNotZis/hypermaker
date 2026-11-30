@@ -439,6 +439,15 @@ test("every relative link in the public documents points at a file that exists",
   // `sha:path` is the form a reader actually runs (`git show aa70764:public/index.html`), so it is
   // checked as a path: the commit must exist *and* hold that file, or the command prints
   // "path does not exist in that commit".
+  //
+  // What this covers is the *scan set*, and it is narrower than the evidence tree. `docs` is the
+  // link test's list plus the evidence index; pages such as `docs/evidence/captions-only.md` and
+  // `docs/evidence/three-act-story.md` are in that tree and print full sha256 digests of media
+  // files, which are not committed bytes and could never resolve here. They are outside this
+  // guard by choice - widening it to every page would either red on accurate digests of files kept
+  // outside git, or force those pages to stop recording them - so the honest statement is that an
+  // id on one of those pages is *not* checked by anything here. The digest arm below proves its own
+  // half has something to compare, which is not the same as saying every page is covered.
   const IDENTITY = /`([0-9a-f]{7,64})(?:…|\.\.\.)?`/g;
   const AT_PATH = /`([0-9a-f]{7,64}):([^`\s]+)`/g;
   const resolved = (args) => {
@@ -478,13 +487,15 @@ test("every relative link in the public documents points at a file that exists",
     .toString("utf8").split("\n").filter(Boolean);
   // The scan set is deduped, and the two faults a scan set can have are kept apart here.
   // `docs` above already ends with `docs/evidence/README.md` and the id guard appended it again,
-  // so every token in that file was judged twice and one failure printed twice - six mentions of
-  // the same line where three belong. Judging a document twice is not extra proof; it only reads
-  // like corroboration. Deleting the second name fixes that and opens the worse fault, which was
-  // measured: with the file dropped from the set and a fabricated id added to it, this case ran
-  // green, exit 0. So the union stays explicit and is asserted to contain the file, and `judged`
-  // records what the loop actually looked at, so a shorter scan set cannot pass by checking less
-  // than it claims to.
+  // so the four backticked ids that file prints were each looked up twice, and one bad id occupied
+  // two entries in `unresolved` instead of one. Counting the failure in the log overstates even
+  // that, because node's reporter prints an entry more than once per run; the array is the honest
+  // count, so it is what `judged` records and what the assertion below compares.
+  // Judging a document twice is not extra proof; it only reads like corroboration. Deleting the
+  // second name fixes that and opens the worse fault, which was measured: with the file dropped
+  // from the set and a fabricated id added to it, this case ran green, exit 0. So the union stays
+  // explicit and is asserted to contain the file, and a shorter scan set cannot pass by checking
+  // less than it claims to.
   const unresolved = [];
   const scanned = new Set();
   const judged = [];
