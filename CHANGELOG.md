@@ -113,12 +113,17 @@ The declared total stays 232.
   assertion, so the red is checkable rather than quoted. The probe scripts that produced the JSONs
   are deliberately not committed: the guard is the part that repeats and it ships with the fix.
   Those `.log` files fall under this file's `*.log` ignore rule and were added by explicit path.
-  The pinned values are sha256 digests, which git does not print for you: `git hash-object`
-  gives a different (sha1) number. Recompute any of them, including this receipt's own, straight
-  from the commit with `git show 0cbd8a6:docs/evidence/prompt-box-race/receipt-4480.md | sha256sum`
-  — that one prints `aadf246c5c357a1825d393e76f1566357cc7ca1307527a6c958bcccfd803e011` — and swap
-  in another file name for the rest. The receipt's own hash is stated here rather than in the
-  receipt because a file cannot contain the digest of itself.
+  The digests of the files in that directory are sha256, which git does not print for you:
+  `git hash-object` would give a sha1 blob id instead, a different number. Recompute any of them,
+  including this receipt's own, straight from the commit with
+  `git show 0cbd8a6:docs/evidence/prompt-box-race/receipt-4480.md | sha256sum` — that one prints
+  `aadf246c5c357a1825d393e76f1566357cc7ca1307527a6c958bcccfd803e011` — and swap in another file
+  name for the rest. The receipt's own hash is stated here rather than in the receipt because a
+  file cannot contain the digest of itself. The short ids in the bullet above are not these:
+  `153ac47…`, `9c7fb8fe…` and `2348cb25…` are git blob ids for the three files as they stand at
+  `aa70764`, so the sha256 recipe would not reproduce them. Read those with `git rev-parse
+  aa70764:test/versions.test.mjs`, `aa70764:public/index.html` and `aa70764:server/index.mjs`,
+  which is also the form in which they can be compared across an ancestor range.
 - **One sentence in `0ec4147`'s commit message no longer holds, and history is not rewritten to
   hide it.** That message closes: *"The probe scripts and the run logs behind the paragraphs above
   were not committed and remain only with this round's scratch evidence."* Both halves are out of
