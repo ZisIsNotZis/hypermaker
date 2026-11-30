@@ -283,7 +283,7 @@ test -f "$WORKSPACE/workspace.yml" && \
 Open the URL printed in the terminal. If the default port is already in use, set `PORT=8788` for this launch. If the canvas looks empty, check the workspace path and the URL before creating any cards.
 
 1. On the film card, use **made from** to identify its inputs. Open **compare** and look under **Find a take by picture or caption** (expand only if collapsed). Each cut lists its own pictures and captions, not the live inputs.
-2. Change just the requested line on the linked `plain` card. Press **Make** on that card, then **Make** on the `firstcut` film card. The first Make saves a new text take but leaves the film unchanged.
+2. Change just the requested line on the linked `plain` card. Press **Make** on that card and wait for the text take to finish before pressing **Make** on the `firstcut` film card. The first Make saves a new text take but leaves the film unchanged.
 3. **Download** the new cut and play it as a local file. To recover the approved cut, find it by picture and caption in **compare**, click its **Preview** button, then **Download** in that pane. Don't click **Use … on canvas** unless you want to switch the current cut. Return the revised MP4 and, if the author will keep editing, the updated workspace copy.
 
 [Watch the sample cuts or replay the local handoff](docs/evidence/editable-handoff.md).

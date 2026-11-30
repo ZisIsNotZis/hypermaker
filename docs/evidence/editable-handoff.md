@@ -32,4 +32,6 @@ WSL 若把 `TMPDIR` 设在 `/mnt/...`，Chromium 可能在启动时崩溃；可�
 | v2 | `29e187805bc62566d89a4d7a001869a21d087c08cd7b4ca1d6651db6f35af8e8` |
 | v3 | `6edb301ef2de706fdb0ebceb722b47f6160b93de007a396d9bc7c0cd27d25633` |
 
+独立接手复核只用 README 和收到的文件，把第二幕改为 “The last ferry comes home as the lights come on.”。在 Compare 从黄昏剪切回夜渡认可剪、下载后，画布仍显示新剪。复核前后收到的 20 个工作区文件哈希全部相同；认可剪下载件和独立修订剪都在停服后播到了结尾。
+
 这是同一设备上的隔离交接验证，不证明跨设备/跨版本兼容，也没有验证视觉模型、配音理解或外部交付渠道。
