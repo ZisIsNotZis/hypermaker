@@ -324,6 +324,41 @@ test("every relative link in the public documents points at a file that exists",
       }
     }
   }
+  // A command a page tells you to run is a promise too, and this one broke the same day it was
+  // written: the anonymous-check line was published as `git -c credential.helper= GIT_ASKPASS=...`,
+  // which bash hands to git as an *argument*, so git answers "'GIT_ASKPASS=/bin/false' is not a
+  // git command". `bash -n` cannot catch it - the line is valid shell that means something else.
+  // What identifies it is position: an environment assignment is only an assignment as the first
+  // word of a command (or after `export`/`env`); anywhere later it is an argument, whatever was
+  // intended. Upper-case names only, so `git -c credential.helper=` is not mistaken for one.
+  const COMMAND_DOCS = ["docs/evidence/narrated-handoff.md", "docs/evidence/editable-handoff.md", "docs/impl.md"];
+  const ASSIGNMENT = /^[A-Z][A-Z0-9_]*=/;
+  for (const name of COMMAND_DOCS) {
+    const text = doc(name);
+    for (const block of text.matchAll(/```(?:sh|bash)\n([\s\S]*?)```/g)) {
+      // Join continuation lines first, or a `VAR=x \` at the end of a line looks like a command of
+      // its own and the check passes on a line that is wrong.
+      const lines = block[1].replace(/\\\n/g, " ").split("\n");
+      for (const line of lines) {
+        const code = line.replace(/(^|\s)#.*$/, "").trim();
+        if (!code) continue;
+        const words = code.split(/\s+/);
+        const head = words[0];
+        if (head === "export" || head === "env") continue;
+        // A leading run of assignments is the correct form (`A=1 B=2 node app`), so it is skipped
+        // rather than flagged: only an assignment appearing after the command itself is the bug.
+        // Getting this wrong the first time flagged the page's own correct replay block, which is
+        // how a guard teaches people to delete guards.
+        let first = 0;
+        while (first < words.length && ASSIGNMENT.test(words[first])) first++;
+        if (first >= words.length) continue;
+        for (const word of words.slice(first + 1)) {
+          if (!ASSIGNMENT.test(word)) continue;
+          assert.fail(`${name} runs \`${code}\`: ${word.split("=")[0]} is written after the command, so it is passed as an argument instead of set. Put the assignment before \`${head}\`, or use \`export\`.`);
+        }
+      }
+    }
+  }
 });
 
 test("the suite total is stated the same way in the changelog as in the READMEs", () => {

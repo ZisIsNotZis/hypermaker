@@ -69,13 +69,14 @@ HYPERMAKER_ESPEAK='/absolute/path/to/espeak-ng' \
 
 ## 这次修好的入口落在哪里
 
-上面那段错的入口不是只在本机改掉：`master` 已从 `8f85512` **快进**到 `9bd9349`（没有 force，也没有改写历史）。两条独立路径读到同一个 SHA：
+上面那段错的入口不是只在本机改掉：`master` 先从 `8f85512` **快进**到 `9bd9349`（改文档的那次），再由 `9bd9349` 快进到 `9a970f1`（就是读完这段的那次），两次都没有 force、没有改写历史。所以现在远端顶端是 `9a970f1`，它包含 `9bd9349`。两条独立路径读到同一个 SHA：
 
 ```sh
-git ls-remote git@github.com:ZisIsNotZis/hypermaker.git refs/heads/master   # 9bd9349…
-# 匿名、无凭据、一个陌生人能做到的读法：
-git -c credential.helper= GIT_ASKPASS=/bin/false \
-  ls-remote https://github.com/ZisIsNotZis/hypermaker.git refs/heads/master # 同一个 9bd9349…
+git ls-remote git@github.com:ZisIsNotZis/hypermaker.git refs/heads/master   # 9a970f1…
+# 匿名、无凭据、一个陌生人能做到的读法（GIT_ASKPASS 是环境变量，写在 git 前面，
+# 写成 `git ... GIT_ASKPASS=...` 会被 git 当成子命令而报错——这里曾经就写错过一次）：
+GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false \
+  git -c credential.helper= ls-remote https://github.com/ZisIsNotZis/hypermaker.git refs/heads/master # 同一个 9a970f1…
 ```
 
 改之前，从一个陌生人的匿名 `--depth 1` 克隆里能直接看到坏了什么：`test/story-narrated-handoff.mjs` 在，而页面上那句让你照 `2a707fe` 检出的话也在，那个提交里却没有这个脚本。改之后同样克隆一次：页面的重跑段不再点名一个没有脚本的提交，两支样片和「实测提交是本分支祖先」的说法都还在，重放命令自己建目录也在。**这是匿名克隆得到的结论，不是我看自己的工作树。**
