@@ -399,6 +399,7 @@ try {
     assert.equal(await compareButton.evaluate(el => el === document.activeElement), true, 'Escape closes and returns to Compare');
     await compareButton.click();
     const finder = dialog.locator('.take-finder');
+    await finder.waitFor({ timeout: 5000 });
     await finder.getByText('Find a take by picture or caption', { exact: true }).waitFor();
     assert.equal(await finder.locator('.take-row').count(), 3);
     await page.waitForFunction(() => {
@@ -422,6 +423,12 @@ try {
       assert.equal(createHash('sha256').update(await response.body()).digest('hex'), sha(join(out, expectedImages[i])));
     }
     await page.screenshot({ path: join(evidence, 'find-three-takes.png') });
+    if (handoff) {
+      // The right pane defaults to v2. Start it on a different take so finding v2
+      // by content has to change the pane, rather than clicking an already active row.
+      await byCaption.filter({ hasText: pictures[1] }).getByRole('button', { name: /Preview/ }).click();
+      assert.equal(await target.getByRole('button').getAttribute('aria-pressed'), 'false');
+    }
     await target.getByRole('button', { name: /Preview/ }).click();
     assert.equal(await target.getByRole('button').getAttribute('aria-pressed'), 'true');
     const right = page.locator('.cmp [data-side="right"]');

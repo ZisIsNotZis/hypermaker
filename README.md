@@ -265,6 +265,29 @@ When you return to a saved canvas, open **compare** to see the pictures used in 
 
 When several cuts look alike, expand **Find a take by picture or caption** in Compare. Each take lists its saved scenes, so you can preview the one you remember and download it from its pane. The exported MP4 plays on its own. [Three-take walkthrough](docs/evidence/three-take-delivery.md).
 
+## Hand off an editable short
+
+Send two things if another creator will continue editing: the **approved MP4** for watching and a **workspace copy** with the materials, captions, links, and kept cuts.
+
+**Author.** Download the approved cut and note its version and the requested change. When all cards have finished, stop the server. From the workspace (`.hypermaker` unless you set `HYPERMAKER_WORKDIR`), copy `workspace.yml` and every numbered card folder, including its `versions/`, into one new folder. Keep them directly inside that folder. Don't include `.runs/`, credentials, or the Hypermaker installation. This recipe is for a trusted captions-only project with local pictures and `plain` text. Review the copy before sharing: the graph contains prompts and the folders can contain private materials and earlier work.
+
+**Editor.** Keep the received project untouched and make a writable copy. In your Hypermaker checkout, install the [Quick start](#quick-start) dependencies and start the usual app with the folder that directly contains `workspace.yml`:
+
+```bash
+WORKSPACE='/absolute/path/to/my-edit-copy'
+test -f "$WORKSPACE/workspace.yml" && \
+  HYPERMAKER_CHROME='/absolute/path/to/chromium' \
+  HYPERMAKER_WORKDIR="$WORKSPACE" npm run dev
+```
+
+Open the URL printed in the terminal. If the default port is already in use, set `PORT=8788` for this launch. If the canvas looks empty, check the workspace path and the URL before creating any cards.
+
+1. On the film card, use **made from** to identify its inputs. Open **compare** and look under **Find a take by picture or caption** (expand only if collapsed). Each cut lists its own pictures and captions, not the live inputs.
+2. Change just the requested line on the linked `plain` card. Press **Make** on that card, then **Make** on the `firstcut` film card. The first Make saves a new text take but leaves the film unchanged.
+3. **Download** the new cut and play it as a local file. To recover the approved cut, find it by picture and caption in **compare**, click its **Preview** button, then **Download** in that pane. Don't click **Use … on canvas** unless you want to switch the current cut. Return the revised MP4 and, if the author will keep editing, the updated workspace copy.
+
+[Watch the sample cuts or replay the local handoff](docs/evidence/editable-handoff.md).
+
 ## The mental model
 
 | Thing | Meaning |

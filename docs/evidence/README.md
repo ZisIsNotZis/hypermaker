@@ -1,5 +1,9 @@
 # Evidence kept outside the tests
 
+## `editable-handoff.md`
+
+[Hand off an editable captions-only short](editable-handoff.md) moves an approved cut and a workspace copy from author to editor. The editor revises one subtitle, recovers the approved bytes without switching the canvas, and plays both downloads with the server stopped. Includes the ordinary launch recipe, replay command, and two sample MP4s.
+
 ## `standalone-handoff.md`
 
 [An independent creator hands off a balcony note](standalone-handoff.md) starts with two local drawings, ships a standalone MP4, makes one subtitle edit, and downloads the originally delivered bytes from the kept version. A blind recipient correctly reads both instructions. Includes the original setup failure, the independent Quick start check and the reusable inputs.

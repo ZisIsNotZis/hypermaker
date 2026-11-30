@@ -119,6 +119,29 @@ HYPERMAKER_CHROME="/absolute/path/to/chromium" npm run dev
 
 几版画面很像时，可以在 **Compare** 的 **Find a take by picture or caption** 按各版保存的缩略图和字幕找片。选中后在比对栏预览并下载，导出的 MP4 可独立播放。 [三版交付复验](docs/evidence/three-take-delivery.md)。
 
+## 交接可编辑短片
+
+需要别人继续剪辑时，交两样：**认可的 MP4** 用来观看，**工作区副本**用来接手素材、字幕、连线和保留的旧剪。
+
+**作者。** 下载认可的那一剪，记下版本和要改哪一句。等卡片都跑完，停止服务。从工作区（未设 `HYPERMAKER_WORKDIR` 时是仓库下的 `.hypermaker`）复制 `workspace.yml` 和所有数字编号的卡片目录，包括其中的 `versions/`。把这些条目直接放在一个新文件夹里，不附上 `.runs/`、凭据或 Hypermaker 安装目录。这套做法适用于双方信任的本地字幕片，素材来自本地图片和 `plain` 文字卡。交出前先看一遍副本：工作区里可能有提示词、私人素材和旧稿。
+
+**接手者。** 保留收到的工作区不动，另做可写副本。在自己的 Hypermaker 仓库里按[快速开始](#快速开始)装好依赖，再用普通入口打开**直接包含 `workspace.yml` 的那一层**：
+
+```bash
+WORKSPACE='/absolute/path/to/my-edit-copy'
+test -f "$WORKSPACE/workspace.yml" && \
+  HYPERMAKER_CHROME='/absolute/path/to/chromium' \
+  HYPERMAKER_WORKDIR="$WORKSPACE" npm run dev
+```
+
+打开终端打印的地址。如果默认端口已占用，本次启动可设 `PORT=8788`。如果看见空画布，先核对工作区路径和访问地址，不要急着重建卡片。
+
+1. 在影片卡看 **made from** 确认输入。打开 **compare**，在 **Find a take by picture or caption** 下看各剪的图片和字幕（仅在折叠时点开）。这里显示的是每剪自己的素材，不是现在连着的素材。
+2. 只在连进影片的 `plain` 文字卡改指定的一行。先点该卡的 **Make**，再点 `firstcut` 影片卡的 **Make**。第一次只生成新文字稿，当前影片不变。
+3. 点 **Download** 下载新剪，用本地播放器打开。要取回认可剪，在 **compare** 里按图片和字幕找到它，先点那一行的 **Preview**，再点相应比对栏的 **Download**。不要点 **Use … on canvas**，除非确实要切换当前影片。交回新 MP4；如果作者还要继续剪，再附上更新后的工作区副本。
+
+[直接播放两支样片，或在本地重跑交接](docs/evidence/editable-handoff.md)。
+
 ## 概念模型
 
 | 东西 | 含义 |
