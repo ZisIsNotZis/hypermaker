@@ -2,7 +2,6 @@ import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { freePort, modesNotEnforced, startServer, stopAll, stopServer, waitReady } from "./server.mjs";
 import { readWorkspace, writeWorkspace } from "../server/workspace.mjs";
 
@@ -27,7 +26,11 @@ import { readWorkspace, writeWorkspace } from "../server/workspace.mjs";
 // against the old server: writing it at the top of a test let the previous test's
 // blocked agent finish early, so the two runs never actually overlapped. Every
 // assertion below therefore depends on a real overlap, not on being fast enough.
-const root = process.cwd(), base = mkdtempSync(join(tmpdir(), "hypermaker-ws-switch-")), bin = join(base, "codex");
+const root = process.cwd();
+const scratch = join(root, ".tmp");
+mkdirSync(scratch, { recursive: true });
+const base = mkdtempSync(join(scratch, "hypermaker-ws-switch-"));
+const bin = join(base, "codex");
 const started = join(base, "started");
 const alpha = join(base, "alpha"), beta = join(base, "beta");
 const SLOW = "Slow workspace Alpha", FAST = "Fast workspace Beta";
@@ -61,17 +64,27 @@ chmodSync(bin, 0o755);
 // means to and nothing else.
 const gate = prompt => join(base, `release-${[...prompt].reduce((a, c) => a + c.charCodeAt(0), 0)}.txt`);
 
-let app, port;
+let app, appClosed, port;
 before(async () => {
   port = await freePort();
   app = startServer({ cwd: root, port, env: { CODEX_BIN: bin, HYPERMAKER_WORKDIR: beta, HYPERMAKER_RESET_WORKSPACE: "1" } });
+  appClosed = new Promise(resolve => app.once("close", resolve));
   const chunks = [];
   app.stdout.on("data", c => chunks.push(c.toString()));
   app.stderr.on("data", chunk => chunks.push(chunk.toString()));
   app.log = () => chunks.join("");
   await waitReady(port);
 });
-after(async () => { for (const prompt of [SLOW, `${SLOW} again`]) writeFileSync(gate(prompt), "release"); stopServer(app); stopAll(); });
+after(async () => {
+  try {
+    for (const prompt of [SLOW, `${SLOW} again`]) writeFileSync(gate(prompt), "release");
+  } finally {
+    stopServer(app);
+    stopAll();
+    await appClosed;
+    rmSync(base, { recursive: true, force: true });
+  }
+});
 
 const call = (path, body) => fetch(`http://127.0.0.1:${port}/api/${path}`, { method: body === undefined ? "GET" : "POST", headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }).then(async r => ({ status: r.status, body: await r.json() }));
 const open = async workdir => { const r = await call("workspace", { workdir }); assert.equal(r.status, 200, `opened ${workdir}`); return r.body; };
@@ -180,7 +193,7 @@ test("a workspace that cannot be written is refused and the open canvas is untou
   // Root ignores the mode; a filesystem that ignores chmod looks identical from here and
   // used to fail this test on code that was right. See `modesNotEnforced` in server.mjs.
   if (process.getuid && process.getuid() === 0) return t.skip("running as root, which ignores the mode");
-  const unchecked = modesNotEnforced();
+  const unchecked = modesNotEnforced(scratch);
   if (unchecked) return t.skip(unchecked);
   const here = join(base, "readonly-here"), readonly = join(base, "readonly-target");
   mkdirSync(here, { recursive: true });

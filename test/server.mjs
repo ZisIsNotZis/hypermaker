@@ -69,21 +69,18 @@ for (const signal of ["exit", "SIGINT", "SIGTERM"]) process.on(signal, stopAll);
 // same commit passes on a filesystem that enforces modes. So the question is asked of
 // the filesystem instead of assumed, and a test that depends on the mode says why it
 // cannot run rather than blaming the code.
-let enforced;
-export function modesEnforced() {
-  if (enforced !== undefined) return enforced;
-  const dir = mkdtempSync(join(tmpdir(), "hypermaker-modes-"));
+function modesEnforced(directory) {
+  const dir = mkdtempSync(join(directory, "hypermaker-modes-"));
   try {
     chmodSync(dir, 0o500);
     writeFileSync(join(dir, "probe"), "x");
-    enforced = false;
+    return false;
   } catch {
-    enforced = true;
+    return true;
   } finally {
     try { chmodSync(dir, 0o700); } catch {}
     rmSync(dir, { recursive: true, force: true });
   }
-  return enforced;
 }
-export const modesNotEnforced = () => modesEnforced() ? false
-  : `the fixture directory (${tmpdir()}) is on a filesystem that accepts chmod and ignores it - seen on WSL DrvFs - so a read-only folder cannot be made; point TMPDIR at a Linux filesystem to run this case`;
+export const modesNotEnforced = directory => modesEnforced(directory) ? false
+  : `the fixture directory (${directory}) is on a filesystem that accepts chmod and ignores it, so a read-only folder cannot be made`;
