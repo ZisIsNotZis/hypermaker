@@ -1,12 +1,13 @@
 // Blank canvas → two pictures + handwritten text → play → recut → restore.
 // Default: generated title cards. --local-files: choose and replace ordinary local PNGs.
 // Add --restart to close both processes, reopen, and finish through video compare.
+// --handoff implies --restart and uses a separate received folder and editor copy.
 // No engine, model, account or remote requests. Run from the repository root.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -16,15 +17,16 @@ import { parseWorkspace } from '../server/workspace.mjs';
 import { freePort, startServer, stopServer, waitReady } from './server.mjs';
 
 const localFiles = process.argv.includes('--local-files');
-const restart = process.argv.includes('--restart');
-assert.ok(!restart || localFiles, 'use --restart with --local-files');
+const handoff = process.argv.includes('--handoff');
+const restart = handoff || process.argv.includes('--restart');
+assert.ok(!restart || localFiles, 'use --restart or --handoff with --local-files');
 const root = process.cwd();
 const chrome = process.env.HYPERMAKER_CHROME || process.env.CHROME_BIN;
 assert.ok(chrome && existsSync(chrome), 'set HYPERMAKER_CHROME to an existing Chromium executable');
-const out = mkdtempSync(join(tmpdir(), 'hyper-captions-'));
-const ws = join(out, 'workspace');
-const evidence = process.env.STORY_OUT || join(root, restart ? '.tmp/story-reopen' : localFiles ? '.tmp/story-local-pictures' : '.tmp/story-captions-only');
+const evidence = resolve(process.env.STORY_OUT || join(root, handoff ? '.tmp/story-handoff' : restart ? '.tmp/story-reopen' : localFiles ? '.tmp/story-local-pictures' : '.tmp/story-captions-only'));
 mkdirSync(evidence, { recursive: true });
+const out = mkdtempSync(join(handoff ? evidence : tmpdir(), 'hyper-captions-'));
+let ws = join(out, 'workspace');
 const story = localFiles ? ['The harbour wakes before the sun.', 'The last boat crosses as the lights come on.']
   : ['The flood washes the market road away.', 'By dawn, the village takes the high crossing.'];
 const pictures = ['harbour-dawn.png', 'harbour-dusk.png', 'night-ferry.png'];
@@ -38,9 +40,9 @@ const env = { CODEX_BIN: fixture, HYPERMAKER_WORKDIR: ws, NODE_ENV: 'development
 const engine = spawnSync(process.execPath, ['--input-type=module', '-e', `import { engineStatus } from './voice/engine.mjs'; console.log(JSON.stringify(engineStatus().installed));`], { env: { ...process.env, ...env }, encoding: 'utf8' });
 assert.equal(engine.status, 0, engine.stderr);
 assert.equal(engine.stdout.trim(), 'false', 'the engine cannot be discovered in this fixture');
-const port = await freePort();
+let port = await freePort();
 let app = startServer({ cwd: root, port, env });
-const base = `http://127.0.0.1:${port}`;
+let base = `http://127.0.0.1:${port}`;
 const fileFor = (id, file) => join(ws, String(id), file);
 const sha = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const tool = (name, args) => execFileSync(join(root, 'node_modules/@remotion/compositor-linux-x64-gnu', name), args);
@@ -155,7 +157,7 @@ try {
     assert.ok(Math.abs(played.duration - n.film.seconds) <= 0.04, JSON.stringify(played));
     return played;
   }
-  function measure(n, expectedPictures, tag) {
+  function measure(n, expectedPictures, tag, captions = story) {
     const file = fileFor(n.id, n.artifact);
     assert.equal(n.film.soundtrack, null);
     assert.equal(n.film.audioCodec, null);
@@ -164,7 +166,7 @@ try {
     assert.match(probe.format.format_name, /\bmp4\b/);
     assert.ok(Math.abs(Number(probe.format.duration) - n.film.seconds) <= 0.04);
     assert.deepEqual(n.film.scenes.map(s => s.from.artifact), expectedPictures);
-    assert.deepEqual(n.film.scenes.map(s => s.caption), story);
+    assert.deepEqual(n.film.scenes.map(s => s.caption), captions);
     assert.equal(n.film.scenes[0].end, n.film.scenes[1].start);
     assert.equal(n.film.scenes[1].end, n.film.seconds);
     assert.equal(n.film.captions.cues.length, 2);
@@ -254,14 +256,43 @@ try {
   const old = second.versions.find(v => v.artifact === first.artifact);
   assert.ok(old, 'the earlier cut is offered as a kept version');
   assert.equal(sha(fileFor(film, old.file)), cut.sha256);
-  let reopened;
+  async function downloadFrom(button, file, version, hash) {
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), button.click({ timeout: 5000 })]);
+    assert.equal(download.suggestedFilename(), `film-${version}.mp4`);
+    await download.saveAs(file);
+    assert.equal(sha(file), hash);
+    return file;
+  }
+  const approved = handoff ? await downloadFrom(card(film).getByRole('button', { name: 'Download', exact: true }), join(out, 'approved-v2.mp4'), 'v2', recut.sha256) : null;
+  let reopened, transfer;
   if (restart) {
     // Close the whole Chromium process and wait for the server to exit before starting it again.
     await browser.close();
     const exited = once(app, 'exit', { signal: AbortSignal.timeout(5000) });
     assert.ok(app.kill('SIGTERM'), 'stop the first server');
     await exited;
-    app = startServer({ cwd: root, port, env });
+    if (handoff) {
+      // Apply the README recipe. Receiving and working folders are separate copies.
+      const received = join(out, 'Received project');
+      const editing = join(out, 'Editor working copy');
+      mkdirSync(received);
+      copyFileSync(join(ws, 'workspace.yml'), join(received, 'workspace.yml'));
+      for (const entry of readdirSync(ws, { withFileTypes: true })) {
+        if (entry.isDirectory() && /^\d+$/.test(entry.name)) cpSync(join(ws, entry.name), join(received, entry.name), { recursive: true });
+      }
+      cpSync(received, editing, { recursive: true });
+      renameSync(ws, join(out, 'Author closed project'));
+      assert.equal(existsSync(ws), false, 'the project cannot fall back to the author path');
+      const receivedEntries = readdirSync(received).sort();
+      assert.ok(receivedEntries.every(name => name === 'workspace.yml' || /^\d+$/.test(name)));
+      transfer = { received, approved, originalWorkspace: ws, authorPathUnavailable: true, receivedEntries, receivedGraphSha256: sha(join(received, 'workspace.yml')) };
+      ws = editing;
+      const authorPort = port;
+      do { port = await freePort(); } while (port === authorPort);
+      transfer.ports = { author: authorPort, editor: port };
+      base = `http://127.0.0.1:${port}`;
+    }
+    app = startServer({ cwd: root, port, env: { ...env, HYPERMAKER_WORKDIR: ws } });
     await waitReady(port);
     await openBrowser();
     await card(film).locator('header').getByText(/v2/).waitFor({ timeout: 5000 });
@@ -292,11 +323,16 @@ try {
       exports.push({ filename, sha256: sha(exported) });
     }
     assert.equal((await node(film)).artifact, second.artifact, 'playing and downloading a kept cut does not switch the current film');
-    await previous.getByRole('button', { name: 'Use v1 on canvas', exact: true }).click({ timeout: 5000 });
+    if (handoff) {
+      await page.keyboard.press('Escape');
+      assert.equal(await card(text).getByLabel('Prompt').inputValue(), story.join('\n'));
+    } else {
+      await previous.getByRole('button', { name: 'Use v1 on canvas', exact: true }).click({ timeout: 5000 });
+      await card(film).locator('header').getByText(/v1/).waitFor({ timeout: 5000 });
+      await card(film).locator('.sources-slot').getByText(pictures[1], { exact: true }).waitFor();
+      await card(film).locator('.next-slot').getByText(pictures[2], { exact: true }).waitFor();
+    }
     await page.locator('.cmp').waitFor({ state: 'detached', timeout: 5000 });
-    await card(film).locator('header').getByText(/v1/).waitFor({ timeout: 5000 });
-    await card(film).locator('.sources-slot').getByText(pictures[1], { exact: true }).waitFor();
-    await card(film).locator('.next-slot').getByText(pictures[2], { exact: true }).waitFor();
     reopened = { current: second.artifact, compared: first.artifact, playedPrevious: playOld, exports };
   } else {
     const diskNode = parseWorkspace(readFileSync(join(ws, 'workspace.yml'), 'utf8'))[film];
@@ -304,27 +340,44 @@ try {
     await page.reload();
     await card(film).locator(`[data-version="${old.id}"]`).click({ timeout: 5000 });
   }
-  const restored = await until(async () => { const n = await node(film); return n.artifact === old.file && n; }, 'the canvas restores the old MP4');
-  assert.deepEqual(restored.inputs, links);
-  assert.deepEqual(restored.film, first.film);
-  assert.deepEqual(restored.sources, first.sources);
-  assert.equal(restored.script, first.script);
-  assert.ok(existsSync(fileFor(film, restored.script)));
-  assert.equal(sha(fileFor(film, restored.artifact)), cut.sha256);
-  assert.ok(restored.versions.some(v => v.artifact === second.artifact));
-  const restoredPlay = await play(restored);
-  await page.screenshot({ path: join(evidence, 'canvas-restored.png') });
+  let restored;
+  if (!handoff) {
+    const take = await until(async () => { const n = await node(film); return n.artifact === old.file && n; }, 'the canvas restores the old MP4');
+    assert.deepEqual(take.inputs, links);
+    assert.deepEqual(take.film, first.film);
+    assert.deepEqual(take.sources, first.sources);
+    assert.equal(take.script, first.script);
+    assert.ok(existsSync(fileFor(film, take.script)));
+    assert.equal(sha(fileFor(film, take.artifact)), cut.sha256);
+    assert.ok(take.versions.some(v => v.artifact === second.artifact));
+    restored = { file: take.artifact, sha256: cut.sha256, play: await play(take), links, secondStillKept: second.artifact };
+    await page.screenshot({ path: join(evidence, 'canvas-restored.png') });
+  }
   if (restart) {
     const revised = 'The night ferry brings the last crew home.';
     await typeIn(text, [story[0], revised].join('\n'));
-    await make(text);
+    const nextScript = await make(text);
+    if (handoff) {
+      assert.equal((await node(film)).artifact, second.artifact, 'editing the text take does not publish a film');
+      transfer.afterTextMake = { text: nextScript.artifact, film: second.artifact };
+      assert.ok(nextScript.versions.some(v => v.artifact === script.artifact), 'the first text take is still available');
+    }
     const continued = await make(film);
     assert.deepEqual(continued.inputs, links);
     assert.deepEqual(continued.film.scenes.map(s => s.caption), [story[0], revised]);
     assert.deepEqual(continued.film.scenes.map(s => s.from.artifact), [firstImage.artifact, replacement.artifact]);
     assert.ok([first.artifact, second.artifact].every(file => continued.versions.some(v => v.artifact === file)));
     const output = join(evidence, 'continued.mp4');
-    copyFileSync(fileFor(film, continued.artifact), output);
+    if (handoff) {
+      const revision = measure(continued, [firstImage.artifact, replacement.artifact], 'editor', [story[0], revised]);
+      assert.equal(sha(join(evidence, 'editor-act-1.png')), sha(join(evidence, 'recut-act-1.png')));
+      assert.notEqual(sha(join(evidence, 'editor-act-2.png')), sha(join(evidence, 'recut-act-2.png')));
+      await downloadFrom(card(film).getByRole('button', { name: 'Download', exact: true }), output, 'v3', revision.sha256);
+      assert.equal(sha(join(transfer.received, 'workspace.yml')), transfer.receivedGraphSha256);
+      assert.equal(sha(join(transfer.received, String(film), second.artifact)), recut.sha256);
+      transfer.receivedUnchanged = { graphSha256: transfer.receivedGraphSha256, approvedFilmSha256: recut.sha256 };
+      transfer.revision = { file: output, ...revision };
+    } else copyFileSync(fileFor(film, continued.artifact), output);
     reopened.continued = { file: continued.artifact, sha256: sha(output), scenes: continued.film.scenes, links, play: await play(continued, true) };
     await page.screenshot({ path: join(evidence, 'canvas-continued.png') });
 
@@ -333,7 +386,7 @@ try {
     const compareButton = card(film).getByRole('button', { name: 'compare', exact: true });
     await compareButton.focus();
     await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'film.mp4 — compare takes' });
+    const dialog = page.getByRole('dialog').and(page.locator(`dialog[data-compare-for="${film}"]`));
     await dialog.waitFor();
     assert.equal(await dialog.locator('summary').evaluate(el => el === document.activeElement), true);
     for (let i = 0; i < 20; i++) {
@@ -345,7 +398,7 @@ try {
     await dialog.waitFor({ state: 'detached' });
     assert.equal(await compareButton.evaluate(el => el === document.activeElement), true, 'Escape closes and returns to Compare');
     await compareButton.click();
-    const finder = page.locator('.cmp .take-finder');
+    const finder = dialog.locator('.take-finder');
     await finder.getByText('Find a take by picture or caption', { exact: true }).waitFor();
     assert.equal(await finder.locator('.take-row').count(), 3);
     await page.waitForFunction(() => {
@@ -383,7 +436,7 @@ try {
     await download.saveAs(delivered);
     assert.equal(sha(delivered), recut.sha256);
     assert.equal((await node(film)).artifact, continued.artifact, 'preview/export did not restore the kept cut');
-    reopened.delivery = { previewed, file: delivered, sha256: recut.sha256 };
+    reopened.delivery = { previewed, file: delivered, sha256: recut.sha256, currentOnCanvas: continued.artifact };
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(external, []);
@@ -402,7 +455,7 @@ try {
     const file = pathToFileURL(resolve(reopened.delivery.file)).href;
     await viewer.goto(file);
     assert.equal(await viewer.locator('video').count(), 1, 'Chrome opens the MP4 without an application or HTML wrapper');
-    const playback = await viewer.locator('video').evaluate(async video => {
+    const readToEnd = () => viewer.locator('video').evaluate(async video => {
       video.muted = true;
       await video.play();
       await new Promise((res, rej) => {
@@ -411,13 +464,22 @@ try {
       });
       return { ended:video.ended, seconds:video.duration, width:video.videoWidth, height:video.videoHeight };
     });
+    const playback = await readToEnd();
     assert.deepEqual(playback, {ended:true, seconds:6, width:1280, height:720});
     assert.deepEqual(requests, []);
     reopened.delivery.standalone = { ...playback, httpRequests: requests };
     await viewer.screenshot({ path:join(evidence, 'opened-delivered-file.png') });
+    if (handoff) {
+      assert.equal(sha(reopened.delivery.file), sha(transfer.approved));
+      await viewer.goto(pathToFileURL(transfer.revision.file).href);
+      transfer.revision.standalone = await readToEnd();
+      assert.deepEqual(transfer.revision.standalone, playback);
+      assert.deepEqual(requests, []);
+      transfer.revision.standalone.httpRequests = requests;
+    }
   }
-  const receipt = { story, workspace: ws, engineAvailable: false, modelCalls: 0, externalBrowserRequests: external, uploads: imports, cut, recut, reopened, restored: { file: restored.artifact, sha256: cut.sha256, play: restoredPlay, links, secondStillKept: second.artifact } };
-  copyFileSync(fileFor(film, restored.artifact), join(evidence, 'first.mp4'));
+  const receipt = { story, workspace: ws, ...(transfer ? { transfer } : {}), engineAvailable: false, modelCalls: 0, externalBrowserRequests: external, uploads: imports, cut, recut, reopened, restored };
+  copyFileSync(fileFor(film, handoff ? old.file : restored.file), join(evidence, 'first.mp4'));
   copyFileSync(fileFor(film, second.artifact), join(evidence, 'recut.mp4'));
   writeFileSync(join(evidence, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n');
   console.log(JSON.stringify(receipt, null, 2));
