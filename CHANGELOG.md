@@ -200,6 +200,50 @@ Nothing about the voice was touched, so the negative result a reader deciding wh
 these films still needs stands unchanged: both narrated samples recognize at **WER 0.30**, and no
 listening session has been run on them.
 
+## Unreleased — the five unread evidence pages were readable, so the id guard reads them
+
+This started as a different question: the three evidence pages that print the sha256 of a delivered
+film are unchecked, and the fix looked like a third rule - "if the named file exists, compare its
+sha256". Measuring first showed that rule was already there. A committed mp4 is a blob like any
+other, so `trackedDigests` already holds its sha256, and a page printing one was never outside the
+rule; it was on a page the guard did not read. Six mp4s are committed under `docs/evidence/`, and
+the five pages holding their statements are exactly the five that had been listed as `UNREAD`. No
+rule was added and no exemption was widened. The three `DELIVERED` pages - a downloaded film, never
+committed - stay exempt, and their digests stay unconfirmable here.
+
+- The five pages moved into `ID_SCAN`: 62 backticked ids, all resolving **from a clone of `master`
+alone** (0 unresolvable against `git rev-list master --objects`, 1,571 objects and 896 blobs hashed).
+The judged tokens went from 49 to 112 with none removed and none duplicated, and the ids themselves
+produced no failure. The set change is proven as data, not asserted: every one of the old 7 is still
+present, 5 were added, 0 were removed, and `new == old ∪ added`.
+- **The gap was worth more than its count.** While `press-word.md` was unread, a fabricated 64-hex
+sha256 appended to it left the suite at **10 pass / 0 fail**. With the page judged, the same digest
+failed on *these ids are printed as things a reader can look up*. That before/after pair is in
+`docs/evidence/docs-id-guard/arm-c-unread.log`, and the page was restored byte-exactly after.
+- **The arms found one escape the sweep left open, and it is now closed.** Moving a page out of
+`ID_SCAN` and back into `UNREAD` kept every assertion green: the lists stay disjoint, the page stays
+classified, it still prints ids - **10 pass / 0 fail**. That is how a page that just failed the id
+rule gets made green again. `UNREAD` is unlike `DELIVERED`: a `DELIVERED` entry makes claims a
+checkout can check, while "nobody read this page" is not a fact about the tree, so no assertion can
+tell an honest gap from a quiet demotion. The exemption is therefore closed rather than guarded -
+`UNREAD` is asserted empty, and a page that genuinely cannot be read must extend that assertion with
+its reason. Arm D now fails in the classification (a page in none of the three lists) instead of on
+the old single-file assertion, and arm E fails on *UNREAD is no longer an allowed state*.
+- **The receipt for the previous round was still wrong in the source, and this round made two more
+sentences wrong.** `test/docs.test.mjs` still said the evidence index's ids *were judged twice*; the
+loop was `new Set([...docs, "docs/evidence/README.md"])`, so the Set deduped and they were judged
+once - real one round earlier, fixed by the Set, and the comment described a fault that no longer
+existed. It also said the ids checked were *the same seven pages*, true when written and false after
+this change. Both are corrected in the file that carries them. This slice then made its own page
+false twice - the judged count, and the `UNREAD` note - and the first guard run after the sweep
+caught the receipt page itself: writing the new section made it print an id, and the guard refused
+to leave it unclassified. It is judged with the other pages now, which is the right answer for a page
+of evidence about id resolution.
+
+`node --test test/docs.test.mjs` is 10 pass / 0 fail; no `test(...)` was added and the declared total
+is still 232. The full assessment of what remains unchecked - the `DELIVERED` digests, shortened
+digests, and the sentence around a resolving id - is in `docs/evidence/docs-id-guard/owning-the-list.md`.
+
 ## Unreleased — the id guard owns its list, and every page is accounted for
 
 The docs id guard read its scan set from another case: `docs` was the relative-link test's list, and

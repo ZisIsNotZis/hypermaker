@@ -46,10 +46,19 @@ hold, and a commit this clone still has on disk that no ref can reach. The last 
 see, so it is why the rule is reachability rather than existence. Each arm is a separate file here,
 and the green runs before and after the mutations are beside them.
 
+Media digests needed no rule of their own, which is worth recording because the opposite was
+assumed: a committed mp4 is a blob like any other, so its sha256 is already among the values the
+check accepts. What was missing was not a rule but a reader - the pages holding those statements sat
+in a list of pages nobody read. [On 2026-12-01 those five pages were read](docs-id-guard/owning-the-list.md),
+taking the judged ids from 49 to 112, and the list of unread pages was closed to an empty list so it
+cannot be used to make a page green by demoting it.
+
 What this cannot do: it does not verify a shortened digest. These documents abbreviate with `…`,
 and a prefix is only checked against *something* committed that starts with it - weaker than the
 full digest, and not equivalent to it. It also says nothing about whether the sentence around a
-resolving id is true; it checks that the id can be looked up, not that it was used correctly.
+resolving id is true; it checks that the id can be looked up, not that it was used correctly. And
+the three pages of delivered-film evidence still print sha256 values no checkout can confirm, because
+those films were downloaded and played but never committed.
 
 ## `editable-handoff.md`
 

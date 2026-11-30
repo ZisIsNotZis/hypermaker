@@ -22,18 +22,31 @@ const doc = name => readFileSync(join(root, name), "utf8");
 
 // The pages whose ids the guard below judges. This is the guard's own list, and nothing else feeds it.
 // It used to be built from `docs`, the *link* test's list, plus an appended evidence index: a page
-// could therefore leave the id guard by an edit made for a link reason, and the index was named twice
-// so its ids were judged twice. Owning the list makes both impossible without an edit here.
+// could therefore leave the id guard by an edit made for a link reason. Owning the list makes that
+// impossible without an edit here. The index is worth one more sentence, because the easy story about
+// it is wrong: it used to be appended to a list that already ended with it, so the index *was* named
+// twice - but the loop took `new Set([...docs, "docs/evidence/README.md"])`, and the Set deduped it.
+// Its four ids were looked up once at the commit this replaces. The duplication had been real one
+// round earlier, before that Set was written, which is why the old comment described a fault that had
+// already been fixed; the repeat never reached a green build after it.
 const ID_SCAN = ["README.md", "README.zh-CN.md", "docs/impl.md", "docs/design.md",
-  "docs/project-status.md", "CHANGELOG.md", "docs/evidence/README.md"];
+  "docs/project-status.md", "CHANGELOG.md", "docs/evidence/README.md",
+  "docs/evidence/editable-handoff.md", "docs/evidence/narrated-handoff.md",
+  "docs/evidence/press-word.md", "docs/evidence/prompt-box-race/receipt-4480.md",
+  "docs/evidence/standalone-handoff.md", "docs/evidence/docs-id-guard/owning-the-list.md"];
 
 // The rest of the documents, recorded rather than left as an absence. A green build cannot tell "read
 // and correct" from "never read", and that ambiguity is what let thirteen evidence pages sit outside
 // this guard while its one coverage assertion still passed: eight print ids and three of those print
-// digests no checkout can confirm, while five print no id at all and needed no entry. Neither list
-// below adds a judged token - the ids checked are the same seven pages as before this change - so
-// what they buy is a *countable* gap, not a smaller one. Each claim a list makes is checked, so
-// neither can be padded:
+// digests no checkout can confirm, while five print no id at all and needed no entry. `DELIVERED`
+// below adds no judged token at all: it names pages this guard does not read, so what it buys is a
+// *countable* gap, not a smaller one. On 2026-12-01 the gap it counted was closed instead - the five
+// pages that had been sitting in `UNREAD` moved into `ID_SCAN`, taking the judged tokens from 49 to
+// 112 - because measuring showed they were readable after all (see the `UNREAD` note below). The
+// receipt for that change is judged too, and had to be: writing its new section made it print ids, so
+// the guard refused to leave it unclassified, and judging it is the right answer rather than listing
+// it - a page of evidence about id resolution should pass the rule it describes. Each claim a list
+// makes is checked, so neither can be padded:
 //
 //   DELIVERED - the page prints the sha256 of a file a reader was handed (a film they downloaded and
 //     played) that was never committed. No clone holds those bytes, so neither rule below could
@@ -41,24 +54,26 @@ const ID_SCAN = ["README.md", "README.zh-CN.md", "docs/impl.md", "docs/design.md
 //     Each digest must be printed by its page and must not be the digest of a committed blob - the
 //     second half is what stops this list being used to excuse a token the guard could settle.
 //
-//   UNREAD - a page that prints backticked ids and is read by nothing here, for no better reason than
-//     that widening the guard was a separate piece of work. This is a limit, listed so it can be
-//     counted and closed: adding a page to `ID_SCAN` is the whole of the fix. Measured 2026-12-01 on
-//     the five pages that were already outside the guard, every id on them resolves in a clean clone,
-//     so moving them in would add judged tokens and no failures - which is why that belongs in a
-//     reviewed change of its own. The receipt for this change is not listed here, and it was tried
-//     both ways: as first written it printed no backticked id and this case refused to list it, and
-//     once it quoted a token that token resolved - so it is neither a gap nor an exemption, and
-//     leaving it out is the measurement rather than a tidier list.
+//   UNREAD - a page that prints backticked ids and is read by nothing here. Named, but it has to be
+//     empty, and the assertion below is what keeps it that way. The five pages here until 2026-12-01
+//     were the last real gap, and closing it showed the gap was worth more than the record: all 62 of
+//     their ids resolve from a clone of `master` alone, so reading them added judged tokens and no
+//     failures (49 to 112), and a fabricated full sha256 appended to `press-word.md` left the build
+//     green at 10 pass / 0 fail while they were unread but failed once they were judged. That is the
+//     reason this list is now a word with nothing in it rather than a home for the next unread page:
+//     `DELIVERED` is an exemption a checkout checks, and this one cannot be - "we did not read it" is
+//     not a fact about the tree, so nothing here could tell an honest gap from a page quietly demoted
+//     out of the guard to get it green. Empty it cannot be used. The receipt for this change is not
+//     listed here, and it was tried both ways: as first written it printed no backticked id and this
+//     case refused to list it, and once it quoted a token that token resolved - so it is neither a gap
+//     nor an exemption, and leaving it out is the measurement rather than a tidier list.
 const DELIVERED = new Map([
   ["docs/evidence/captions-only.md", ["bfd3ebf8a073d02367b4c840b3966c8a3120d9d1d637ee21258a4bc4f5613ac5"]],
   ["docs/evidence/three-act-story.md", ["28cc169a1863ed9baa76ee3c3c778220c2cc8a9a8843e553bed59575ab755d37",
     "d1dceec361723183add55cfa19f3d45376671f00058cc4e00b6d866d25c9be31"]],
   ["docs/evidence/three-take-delivery.md", ["043b4b6aa6e0afcbdad0dba4d38ef52ea6bf803e7e35f39fa7a1552796b784ba"]],
 ]);
-const UNREAD = ["docs/evidence/editable-handoff.md", "docs/evidence/narrated-handoff.md",
-  "docs/evidence/press-word.md", "docs/evidence/prompt-box-race/receipt-4480.md",
-  "docs/evidence/standalone-handoff.md"];
+const UNREAD = [];
 
 // The number the documents are allowed to state. Counted the same way `npm test`
 // discovers them: every `test(...)`/`canvasTest(...)` declaration in test/*.test.mjs.
@@ -481,6 +496,12 @@ test("every relative link in the public documents points at a file that exists",
   // "path does not exist in that commit".
   //
   // What is judged here is `ID_SCAN`, this case's own list; no other case can lengthen or shorten it.
+  // A page that prints only a *media* digest - the sha256 of an mp4 or wav - is judged by the same rule
+  // as any other id, with no third form and no exemption: a committed media file is a blob like any
+  // other, so its sha256 is already in `trackedDigests` and a page naming it passes without a special
+  // case. That is why the six mp4s under `docs/evidence/` needed no exemption, and why reading the five
+  // pages holding them added 62 judged tokens and closed the last case where a fabricated digest could
+  // sit in the tree while this guard stayed green.
   // The pages it does not judge are not left as an absence either: every markdown page in the checkout
   // is accounted for as judged, as carrying a digest no checkout can confirm, as a stated gap, or as
   // printing no id at all. The assertions below hold that classification to the tree, so no page can
@@ -523,10 +544,11 @@ test("every relative link in the public documents points at a file that exists",
   const reachableCommits = execFileSync("git", ["rev-list", "--all"], { maxBuffer: 1 << 28 })
     .toString("utf8").split("\n").filter(Boolean);
   // The two faults a scan set can have are kept apart here, because the fixes pull against each
-  // other. Judging the same page twice is not extra proof, it only reads like corroboration: the old
-  // union named the evidence index twice, so its four ids were looked up twice and one bad id would
-  // have occupied two entries in `unresolved`. Removing the repeat then opened the worse fault, which
-  // was measured: with the page dropped from the set and a fabricated id added to it, the case ran
+  // other. Judging the same page twice is not extra proof, it only reads like corroboration, but the
+  // old union did *not* do that: it appended the evidence index to a `docs` list that already ended
+  // with it and wrapped both in `new Set`, so the index was named twice and judged once. The duplicate
+  // was real one round before that, and the Set is what ended it. Dropping the repeat then opened the
+  // worse fault, which was measured: with the page dropped from the set and a fabricated id added, the case ran
   // green, exit 0. The old answer was one assertion naming that file. The answer now is the
   // classification below: a page cannot be in two lists, and it cannot be in none of them - so the
   // repeat and the omission have one cause each, and neither is a shorter list passing quietly.
@@ -597,6 +619,18 @@ test("every relative link in the public documents points at a file that exists",
   for (const name of UNREAD) {
     assert.ok(printsAnId(name), `${name} is listed as UNREAD, but it prints no backticked id, so nothing is being left unjudged`);
   }
+  // And it has to be empty. This is not tidiness - it is the one escape a sweep of the list leaves
+  // open, measured as an arm: with `editable-handoff.md` moved out of `ID_SCAN` and back into
+  // `UNREAD`, both lists stay disjoint, every page stays classified, the page still prints ids, and
+  // the suite ran 10 pass / 0 fail. Reading the same page and then putting it back is exactly how a
+  // page that has just failed the id rule gets made green again, and no other assertion sees it,
+  // because `UNREAD` makes no claim about ids that a live gap and a demotion would answer differently.
+  // `DELIVERED` avoids this by being checkable - each digest must be printed and must not be a
+  // committed blob. "Nobody read this" has no such check available: the tree looks the same either
+  // way. So the exemption is closed rather than guarded. A future page that genuinely cannot be read
+  // has to extend this assertion with its reason, which is a decision in a diff instead of a word.
+  assert.deepEqual(UNREAD, [],
+    `UNREAD is no longer an allowed state; these pages are read by nothing here while a sweep of the same ids is green: ${UNREAD.join(", ")}`);
   const unresolved = [];
   const judged = [];
   for (const name of ID_SCAN) {

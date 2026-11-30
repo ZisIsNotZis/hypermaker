@@ -1,0 +1,20 @@
+# Arm C: fabricated sha256 appended to docs/evidence/press-word.md, page judged.
+# The digest below is invented on purpose. It appears here, in a .log, because a .log is raw
+# output and prose is not; the receipt page points at this file instead of quoting the token.
+
+before (press-word.md in UNREAD, ID_SCAN as shipped)
+  tests 10
+  pass 10
+  fail 0
+
+after (press-word.md in ID_SCAN, same fabricated line appended)
+  tests 10
+  pass 9
+  fail 1
+
+  AssertionError [ERR_ASSERTION]: these ids are printed as things a reader can look up,
+  but none of them is an object reachable from a ref here and none is the sha256 of committed
+  bytes: docs/evidence/press-word.md:320
+  `75709c25538373e133febe24aa0ff32d39c7cc4b07e2fd10cc4ccabae2ade6d1`
+
+restored: press-word.md sha256 43441150cff4d7ca7b36be1abfbf91deef533f996f6f67707d2611431d7046b0
