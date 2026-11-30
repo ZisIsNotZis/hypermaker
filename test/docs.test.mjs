@@ -359,8 +359,57 @@ test("every relative link in the public documents points at a file that exists",
       }
     }
   }
+  // The same kind of promise, one level up: a *result* printed beside a command. The replay page
+  // answered the broken-command fix by printing the expected output of its own `ls-remote`, and
+  // that expectation was the branch tip - so it was true for about an hour. A supervisor ran the
+  // page's command verbatim from `/tmp` and got `3df2b75` where the page said `9a970f1`. A page
+  // cannot publish an expectation it does not own, and nobody owns the tip: every merge moves it.
+  // So: a command that queries a moving ref (`ls-remote ... refs/heads/…`, `rev-parse HEAD`,
+  // `log -1`) may not carry an expected object id in its trailing comment, and a page showing one
+  // has to say, inside the same block, that the value moves - and has to give a check that does
+  // not move, or the reader is left with nothing to verify.
+  //
+  // Kept per line on purpose. A first version matched `rev-parse` and `HEAD` across a whole block,
+  // which flags the receipt block in `docs/impl.md` - it verifies `$COMMIT` and merely *mentions*
+  // HEAD in a comment - and a guard that fires on the correct form teaches people to delete it.
+  const MOVING_REF = /ls-remote\b.*refs\/heads\/|\brev-parse\b[^|]*\bHEAD\b|\bgit log -1\b|\bgit show -s\b/;
+  const ANY_OID = /\b[0-9a-f]{7,40}\b/;
+  const MOVES_NOTE = /会过期|会随|moves|goes stale|stale after|will change/i;
+  const FIXED_CHECK = /git cat-file -e [0-9a-f]{40}|merge-base --is-ancestor [0-9a-f]{40}/;
+  for (const name of COMMAND_DOCS) {
+    const text = doc(name);
+    for (const block of text.matchAll(/```(?:sh|bash)\n([\s\S]*?)```/g)) {
+      const joined = block[1].replace(/\\\n/g, " ");
+      const lines = joined.split("\n");
+      const codeOf = line => {
+        const hash = line.search(/(^|\s)#/);
+        return (hash === -1 ? line : line.slice(0, hash)).trim();
+      };
+      // A block shows a moving ref only when a line the reader would *run* does; a comment that
+      // mentions `ls-remote` is prose, not a command.
+      if (!lines.some(l => MOVING_REF.test(codeOf(l)))) continue;
+      for (const line of lines) {
+        const code = codeOf(line);
+        const hash = line.search(/(^|\s)#/);
+        const comment = hash === -1 ? "" : line.slice(hash);
+        if (!code || !MOVING_REF.test(code)) continue;
+        assert.doesNotMatch(comment, ANY_OID,
+          `${name} runs \`${code}\` and states ${comment.match(ANY_OID)?.[0]} as the result. That ref moves on every merge; check a fixed object instead (\`git cat-file -e <sha>\`, \`git merge-base --is-ancestor <sha> HEAD\`), or record the output as a dated receipt outside the command.`);
+      }
+      // Keeping a head example is allowed only if the block itself warns that it goes stale. A control
+      // that put the warning back into the surrounding prose while removing it from the block still
+      // failed, which is why this reads the block rather than the document.
+      assert.match(joined, MOVES_NOTE,
+        `${name} shows a command against a moving ref but does not say the value moves - a reader will take it as the value to expect`);
+      // And the honest replacement has to be in the same block. A control deleted the two fixed-object
+      // lines and stayed green, because the regression section further down also runs `merge-base`;
+      // the check matched a different block than the one a reader copies. Block-scoped now.
+      const executed = lines.map(codeOf).join("\n");
+      assert.match(executed, FIXED_CHECK,
+        `${name} shows a moving-ref command but no fixed-object check beside it, so a reader who copies this block has no expectation that stays true`);
+    }
+  }
 });
-
 test("the suite total is stated the same way in the changelog as in the READMEs", () => {
   // The count guard above reads README.md, README.zh-CN.md and docs/project-status.md and stops
   // there, so `CHANGELOG.md` said "npm test is 220/220" while the suite declared 223 and the green

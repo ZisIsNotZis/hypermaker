@@ -1,7 +1,50 @@
 # Changelog
 
-## Unreleased — hand off a narrated short without losing which take is which
+## Unreleased — a replay page may not print an expectation it does not own
 
+The narrated-handoff page tells a stranger how to check that the fixed replay entry really landed.
+It answered that with two `ls-remote` commands and printed their expected output beside them - and
+the expectation was the branch tip, `9a970f1`. A supervisor ran the page's own anonymous command
+from a scratch directory and read `3df2b75`, because master had been fast-forwarded twice since the
+page was written. The page was right for about an hour and wrong for every reader after that: the
+defect is the same one the page had just fixed, one level up. A command's *code* was wrong before;
+now its *expected result* was something nobody controls.
+
+- The block no longer states a tip. It explains that the tip moves, runs the anonymous `ls-remote`
+  with no expectation attached, and then gives the check that does not move: `git cat-file -e` and
+  `git merge-base --is-ancestor` against `a1e0bec`, the commit the 232-case round actually ran on.
+  `a1e0bec` is published history, so a full clone resolves it next month as well as today.
+- The push receipts moved into their own dated section, quoted as output rather than offered as
+  expectation. Three fast-forwards are recorded there in order, and it says plainly that only the
+  newest line describes the tip.
+- `test/docs.test.mjs` gained the guard, and it is the third kind of promise in that file: the shape
+  of a command (assignment before the command word), the commit a page tells you to check out (it
+  must contain the script you were told to run), and now the value a page tells you to expect. A
+  command that queries a moving ref - `ls-remote ... refs/heads/…`, `rev-parse HEAD`, `git log -1` -
+  may not carry an object id in its trailing comment; such a block must say the value moves; and the
+  same block must carry a fixed-object check, or a reader who copies it has nothing to verify.
+  Three negative controls were run against the real page: restoring `# 同一个 9a970f1…`, deleting the
+  warning line, and deleting the two fixed-object lines each turn the suite red with its own
+  message, and restoring the page turns it green again. The second control caught a draft of the
+  guard that read the warning from the surrounding prose instead of from the block; the third caught
+The whole suite still declares 232 cases; this round changed two documents and one guard, and ran
+it in the branch worktree: **178 pass, 0 fail, 54 skipped** - the 54 are the browser and render
+cases, skipped because no Chromium is installed here. That is not the 232/232 clean round and is not
+reported as one: the clean round on `a1e0bec` remains the release evidence, and this round's product
+paths are unchanged from it. Nothing measured about the product moved, including the negative one a
+reader of the handoff above needs: both narrated samples still recognize at **WER 0.30**, and nobody
+has listened to them.
+- Walked as a stranger, not from this worktree: an anonymous `git clone` of the public repository
+  into a scratch directory, then the page's block copied verbatim from that clone. It prints the
+  current tip, resolves `a1e0bec`, and confirms the checkout descends from it.
+
+The whole suite still declares 232 cases; this round changed two documents and one guard, and ran
+it in the branch worktree: **178 pass, 0 fail, 54 skipped** - the 54 are the browser and render
+cases, skipped because no Chromium is installed here. That is not the 232/232 clean round and is not
+reported as one: the clean round on `a1e0bec` remains the release evidence, and this round's product
+paths are unchanged from it.
+
+## Unreleased — hand off a narrated short without losing which take is which
 A captions-only handoff could be recovered by its pictures and captions. A narrated one could not:
 the editor changes only the pace, so the revised cut has **the same pictures, the same captions and
 the same words** as the one the author approved, and the two differ by nothing a person can see in
