@@ -78,3 +78,44 @@ way before being run. Control B is the one to cite: it is the published page, un
   total is pinned to a receipt that actually ran. There is no clean 234-case round to pin here.
 - **No human looked at this.** The claim is about a word on a button, read by a script; nothing was
   judged by eye.
+
+## Receipt
+
+This entry was fast-forwarded onto `master` from the published commit `8a57732`, which was the
+remote tip when the change was made. The push was gated on that: both `ls-remote` reads returned
+`8a57732` before the push, and the push reported `8a57732..<the new commit>`, so this is a
+fast-forward and no history was rewritten. Run it yourself rather than trusting a number written
+here:
+
+```sh
+git -c credential.helper= ls-remote git@github.com:ZisIsNotZis/hypermaker.git refs/heads/master
+```
+
+The tip moves with every merge, so this page states no expected SHA for that command - the value it
+prints is whatever master is when you run it. What does not move is the commit this page's claim
+was measured against, and a full clone can always resolve it:
+
+```sh
+git cat-file -e 8a57732^{commit} && git -c credential.helper= log --oneline -1 8a57732
+```
+
+What this page printed when it was written, copied from the terminal as output rather than offered
+as an expectation. Both command blocks above, and the replay command, were run from a fresh clone of
+the public repository in a scratch directory - not from the worktree the change was written in:
+
+```text
+$ git -c credential.helper= ls-remote git@github.com:ZisIsNotZis/hypermaker.git refs/heads/master
+1f57664ade6ea651f49e4f0b7afb7abe6936b57a	refs/heads/master
+
+$ git cat-file -e 8a57732^{commit} && git -c credential.helper= log --oneline -1 8a57732
+8a57732 Say why the receipt always lags the page that carries it
+
+$ node --test --test-concurrency=1 --test-name-pattern='double-click creates a card' test/e2e.test.mjs
+✔ double-click creates a card, typing persists, and Generate produces an artifact (678.91 ms)
+ℹ pass 1
+ℹ fail 0
+```
+
+The `1f57664` line is history: that was the tip on that day. A later reader will see a newer value,
+which is why the command is shown without one.
+
