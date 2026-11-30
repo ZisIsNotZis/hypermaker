@@ -13,6 +13,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
@@ -409,6 +410,97 @@ test("every relative link in the public documents points at a file that exists",
         `${name} shows a moving-ref command but no fixed-object check beside it, so a reader who copies this block has no expectation that stays true`);
     }
   }
+
+  // A third promise, and the one this project broke twice in one season: an id printed in the
+  // prose is a claim that it can be looked up. One round's README cited a sha that an amend had
+  // already removed, and one page cited `registry.test.mjs`, which is not a file here. Both read
+  // fine and both dead-ended a reader who tried to check them.
+  //
+  // The rule is about values, not wording, because wording is what a writer games. A backticked
+  // hex token in these documents has to be one of exactly two things:
+  //   * an object a reader can reach in this repository (see below), which covers commit ids, tree
+  //     ids and blob ids, abbreviated or full; or
+  //   * the sha256 of bytes that were committed here at some point (`git cat-file --batch` over the
+  //     history's blobs), which is what the evidence pages pin for films, drawings and pages.
+  //
+  // Reachable, not merely present, and the difference is the whole point. This was measured: a
+  // commit that has been amended away still answers `git rev-parse --verify` and `git cat-file -e`
+  // in the clone it was made in, because the object sits there until `gc` prunes it - while
+  // `git rev-list --all --objects` never lists it. So a `rev-parse`-only check passes on the
+  // author's machine and fails for every reader who clones, which is the exact shape of the
+  // failure this guard exists for: a citation that looks verified to the person who wrote it.
+  // Reachability is judged against every ref, so an object no branch contains is rejected however
+  // much of it this particular checkout still has lying around.
+  // Anything else is an id nobody can resolve. Note what is deliberately *not* here: no list of
+  // which words make a sentence "about a revision". A first version gated on words like `commit`
+  // and judged 11 of 42 tokens - a fabricated commit id in a sentence that merely said "the page"
+  // would have passed, which is the defect wearing a different hat.
+  //
+  // `sha:path` is the form a reader actually runs (`git show aa70764:public/index.html`), so it is
+  // checked as a path: the commit must exist *and* hold that file, or the command prints
+  // "path does not exist in that commit".
+  const IDENTITY = /`([0-9a-f]{7,64})(?:…|\.\.\.)?`/g;
+  const AT_PATH = /`([0-9a-f]{7,64}):([^`\s]+)`/g;
+  const resolved = (args) => {
+    try { execFileSync("git", args, { stdio: "ignore" }); return true; } catch { return false; }
+  };
+  // Hash every blob in history, not only the ones in `HEAD`, and 1,196 of them cost about 0.8 s
+  // here. A HEAD-only version of this was wrong in a way that would have punished honesty: the
+  // pre-fix page is pinned as the sha256 of `public/index.html` *as it was at `aa70764`*, so the
+  // first later edit to that file would have turned an accurate sentence red. Hashing history
+  // means a digest is accepted if the bytes it describes were ever committed - which is exactly
+  // what an evidence page claims. The batch parse is one git call; doing it per token would run
+  // git a few hundred times for the same answer.
+  const trackedDigests = new Set();
+  const blobs = [...new Set(execFileSync("git", ["rev-list", "--all", "--objects"], { maxBuffer: 1 << 28 })
+    .toString("utf8").split("\n").filter(Boolean).map(l => l.split(" ")[0]))];
+  if (blobs.length) {
+    const batch = execFileSync("git", ["cat-file", "--batch"], { input: blobs.join("\n") + "\n", maxBuffer: 1 << 28 });
+    let at = 0;
+    while (at < batch.length) {
+      const nl = batch.indexOf(0x0a, at);
+      if (nl === -1) break;
+      const head = batch.toString("utf8", at, nl).split(" ");
+      if (head.length !== 3) break;
+      const size = Number(head[2]);
+      if (!Number.isInteger(size)) break;
+      if (head[1] === "blob") trackedDigests.add(createHash("sha256").update(batch.subarray(nl + 1, nl + 1 + size)).digest("hex"));
+      at = nl + 1 + size + 1;
+    }
+  }
+  // Every object any ref can reach - commits, trees and blobs alike - as full ids. A token counts as
+  // reachable when its text is a prefix of one of these, which is how git accepts an abbreviation.
+  const reachable = execFileSync("git", ["rev-list", "--all", "--objects"], { maxBuffer: 1 << 28 })
+    .toString("utf8").split("\n").filter(Boolean).map(l => l.split(" ")[0]);
+  // The `sha:path` form additionally has to resolve as a path *within a reachable commit*; an
+  // unreachable commit can still hold a perfectly real file, and a reader who clones cannot run it.
+  const reachableCommits = execFileSync("git", ["rev-list", "--all"], { maxBuffer: 1 << 28 })
+    .toString("utf8").split("\n").filter(Boolean);
+  const unresolved = [];
+  for (const name of [...docs, "docs/evidence/README.md"]) {
+    const text = doc(name);
+    const lineOf = index => text.slice(0, index).split("\n").length;
+    for (const m of text.matchAll(AT_PATH)) {
+      const [, sha, path] = m;
+      const commits = reachableCommits.filter(c => c.startsWith(sha));
+      if (commits.some(c => resolved(["cat-file", "-e", `${c}:${path}`]))) continue;
+      unresolved.push(`${name}:${lineOf(m.index)} \`${sha}:${path}\``);
+    }
+    for (const m of text.matchAll(IDENTITY)) {
+      const token = m[1];
+      if (reachable.some(oid => oid.startsWith(token))) continue;
+      if (trackedDigests.has(token) || [...trackedDigests].some(d => d.startsWith(token))) continue;
+      unresolved.push(`${name}:${lineOf(m.index)} \`${token}\``);
+    }
+  }
+  assert.deepEqual(unresolved, [],
+    `these ids are printed as things a reader can look up, but none of them is an object reachable from a ref here and none is the sha256 of committed bytes: ${unresolved.join(", ")}`);
+  // The guard is only as good as the two sides it compares against, and both are read from this
+  // checkout. If either came back empty the loop above would have been satisfied by a vacuous
+  // "nothing to compare", so each half has to prove it had something to work with.
+  assert.ok(reachable.length > 0, "no object was reachable from any ref, so the id half of this guard proved nothing");
+  assert.ok(reachableCommits.length > 0, "no reachable commit, so the sha:path half of this guard proved nothing");
+  assert.ok(trackedDigests.size > 0, "no committed blob could be hashed, so the digest half of this guard proved nothing");
 });
 test("the suite total is stated the same way in the changelog as in the READMEs", () => {
   // The count guard above reads README.md, README.zh-CN.md and docs/project-status.md and stops

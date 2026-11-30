@@ -165,6 +165,37 @@ published commit too, and `scenes-canvas` - which does clear the press-word asse
 touches - hangs rendering a `titlecard` picture on the published commit with the same 247 s
 timeout. The release evidence is still the clean round on `a1e0bec`.
 
+- **An id printed in the documents is now checked like the promise it is.** A citation inside prose
+  looks exactly like the ones that are true, so nothing checks it. This repository shipped one:
+  `docs/evidence/press-word.md` listed `test/registry.test.mjs` among its files, and that path has
+  never existed here. A sibling project in the same season published a tighter one - a README
+  naming a commit that an amend had already removed, which is worse, because that sha did exist
+  when the sentence was written. Neither is exotic; both are what citing from memory produces.
+  `test/docs.test.mjs` now holds every backticked id in the reader-facing documents to one of two
+  values, inside the existing link case so the declared total stays at 232: an object **reachable
+  from some ref** (`git rev-list --all --objects`), or the sha256 of bytes that were committed here
+  at some point. `sha:path` is judged as the command a reader runs - a reachable commit that
+  actually holds that path. The rule is about values rather than wording, and that is a correction
+  of my own first attempt: gating on words like `commit` and `the page` judged 11 of 42 ids, so a
+  fabricated sha in a sentence that merely said "the page" passed, which is the defect in a
+  different hat.
+- **Reachable, not present, and the difference is a measurement, not a preference.** A commit
+  amended away still answers `git rev-parse --verify` and `git cat-file -e` in the clone that made
+  it, because the object survives until `gc` prunes it - while `git rev-list --all --objects` never
+  lists it. An existence check therefore passes on the author's machine and fails for everyone who
+  clones, which is precisely the failure a citation guard exists to catch. Digests are taken over
+  the whole history's blobs rather than `HEAD` alone; a HEAD-only version would have punished an
+  accurate sentence, since `index.before-fix.html` is pinned as the sha256 of `public/index.html`
+  **as it stood at `aa70764`**, so the first later edit to that file would have reddened the record
+  of a real measurement. Hashing history costs about 0.8 s for 1,196 blobs, paid once.
+- **Four mutations, each red on this guard's own assertion and green again when restored:** a
+  fabricated short commit id; a fabricated 8-character digest; a `sha:path` naming a path the commit
+  does not hold; and - the one that separates this from a `rev-parse` check - an unreachable commit
+  this clone still has on disk. The runs are in the tree beside the other evidence, in
+  `docs/evidence/docs-id-guard/`; those `.log` files fall under this file's `*.log` ignore rule and
+  were added by explicit path. What this does not do is verify a shortened digest: a prefix is
+  checked against *something* committed, which is weaker than the full digest and is said so here.
+
 Nothing about the voice was touched, so the negative result a reader deciding whether to accept
 these films still needs stands unchanged: both narrated samples recognize at **WER 0.30**, and no
 listening session has been run on them.

@@ -1,0 +1,45 @@
+✔ every document that states a test count states the real one (16.807527ms)
+✔ the documents do not claim audio has no real-generation evidence (3.177554ms)
+✔ speech is claimed only as far as it was measured (2.834018ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (2.474514ms)
+✔ the status documents agree on where the project stands (3.383666ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (8.954344ms)
+✔ the capability list matches the registry it describes (79.498043ms)
+✔ no document states a word error rate the suite does not stand behind (17.635195ms)
+✖ every relative link in the public documents points at a file that exists (2032.985485ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (66.690817ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2346.099173
+
+✖ failing tests:
+
+test at test/docs.test.mjs:274:1
+✖ every relative link in the public documents points at a file that exists (2032.985485ms)
+  AssertionError [ERR_ASSERTION]: these ids are printed as things a reader can look up, but none of them is an object reachable from a ref here and none is the sha256 of committed bytes: CHANGELOG.md:166 `81bd356`
+  + actual - expected
+  
+  + [
+  +   'CHANGELOG.md:166 `81bd356`'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/hm-fix/test/docs.test.mjs:496:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'CHANGELOG.md:166 `81bd356`' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

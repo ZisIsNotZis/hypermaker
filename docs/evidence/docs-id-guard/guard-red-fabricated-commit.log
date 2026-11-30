@@ -1,0 +1,47 @@
+✔ every document that states a test count states the real one (23.366636ms)
+✔ the documents do not claim audio has no real-generation evidence (3.883206ms)
+✔ speech is claimed only as far as it was measured (3.601086ms)
+✔ the docs do not pass an acoustic measurement off as a listener understanding it (2.967269ms)
+✔ the status documents agree on where the project stands (3.891577ms)
+✔ the docs credit the reading defects to the check that found them, not to a listener (10.317614ms)
+✔ the capability list matches the registry it describes (107.997545ms)
+✔ no document states a word error rate the suite does not stand behind (17.680247ms)
+✖ every relative link in the public documents points at a file that exists (2031.770552ms)
+✔ the suite total is stated the same way in the changelog as in the READMEs (57.882515ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2379.796843
+
+✖ failing tests:
+
+test at test/docs.test.mjs:274:1
+✖ every relative link in the public documents points at a file that exists (2031.770552ms)
+  AssertionError [ERR_ASSERTION]: these ids are printed as things a reader can look up, but none of them is an object reachable from a ref here and none is the sha256 of committed bytes: CHANGELOG.md:80 `a9b3c71`, CHANGELOG.md:124 `a9b3c71`, CHANGELOG.md:189 `a9b3c71`
+  + actual - expected
+  
+  + [
+  +   'CHANGELOG.md:80 `a9b3c71`',
+  +   'CHANGELOG.md:124 `a9b3c71`',
+  +   'CHANGELOG.md:189 `a9b3c71`'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///mnt/d/vibe/hypermaker/.tmp/hm-fix/test/docs.test.mjs:496:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'CHANGELOG.md:80 `a9b3c71`', 'CHANGELOG.md:124 `a9b3c71`', 'CHANGELOG.md:189 `a9b3c71`' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
