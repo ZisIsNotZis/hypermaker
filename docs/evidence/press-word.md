@@ -285,8 +285,34 @@ The page was restored afterwards and checked byte-for-byte against `3778d82:publ
 (`git hash-object public/index.html` matched the committed blob), so the passing run above is the
 published page rather than a modified one.
 
-**What this does not say.** It is one case, in one browser, on one host. The rest of
-`test/e2e.test.mjs` is not green here (the cases and their reasons are in `CHANGELOG.md` and in
-"What is not claimed" above, and each one fails on the published commit too). Nothing was added to
-the suite, so the declared 232 cases and the release evidence on `a1e0bec` are unchanged. No human
-listened to or watched this; the claim is still about a word on a button, read by a script.
+
+
+**What this does not say.** It is one case file, in one browser, on one host. That whole file is
+green (10/10, above), but the suite is not: `versions`, `revision`, `stop-ui` and `draft-link` give
+14 pass and 1 fail with the browser, and the browser/render cases named above still fail the way they
+fail on the published commit. Nothing was added to the suite, so the declared 232 cases and the
+release evidence on `a1e0bec` are unchanged. No human listened to or watched this; the claim is still
+about a word on a button, read by a script.
+
+## Push receipts
+
+Copied from the terminal, with the date it was read. This section always lags the page that carries
+it by one push - recording a receipt is itself a commit, and its output can only be written down
+next time - so the last SHA here is older than the tip by design. Nothing above asks a reader to
+compare a number with these lines.
+
+```text
+2026-11-30 21:44 +0800  git -c credential.helper= ls-remote git@github.com:ZisIsNotZis/hypermaker.git refs/heads/master
+3778d82cd2fac8fca720505c40c11a08764bd4c4	refs/heads/master
+
+2026-11-30 21:51 +0800  git push git@github.com:ZisIsNotZis/hypermaker.git 17f4f58:refs/heads/master  (after that ls-remote read 3778d82, the new commit's parent)
+   3778d82..17f4f58  17f4f5804eccd93ab06ded51ab201752b9db9f94 -> master
+
+2026-11-30 21:52 +0800  git -c credential.helper= ls-remote git@github.com:ZisIsNotZis/hypermaker.git refs/heads/master
+17f4f5804eccd93ab06ded51ab201752b9db9f94	refs/heads/master
+```
+
+That push moved three files and no product code: `git rev-parse 17f4f58:public/index.html` and
+`…:server/index.mjs` both equal their `3778d82` blobs, which is why the browser run above still
+describes the bytes a reader gets today. It records the waits in `test/e2e.test.mjs`, this page, and
+the changelog entry.
