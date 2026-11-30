@@ -29,6 +29,28 @@ with their sha256, and the pre-fix page is `index.before-fix.html`, byte-identic
 `test/versions.test.mjs`, so the declared 232 does not move, and it fails on its own assertion
 when the one condition is reverted.
 
+## `docs-id-guard/`
+
+[An id printed in the prose is checked like a promise](docs-id-guard/guard-red-fabricated-commit.log)
+keeps the runs of the check in `test/docs.test.mjs` that reads every backticked hex token in the
+reader-facing documents - these pages included - and holds it to one of two values: an object
+**reachable from some ref** (`git rev-list --all --objects`), or the sha256 of bytes that were
+committed here at some point, not only in `HEAD`. The `sha:path` form is judged as the command a
+reader runs: a reachable commit that actually holds that path. An id that resolves to neither is a
+citation that dead-ends whoever tries it, whatever the sentence around it says.
+
+Four mutations, each red on this check's own assertion and green again once restored: a fabricated
+short commit id, a fabricated eight-character digest, a `sha:path` naming a path its commit does not
+hold, and a commit this clone still has on disk that no ref can reach. The last is the one a
+`git rev-parse --verify` or `git cat-file -e` check calls present and a reader who clones cannot
+see, so it is why the rule is reachability rather than existence. Each arm is a separate file here,
+and the green runs before and after the mutations are beside them.
+
+What this cannot do: it does not verify a shortened digest. These documents abbreviate with `…`,
+and a prefix is only checked against *something* committed that starts with it - weaker than the
+full digest, and not equivalent to it. It also says nothing about whether the sentence around a
+resolving id is true; it checks that the id can be looked up, not that it was used correctly.
+
 ## `editable-handoff.md`
 
 [Hand off an editable captions-only short](editable-handoff.md) moves an approved cut and a workspace copy from author to editor. The editor revises one subtitle, recovers the approved bytes without switching the canvas, and plays both downloads with the server stopped. Includes the ordinary launch recipe, replay command, and two sample MP4s.
