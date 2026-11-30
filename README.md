@@ -1,6 +1,6 @@
 **English** | [简体中文](README.zh-CN.md)
 
-> **Status: an ordinary creative session works, and is now what the tests follow (0.1.0, 2026-11-27).** You can make a film from canvas material, change the material, keep the take you approved, compare two takes, go back to one, and survive a failure, a Stop or a restart without losing the one you liked. `npm test` has an expected result of **232/232** with a usable Chromium and a speech engine installed (engine tests that need one skip, saying so, on a machine without it), and a blank canvas can make its first playable film with no model and no account at all (see **The first film needs no account**); [Verification limits](#verification-limits) separates what is real from what a fixture stands in for, says what the offline voice was **measured** to do and that a *natural* voice is still unproven, and that nothing here has been judged on *taste*. A listening sheet is kept as the listener leaves it: an answer on a line, a note that they heard nothing but machine noise, or both. Notes are kept as written and never scored - only the transcript decides what was heard, and the score says which fraction of which words it is.
+> **Status: an ordinary creative session works, and is now what the tests follow (0.1.0, 2026-11-27).** You can make a film from canvas material, change the material, keep the take you approved, compare two takes, go back to one, and survive a failure, a Stop or a restart without losing the one you liked. `npm test` has an expected result of **232/232** with a usable Chromium and a speech engine installed (engine tests that need one skip, saying so, on a machine without it), and a blank canvas can make its first playable film with no model and no account at all (see **The first film needs no account**); [Verification limits](#verification-limits) separates what is real from what a fixture stands in for, says what the offline voice was **measured** to do and that a *natural* voice is still unproven, and that nothing here has been judged on *taste*. A listening sheet is kept as the listener leaves it: an answer on a line, a note that they heard nothing but machine noise, or both. Notes are kept as written and never scored - only the transcript decides what was heard, and the score says which fraction of which words it is. The project is still being developed, not closed: `realistic` and multi-minute renders have not been exercised against a real agent, and [`docs/project-status.md`](docs/project-status.md) keeps the real-vs-simulated table and what a first run is like.
 
 <div align="center">
   <img src="docs/logo.svg" alt="Hypermaker logo" width="112" />
@@ -17,14 +17,6 @@
 <p align="center">
   <img src="docs/screenshots/canvas.svg" alt="Hypermaker canvas with three connected artifact cards" width="94%" />
 </p>
-
-> **Status: 0.1.0, still being developed.** This is not a closed experiment. The
-> canvas and the generation path are usable and covered by tests; the open work is
-> evidence rather than features — output quality has not been judged, the offline voice
-> is measured but robotic while a *natural* voice has never run, and the `realistic`
-> preset has not been measured. See
-> [`docs/project-status.md`](docs/project-status.md) for the real-vs-simulated table
-> and what a first run is like.
 
 ## Why Hypermaker?
 

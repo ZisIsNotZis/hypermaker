@@ -12,6 +12,7 @@
 // facts that a reader is misled by when they rot, not the wording around them.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
@@ -295,6 +296,34 @@ test("every relative link in the public documents points at a file that exists",
     assert.ok(sections(doc("README.md")).some(s => wanted.test(s)), `README.md has no section matching ${wanted}`);
   }
   assert.ok(sections(doc("README.zh-CN.md")).some(s => /交接有旁白的短片/.test(s)), "README.zh-CN.md has no narrated-handoff section");
+
+  // A replay page makes a second promise of the same kind: that the commit it names contains the
+  // script it tells you to run. A supervisor tried to re-verify the narrated handoff by following its
+  // own page and could not - the page opened with "the baseline is public fixed commit 2a707fe", and
+  // that commit predates `test/story-narrated-handoff.mjs`, so the command under it had nothing to
+  // run. The page had named where the change landed rather than where a reader can check it. This
+  // sits inside the link guard rather than as its own case on purpose: a guard is a check on the
+  // prose, not a case someone wrote, and the suite total is pinned to a 232/232 receipt.
+  for (const name of ["docs/evidence/narrated-handoff.md", "docs/evidence/editable-handoff.md"]) {
+    const text = doc(name);
+    for (const m of text.matchAll(/(?:基线|baseline)[^\n]{0,40}`?([0-9a-f]{7,40})`?/gi)) {
+      const sha = m[1];
+      // A page has to be able to record the mistake it fixed - "this page used to call 2a707fe its
+      // baseline, and that commit has no script" - or a correction gets punished by its own guard.
+      // Same rule as the word-error-rate guard above: the sentence decides, not the figure alone.
+      const lineStart = Math.max(0, text.lastIndexOf("\n", m.index));
+      const lineEnd = text.indexOf("\n", m.index);
+      const line = text.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
+      if (/(?:先前|旧|曾|写错|used to|previously|earlier|had written|was wrong|no longer)/i.test(line)) continue;
+      // An export or a shallow clone may not carry the object; only judge what this checkout can see.
+      try { execFileSync("git", ["cat-file", "-e", `${sha}^{commit}`], { stdio: "ignore" }); } catch { continue; }
+      for (const script of new Set([...text.matchAll(/(test\/[\w-]+\.mjs)/g)].map(s => s[1]))) {
+        let present = true;
+        try { execFileSync("git", ["cat-file", "-e", `${sha}:${script}`], { stdio: "ignore" }); } catch { present = false; }
+        assert.ok(present, `${name} names ${sha} as its baseline, but ${script} is not in that commit - a reader who checks it out cannot run the command the page gives`);
+      }
+    }
+  }
 });
 
 test("the suite total is stated the same way in the changelog as in the READMEs", () => {

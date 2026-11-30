@@ -6,19 +6,23 @@
 
 ## 本地重跑
 
-基线为公开固定提交 `2a707fe`。重放脚本是 `test/story-narrated-handoff.mjs`，它从空白画布走真实入口，不调用模型、不访问网络。
+重放脚本是 `test/story-narrated-handoff.mjs`，它从空白画布走真实入口，不调用模型、不访问网络。**在任何一个含这个脚本的检出里都能跑**：本页两支样片出自已发布默认分支上的 `a1e0bec`，那也是整轮 232/232 的实测提交，现在是发布分支的祖先。
+
+先前本页写的是“基线为公开固定提交 `2a707fe`”——那个提交里没有这个脚本，照它检出的人拿到的是一条跑不起来的命令。这是本页自己写错的入口，现改为按脚本存在与否取检出；脚本在 `a1e0bec` 与发布分支上逐字节相同。
 
 需要：Linux x86-64（或对应 WSL 环境）、Node.js ≥20 和 `npm ci` 装好的依赖、可渲染且能播放 H.264/AAC 的本机 Chromium，以及**本机 eSpeak NG**。脚本没有兜底：没有语音引擎就直接拒绝，因为“内置共振峰嗓音念的片”不能代表这条路径。
 
 ```sh
+# 两个目录都当场创建：STORY_OUT 留在本仓忽略的 .tmp/，TMPDIR 必须落在 Linux 文件系统上
+# （WSL 的 /mnt/d 上 Chromium 开不了 profile）。
+export TMPDIR="$(mktemp -d /var/tmp/hypermaker-scratch-XXXXXX)"
 export STORY_OUT="$(mktemp -d "$PWD/.tmp/narrated-handoff.XXXXXX")"
-TMPDIR=/tmp \
 HYPERMAKER_CHROME='/absolute/path/to/chromium' \
 HYPERMAKER_ESPEAK='/absolute/path/to/espeak-ng' \
   node test/story-narrated-handoff.mjs
 ```
 
-退出码 0 时 `$STORY_OUT/receipt.json` 记录两剪的实测值，同目录有 `approved.mp4`、`continued.mp4`、`compare.png`，以及作为交接包的 `Received project`、接手方副本 `Editor working copy`、被移走的 `Author closed project`。验完可删除整个 `$STORY_OUT`。哈希用来识别本页这两支样片；重放时比较**自己那次**的原剪与找回件是否逐字节相同，不要求跨机器重新编码得到同一哈希。
+脚本启动时印一行 `Replay outputs: …`，**那只打印出来的子目录才是产物所在**（它在 `$STORY_OUT` 下再建一个 `narrated-handoff-…/`，不是直接写在 `$STORY_OUT` 里）。退出码 0 时那里有：`receipt.json`（两剪的实测值）、`approved.mp4`（作者下载件）、`recovered.mp4`（Compare 里按语速取回、与 `approved.mp4` **逐字节相同**的那一支）、`continued.mp4`（只改语速后的新剪）、`compare.png`，以及交接包 `Received project`、接手方副本 `Editor working copy`、被移走的 `Author closed project`。验完把两个目录都删掉：`rm -rf "$TMPDIR" "$STORY_OUT"`——一次重放会在 `TMPDIR` 里留下几百 MiB 的浏览器 profile 与渲染中间件，留着会越积越多。哈希用来识别本页这两支样片；重放时比较**自己那次**的原剪与找回件是否逐字节相同，不要求跨机器重新编码得到同一哈希。
 
 ## 经过真实画布的验收
 
