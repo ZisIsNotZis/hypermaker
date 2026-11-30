@@ -490,12 +490,19 @@ test`'s own:
 
 ```sh
 # In a checkout of this repository. Change these two lines if you like; nothing else.
-COMMIT=be8a4857213f918c62d47c50e000bc2c7ee8109e
+# `HEAD` is a commit, not a working tree: `git archive` exports exactly what is checked out, so this
+# block verifies the candidate in front of you instead of a hash written down months ago. It used to
+# default to `be8a485`, a 192-case round, and a reader following this page to check the current work
+# silently re-queried an old pass. Set COMMIT=<sha> to pin one round; the resolved hash is printed
+# below so a receipt can name it.
+COMMIT=${COMMIT:-HEAD}
 # A Chromium, for Remotion and the browser tests. `:-` on purpose: an earlier version of this block
 # wrote `export HYPERMAKER_CHROME=/path/to/chrome` outright, which threw away the value the caller
 # already had and turned 44 real cases into skips - a run that looks like a pass and is not one.
 export HYPERMAKER_CHROME=${HYPERMAKER_CHROME:-/path/to/chrome}
 [ -x "$HYPERMAKER_CHROME" ] || { echo "HYPERMAKER_CHROME is not a runnable browser: $HYPERMAKER_CHROME" >&2; exit 1; }
+
+echo "verifying $(git rev-parse --verify "$COMMIT^{commit}")" >&2
 
 WORK=$(mktemp -d /var/tmp/hypermaker-verify-XXXXXX) || { echo "cannot make a workspace" >&2; exit 1; }
 # Assigned first and exported after, never `export TMPDIR=$(mktemp -d ...)`: a command substitution

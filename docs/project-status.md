@@ -195,8 +195,9 @@ Two honest gaps a first-time user will meet:
   with **192 tests, 192 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**. That is the tree those 192
   passes describe - an earlier round, not the current one. The suite has since grown to 232, with
   the narrated-handoff walk adding a file and the link guard below adding a case. The full run that
-  included the walk declared **231**, and reached **228 pass, 2 fail, 1 skipped**; the 232nd case
-  (the link guard) has only been run on its own, green, not inside a full round. In that 231-case
+  included the walk declared **231**, and reached **228 pass, 2 fail, 1 skipped**. At that point the
+  232nd case (the link guard) had only been run on its own, green, not inside a full round - the
+  full round described at the end of this entry is later and supersedes that status. In that 231-case
   run the skip was the read-only-directory case described above, and both failures were
   fixture-Remotion cases that died while starting Chromium once the host hit its process/thread
   quota (`SIGTRAP`, then a fixture server that never became ready). The same image case passed
@@ -205,10 +206,15 @@ Two honest gaps a first-time user will meet:
   export of the frozen commit, outside the shared command pool: **3/3 passed** in about 35
   seconds - the two that had failed in the full round, plus the image case that had passed there
   and only failed in the narrowed re-runs - and the narrated handoff itself also completed. That
-  supports the reading but is not a full round, so a clean 232/232 on this tree is still **owed,
-  not claimed**, and
-  [the narrated handoff evidence](evidence/narrated-handoff.md#全套回归) carries the receipts and
-  the limit.
+  supports that reading. The clean round was then taken in a second, unloaded environment on the
+  same host: from the frozen commit
+  `a1e0bec` exported with `git archive`, `npm ci` from the lock file, a full Chrome and eSpeak NG,
+  run outside the shared command pool - **232 pass, 0 fail, 0 skip, 465 s, exit 0**. That commit is an
+  ancestor of this branch: everything above it is the four documents revised afterwards, so a clone
+  can resolve the hash the receipt names (`git merge-base --is-ancestor a1e0bec HEAD`). So the
+  candidate's full suite is measured, not owed. What remains unmeasured is a person's judgment of
+  the narration. [The narrated handoff evidence](evidence/narrated-handoff.md#全套回归) carries
+  both rounds and the limit.
   **To re-walk it, use the one block in
   [impl.md - Reproducing the receipt](impl.md#reproducing-the-receipt-for-a-round)**: it makes its own
   directories, installs its own dependencies, and returns `npm test`'s exit status. This page

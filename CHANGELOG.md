@@ -47,9 +47,15 @@ narrowed re-run, which pointed at resources rather than at this change. A superv
 those targeted cases from a clean export of the frozen commit outside the shared command pool, and
 **all three passed** in about 35 seconds - two of them the cases that had failed in the full round,
 the third the image case that had passed there and only failed in the narrowed re-runs. That
-supports the reading without being a full round. A link guard was added afterwards, making the suite 232; it has run green on its own and not
-yet inside a full round. The clean run is still owed, and the receipts, the recognition numbers and
-the limit are in the evidence file rather than rounded off here.
+supports the reading without being a full round. The clean round was then taken in a second,
+unloaded environment on the same host: the frozen commit exported with `git archive`, `npm ci` from the lock file, a full Chrome and eSpeak NG, run
+outside the shared command pool: **232 pass, 0 fail, 0 skip, 465 s, exit 0**. The candidate's suite
+is therefore measured rather than owed. The round ran on `a1e0bec`, which is an ancestor of the
+shipped branch rather than a sibling of it - the branch adds only the four documents revised after
+the round, so product files, tests and samples are byte for byte the measured ones and a clone can
+resolve the hash the receipt names. What is still unmeasured is a person's judgment of the
+narration - the recognition numbers and that limit are in the evidence file rather than rounded
+off here.
 
 ## Unreleased — two-act captions without narration
 
