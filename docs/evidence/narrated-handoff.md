@@ -67,6 +67,19 @@ HYPERMAKER_ESPEAK='/absolute/path/to/espeak-ng' \
 - **语速是两剪之间唯一的差别，这是按记录核对的**；更慢的读法会改变片长与分幕时间点，所以两剪的时长必然不同，不能用时长反推“是不是同一版”。
 - 语音是 eSpeak，机械、非自然；这里只说明它比内置嗓音可辨认得多（见 [voice-not-understood.md](voice-not-understood.md)）。
 
+## 这次修好的入口落在哪里
+
+上面那段错的入口不是只在本机改掉：`master` 已从 `8f85512` **快进**到 `9bd9349`（没有 force，也没有改写历史）。两条独立路径读到同一个 SHA：
+
+```sh
+git ls-remote git@github.com:ZisIsNotZis/hypermaker.git refs/heads/master   # 9bd9349…
+# 匿名、无凭据、一个陌生人能做到的读法：
+git -c credential.helper= GIT_ASKPASS=/bin/false \
+  ls-remote https://github.com/ZisIsNotZis/hypermaker.git refs/heads/master # 同一个 9bd9349…
+```
+
+改之前，从一个陌生人的匿名 `--depth 1` 克隆里能直接看到坏了什么：`test/story-narrated-handoff.mjs` 在，而页面上那句让你照 `2a707fe` 检出的话也在，那个提交里却没有这个脚本。改之后同样克隆一次：页面的重跑段不再点名一个没有脚本的提交，两支样片和「实测提交是本分支祖先」的说法都还在，重放命令自己建目录也在。**这是匿名克隆得到的结论，不是我看自己的工作树。**
+
 ## 全套回归
 
 **有一次干净的整轮跑出 232/232，全绿。** 那是主管者在一套独立、无并发负载的环境里复跑的（同一台宿主，不是另一台物理机），也不是我那轮，所以两轮分开写。
@@ -89,3 +102,9 @@ git diff --name-only a1e0bec38d14fb76feca57c98cf4546be78f9226 HEAD -- server pub
 - 主管者随后在干净导出上单独复跑了三项（Remotion 出图、Remotion 出 MP4、旁白进成片）：**3/3 通过**，约 35 秒。其中两项正是原全量里的失败项，第三项（Remotion 出图）在原全量里本来是绿的，只在单文件重跑时才失败。
 
 结论：**当前候选的完整回归是 232/232 通过**；开发机上的 2 项失败由当时本机的进程/线程配额耗尽解释，并已在干净环境复现为通过。重跑方式见 [impl.md 的复跑段](../../docs/impl.md#reproducing-the-receipt-for-a-round)。
+
+**这一轮（把入口改对、把改动发布）没有重跑整轮。** 发布依据仍是上面那轮 `a1e0bec` 的 232/232。发布上去的 `9bd9349` 与它相比只动了文档和一条只读的文档断言：产品路径（`server/`、`public/`、`voice/`、`vendor/`、`types/`、`package.json`、`package-lock.json`）、重放脚本 `test/story-narrated-handoff.mjs`、两支样片与收据**逐对象相同**——`git diff --name-only a1e0bec 9bd9349 -- <上面这些路径>` 输出为空。所以那一轮仍然描述现在发布的产品。
+
+本轮我试过三次从发布版本重跑整轮，三次都在**同一条每命令 192 任务上限**上被杀（不是断言失败）：最远的一次已从干净导出经真实入口做出了 v1，那一支的 SHA-256 与仓内 `approved.mp4` 一致（`356b21f8…`），v1 的语速/片长测量也过了，随后子进程被掐、报连接拒绝。因此「HEAD 的产品路径没变」有 `git diff` 与一次运行时产物哈希两条证据，但**不构成一次完整的重跑**。
+
+**仍然开放的：** 旁白的人耳可懂度（只有机器识别，且是负面证据，见上一节）；跨设备 / 跨操作系统交接（只有同机隔离与一份 ZIP 可读性证据，没有在第二台设备上播放）。
