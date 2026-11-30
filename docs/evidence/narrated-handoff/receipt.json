@@ -1,0 +1,98 @@
+{
+  "story": [
+    "Blue ropes hold the boat.",
+    "A lamp guides it home."
+  ],
+  "engine": {
+    "name": "espeak-ng",
+    "voice": "en-us",
+    "version": "1.52.0"
+  },
+  "ports": [
+    46505,
+    44963,
+    46197
+  ],
+  "authorPathUnavailable": true,
+  "receivedFilesUnchanged": 19,
+  "approvedHash": "356b21f8820f57e2b5184ec5ffef1802ad32d17db9e3dbf52748c4a0d23045a1",
+  "external": [],
+  "http": [],
+  "takes": [
+    {
+      "codec": "aac",
+      "seconds": 4.12,
+      "worstWindow": 0.851,
+      "spokenWindows": 33,
+      "windows": 39,
+      "wrongTrackProblems": [
+        "the film lasts 4.12s but its narration lasts 5.70s, so the end of the sentence is cut off"
+      ],
+      "sha256": "356b21f8820f57e2b5184ec5ffef1802ad32d17db9e3dbf52748c4a0d23045a1",
+      "soundtrackSha256": "cc22c1ae7dcc50d9887c0ca547d6472076ed4abab590793178bad4c39f66d6dc",
+      "playback": {
+        "at": 4.117333,
+        "duration": 4.117333,
+        "ended": true,
+        "muted": false,
+        "volume": 1
+      },
+      "pace": {
+        "wpm": 148.1,
+        "words": 10,
+        "seconds": 4.05,
+        "askedWpm": 150
+      },
+      "scenes": [
+        {
+          "start": 0,
+          "end": 2.08,
+          "shown": 0.914
+        },
+        {
+          "start": 2.08,
+          "end": 4.05,
+          "shown": 0.899
+        }
+      ]
+    },
+    {
+      "codec": "aac",
+      "seconds": 5.76,
+      "worstWindow": 0.727,
+      "spokenWindows": 43,
+      "windows": 55,
+      "wrongTrackProblems": [
+        "the film's soundtrack is not the narration it was given: the narration's own loudest passages match nothing in the film's audio (best agreement 0.67), so this is a different recording"
+      ],
+      "sha256": "a3abcfb71ae43e69f370e1038f07895ebe7a139643631dd3904a68876f929067",
+      "soundtrackSha256": "c61ced6dbd39ed53454b5db575dd5f986a3fcbc83ba0a3b3d94b8aad69450c52",
+      "playback": {
+        "at": 5.76,
+        "duration": 5.76,
+        "ended": true,
+        "muted": false,
+        "volume": 1
+      },
+      "pace": {
+        "wpm": 105.3,
+        "words": 10,
+        "seconds": 5.7,
+        "askedWpm": 105
+      },
+      "scenes": [
+        {
+          "start": 0,
+          "end": 2.94,
+          "shown": 0.914
+        },
+        {
+          "start": 2.94,
+          "end": 5.7,
+          "shown": 0.899
+        }
+      ]
+    }
+  ],
+  "humanListening": "not assessed"
+}

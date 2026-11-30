@@ -4,7 +4,9 @@
 
 [Hand off an editable captions-only short](editable-handoff.md) moves an approved cut and a workspace copy from author to editor. The editor revises one subtitle, recovers the approved bytes without switching the canvas, and plays both downloads with the server stopped. Includes the ordinary launch recipe, replay command, and two sample MP4s.
 
-## `standalone-handoff.md`
+## `narrated-handoff.md`
+
+[Hand off a short with narration](narrated-handoff.md) answers the question a captions-only handoff cannot: two cuts with the **same pictures, the same captions and the same words**, differing only in how fast the narration was read. The editor re-reads one take at another pace, waits for the film card to name the new track, and re-cuts; Compare then has to distinguish the two cuts by their voice and measured pace, because the scenes alone look identical. Each download is decoded and its own AAC track correlated with the WAV it claims - with the other take used as a negative control. Two samples, a Compare screenshot, and the measured receipt are included. **No human listening result**: the replay measures the signal, it cannot show that a person understood either cut, and the receipt says `humanListening: "not assessed"`.
 
 [An independent creator hands off a balcony note](standalone-handoff.md) starts with two local drawings, ships a standalone MP4, makes one subtitle edit, and downloads the originally delivered bytes from the kept version. A blind recipient correctly reads both instructions. Includes the original setup failure, the independent Quick start check and the reusable inputs.
 

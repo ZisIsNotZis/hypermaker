@@ -12,8 +12,8 @@
 // facts that a reader is misled by when they rot, not the wording around them.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 
 const root = process.cwd();
 const doc = name => readFileSync(join(root, name), "utf8");
@@ -27,10 +27,22 @@ test("every document that states a test count states the real one", () => {
   const expected = declared.length;
   const docs = ["README.md", "README.zh-CN.md", "docs/project-status.md"];
   const stated = [];
+  // A fraction only counts when the line it sits on is about this suite. The guard used to take
+  // every `a/b` and failed the build on `3/3` for three targeted Remotion cases and on `7/10` for
+  // a recogniser's word recovery - both true measurements, neither a test total. The trade-off is
+  // deliberate: a rounding sentence that mentions neither `npm test` nor the suite nor cases
+  // escapes the count check, and every document is written to name one of them beside its total.
+  const SUITE = /(?:npm test|the suite|tests|cases)/i;
   for (const name of docs) {
     // `0:00 / 0:04` is a player timestamp, not a pass count, so the left side has to
     // be a standalone number rather than the tail of a clock reading.
-    for (const m of doc(name).matchAll(/(?<![\d:])(\d+)\s*\/\s*(\d+)\b/g)) stated.push({ name, text: m[0], n: Number(m[1]) });
+    for (const m of doc(name).matchAll(/(?<![\d:])(\d+)\s*\/\s*(\d+)\b/g)) {
+      const start = Math.max(0, doc(name).lastIndexOf("\n", m.index));
+      const end = doc(name).indexOf("\n", m.index);
+      const line = doc(name).slice(start, end === -1 ? undefined : end);
+      if (!SUITE.test(line)) continue;
+      stated.push({ name, text: m[0], n: Number(m[1]) });
+    }
   }
   assert.ok(stated.length > 0, "the documents are expected to state how many tests pass");
   for (const s of stated) assert.equal(s.n, expected, `${s.name} states ${s.text} but the suite declares ${expected} tests`);
@@ -218,7 +230,13 @@ test("no document states a word error rate the suite does not stand behind", () 
   //   * 0.116 - `en` and `en-gb` on that corpus;
   //   * 1.0 - the built-in voice, which is the defect;
   //   * an OLD figure only in a sentence that says it is old ("the first measurement read ...").
-  const CURRENT = new Set(["0.100", "0.043", "0.116", "1.0", "1.00"]);
+  // 0.30 joined this list with a different meaning, and the difference is the point: it is the
+  // same recogniser on the *narrated handoff samples* - ten words, two sentences - where both cuts
+  // recovered 7 of 10. Kept apart from 0.100 (27 of 30 on the project's own corpus) because a
+  // reader who conflated them would think the voice regressed, or that the 30-word run had been
+  // withdrawn. Both figures are current; they describe different audio. The guard below pins both
+  // so neither can be quietly deleted to make the other look clean.
+  const CURRENT = new Set(["0.100", "0.043", "0.116", "1.0", "1.00", "0.30"]);
   const OLD_MARKERS = /first (?:measurement|reading)|superseded|an earlier version|used to|was wrong|no longer|has been corrected|keeps? (?:its|the) (?:first|earlier)/i;
   const files = ["README.md", "README.zh-CN.md", "docs/project-status.md", "docs/evidence/README.md", "docs/evidence/voice-not-understood.md", "CHANGELOG.md"];
   for (const name of files) {
@@ -243,6 +261,40 @@ test("no document states a word error rate the suite does not stand behind", () 
   // The other half - that a machine without an engine is still not understood - must not be lost
   // while correcting the first. Measured, and the defect a reader most needs to know about.
   assert.match(doc("docs/project-status.md"), /WER 1\.0/, "the built-in voice's measurement is still stated");
+  // The negative result on the handoff samples has to stay where a reader deciding whether to
+  // accept that narration will meet it - on the evidence page itself, and in the changelog entry
+  // that claims the handoff works. A future edit could delete the bad number and leave every
+  // assertion above green, which is the failure mode this file exists for.
+  assert.match(doc("docs/evidence/narrated-handoff.md"), /WER 0\.30/, "the handoff evidence still states its recognition result");
+  assert.match(doc("CHANGELOG.md").split(/^## /m)[1], /WER 0\.30/, "the changelog entry states the recognition result rather than only the passing part");
+});
+
+test("every relative link in the public documents points at a file that exists", () => {
+  // The narrated-handoff section was written in README.zh-CN.md before its evidence page was, and
+  // shipped a link to `docs/evidence/narrated-handoff.md` that 404s for a reader. Nothing noticed:
+  // `npm test` reads the prose and never follows it. A link is a promise about a file, so it can be
+  // checked like one. Anchors are not resolved here - GitHub's slug rules are not worth re-deriving
+  // - but a missing target is the failure a reader actually meets.
+  const docs = ["README.md", "README.zh-CN.md", "docs/impl.md", "docs/design.md",
+    "docs/project-status.md", "CHANGELOG.md", "docs/evidence/README.md"];
+  const missing = [];
+  for (const name of docs) {
+    for (const [, link] of doc(name).matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^(?:https?:|mailto:|#)/.test(link)) continue;
+      const path = link.split("#")[0];
+      if (!path) continue;
+      if (!existsSync(resolve(dirname(join(root, name)), path))) missing.push(`${name} -> ${link}`);
+    }
+  }
+  assert.deepEqual(missing, [], `these links point at nothing: ${missing.join(", ")}`);
+  // And the two READMEs have to describe the same handoffs: the English one documented the
+  // captions-only route for a whole round while the Chinese one also documented the narrated route.
+  // A reader of one language was told a film with a voice could be handed over and the other was not.
+  const sections = text => [...text.matchAll(/^## (.+)$/gm)].map(m => m[1].trim());
+  for (const wanted of [/hand off an editable short/i, /hand off a short with narration/i]) {
+    assert.ok(sections(doc("README.md")).some(s => wanted.test(s)), `README.md has no section matching ${wanted}`);
+  }
+  assert.ok(sections(doc("README.zh-CN.md")).some(s => /交接有旁白的短片/.test(s)), "README.zh-CN.md has no narrated-handoff section");
 });
 
 test("the suite total is stated the same way in the changelog as in the READMEs", () => {
@@ -253,7 +305,25 @@ test("the suite total is stated the same way in the changelog as in the READMEs"
   const declared = readdirSync(join(root, "test")).filter(f => f.endsWith(".test.mjs"))
     .flatMap(f => [...readFileSync(join(root, "test", f), "utf8").matchAll(/^\s*(?:canvasTest|test)\(/gm)]).length;
   const newest = doc("CHANGELOG.md").split(/^## /m)[1] ?? "";
+  // Narrowed to statements about the suite. It used to treat *any* `a/b` in the newest section as a
+  // test total, which is wrong twice over: the syllable `22/22` in a sentence about recordings and
+  // `7/10` in a sentence about a recogniser are not claims about this suite, and a guard that fires
+  // on them pushes a writer either to stop recording measurements or to drop the guard. The defect
+  // this exists for was the phrase "npm test is 220/220", so the sentence has to be about the run.
+  const SUITE = /(?:npm test|the suite|tests:|test run)/i;
+  const lineAt = (text, index) => text.slice(Math.max(0, text.lastIndexOf("\n", index)), text.indexOf("\n", index) === -1 ? undefined : text.indexOf("\n", index));
   for (const m of newest.matchAll(/(\d+)\s*\/\s*(\d+)\b/g)) {
-    assert.equal(Number(m[1]), declared, `CHANGELOG.md's newest section states ${m[0]} but the suite declares ${declared} tests`);
+    if (!SUITE.test(lineAt(newest, m.index))) continue;
+    assert.equal(Number(m[1]), declared, `CHANGELOG.md's newest section states ${m[0]} as a suite total but the suite declares ${declared} tests`);
+  }
+  // The same sentence can name the total without a fraction - "the suite declares 232 cases", or
+  // "making the suite 232". The fraction loop above cannot see those, and a control that wrote a
+  // wrong bare number stayed green: `232` has no slash to match. So the integer after a suite phrase
+  // is held to the same count, in the newest section and in both READMEs, where the status line states
+  // it the same way.
+  for (const [name, text] of [["CHANGELOG.md", newest], ["README.md", doc("README.md")], ["README.zh-CN.md", doc("README.zh-CN.md")]]) {
+    for (const m of text.matchAll(/(?:npm test|the suite|suite declares|declares)\s*(?:is|has|declares|declared|of)?\s*\**(\d+)\**?(?![\d/])/gi)) {
+      assert.equal(Number(m[1]), declared, `${name} names ${m[1]} as the suite size but the suite declares ${declared}`);
+    }
   }
 });

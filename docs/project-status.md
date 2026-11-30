@@ -149,7 +149,14 @@ Two honest gaps a first-time user will meet:
 
 - Product source of truth: [`design.md`](design.md).
 - Implementation source of truth: [`impl.md`](impl.md).
-- `npm test`: **192 cases** across 45 files — 4 registry/prompt (`core`), 4 method
+- `npm test` declares **232 cases** across **53 files**. This paragraph used to carry a
+  hand-tallied per-file breakdown under an older total (192 across 45), and both numbers had
+  drifted past the suite - the one thing a reader cannot check without counting. The
+  per-file description now lives where it cannot go stale: the header comment of each file
+  says what it holds, and the newest changelog section and both READMEs state the total.
+  The composition below is the part worth reading; read the counts from the suite.
+
+- 4 registry/prompt (`core`), 4 method
   availability/refusal, 6 workspace round trips, 4 canvas-script checks (a fourth now
   pins that a helper used only inside a nested template interpolation is still seen),
   10 browser canvas cases (`e2e`: the ninth is the link whose stroke is not the nearest curve, the tenth two links out of one card to cards at one height), 2 media renders, 1 audio render, 1 film, 3 provenance,
@@ -186,7 +193,22 @@ Two honest gaps a first-time user will meet:
 - **The receipt for the code in this round**: commit `be8a4857213f918c62d47c50e000bc2c7ee8109e`
   (tree `f58d3d37`). `npm test` was run once, from a clean export of that commit, and exited **0**
   with **192 tests, 192 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo**. That is the tree those 192
-  passes describe.
+  passes describe - an earlier round, not the current one. The suite has since grown to 232, with
+  the narrated-handoff walk adding a file and the link guard below adding a case. The full run that
+  included the walk declared **231**, and reached **228 pass, 2 fail, 1 skipped**; the 232nd case
+  (the link guard) has only been run on its own, green, not inside a full round. In that 231-case
+  run the skip was the read-only-directory case described above, and both failures were
+  fixture-Remotion cases that died while starting Chromium once the host hit its process/thread
+  quota (`SIGTRAP`, then a fixture server that never became ready). The same image case passed
+  inside that run and failed in every narrowed re-run, which pointed at the host's resources
+  rather than at the change. A supervisor then re-ran those three targeted cases from a clean
+  export of the frozen commit, outside the shared command pool: **3/3 passed** in about 35
+  seconds - the two that had failed in the full round, plus the image case that had passed there
+  and only failed in the narrowed re-runs - and the narrated handoff itself also completed. That
+  supports the reading but is not a full round, so a clean 232/232 on this tree is still **owed,
+  not claimed**, and
+  [the narrated handoff evidence](evidence/narrated-handoff.md#全套回归) carries the receipts and
+  the limit.
   **To re-walk it, use the one block in
   [impl.md - Reproducing the receipt](impl.md#reproducing-the-receipt-for-a-round)**: it makes its own
   directories, installs its own dependencies, and returns `npm test`'s exit status. This page

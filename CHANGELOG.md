@@ -1,5 +1,56 @@
 # Changelog
 
+## Unreleased — hand off a narrated short without losing which take is which
+
+A captions-only handoff could be recovered by its pictures and captions. A narrated one could not:
+the editor changes only the pace, so the revised cut has **the same pictures, the same captions and
+the same words** as the one the author approved, and the two differ by nothing a person can see in
+Compare. The route that produces that situation already worked - **Read again** on the audio card,
+then **Make** on the film - and the panel was the part that let a person down.
+
+- The film's own record now keeps the narration it froze: `soundtrack.reading` carries the measured
+  words per minute and the voice identity (`espeak-ng (en-us) 1.52.0`) beside the card id and file
+  it already named. The server reads those from the audio card at press time, before a later re-read
+  can replace them, so the number describes *these bytes* and not the canvas afterwards.
+- **Find a take by picture, caption or narration** shows that line on every row and on both compare
+  panes. A cut kept before the field existed says **not recorded** and does not borrow today's
+  number, and the built-in formant voice is still named as the built-in voice rather than shown as
+  an upgrade.
+- The film card's forward-looking line now uses the card's real button name, so a `firstcut` card
+  says **next Make uses narration.wav (v2)** instead of naming a Generate it does not have.
+
+Two products of it that a reader can check: [the narrated handoff evidence](docs/evidence/narrated-handoff.md)
+with two downloadable samples, their hashes, and the receipt, and `test/story-narrated-handoff.mjs`,
+which walks blank canvas → two pictures + eSpeak narration → hand off → change only the pace → re-cut
+→ find by pace → download → play with the server stopped, and refuses the other take's narration as
+a negative control on each export.
+
+**The narration is measurably not clean, and the machine says so.** A supervisor decoded both
+final MP4s' own audio tracks, dropped the pictures and captions, and transcribed them with a local
+`faster-whisper tiny.en` at fixed settings: **7 of 10 words, WER 0.30, on both cuts**, with the same
+first line misheard as "The rope stole the boat". The same recogniser scores the retained WAVs at
+5/10 before they are ever encoded, so this is the voice and the wording, not the film path - and
+rendering the same lines directly with the pinned eSpeak reproduces the published WAVs byte for
+byte, so the export chain changed nothing. Four equal-length silence controls transcribe to nothing
+with VAD on, which is what makes the score worth reporting at all. It is one recogniser and two
+short sentences, so it is not a verdict on comprehension; but it does mean a slower pace must not
+be described here as having made the words clear. Fixing the delivery or the voice source is the
+cheaper next question than tuning the film encoder.
+
+**What this does not settle.** Nobody has listened. The replay measures each film's own AAC track
+and its agreement with the WAV it claims; that is not comprehension, and the receipt says
+`humanListening: "not assessed"`. It is also one machine: no external transfer channel and no second
+player device. The full run that included this walk declared 231 cases and reached 228 passing, one
+environment skip and two fixture-Remotion cases that failed while starting Chromium after the host
+hit its process/thread quota - the same image case passed inside that run and failed in every
+narrowed re-run, which pointed at resources rather than at this change. A supervisor then re-ran
+those targeted cases from a clean export of the frozen commit outside the shared command pool, and
+**all three passed** in about 35 seconds - two of them the cases that had failed in the full round,
+the third the image case that had passed there and only failed in the narrowed re-runs. That
+supports the reading without being a full round. A link guard was added afterwards, making the suite 232; it has run green on its own and not
+yet inside a full round. The clean run is still owed, and the receipts, the recognition numbers and
+the limit are in the evidence file rather than rounded off here.
+
 ## Unreleased — two-act captions without narration
 
 - `firstcut` can make an MP4 with burnt captions and no audio stream from two handwritten lines and two local picture cards. Linking audio still requests the existing checked narrated cut.

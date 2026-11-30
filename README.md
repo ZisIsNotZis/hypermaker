@@ -1,6 +1,6 @@
 **English** | [简体中文](README.zh-CN.md)
 
-> **Status: an ordinary creative session works, and is now what the tests follow (0.1.0, 2026-11-27).** You can make a film from canvas material, change the material, keep the take you approved, compare two takes, go back to one, and survive a failure, a Stop or a restart without losing the one you liked. `npm test` has an expected result of **231/231** with a usable Chromium and a speech engine installed (engine tests that need one skip, saying so, on a machine without it), and a blank canvas can make its first playable film with no model and no account at all (see **The first film needs no account**); [Verification limits](#verification-limits) separates what is real from what a fixture stands in for, says what the offline voice was **measured** to do and that a *natural* voice is still unproven, and that nothing here has been judged on *taste*. A listening sheet is kept as the listener leaves it: an answer on a line, a note that they heard nothing but machine noise, or both. Notes are kept as written and never scored - only the transcript decides what was heard, and the score says which fraction of which words it is.
+> **Status: an ordinary creative session works, and is now what the tests follow (0.1.0, 2026-11-27).** You can make a film from canvas material, change the material, keep the take you approved, compare two takes, go back to one, and survive a failure, a Stop or a restart without losing the one you liked. `npm test` has an expected result of **232/232** with a usable Chromium and a speech engine installed (engine tests that need one skip, saying so, on a machine without it), and a blank canvas can make its first playable film with no model and no account at all (see **The first film needs no account**); [Verification limits](#verification-limits) separates what is real from what a fixture stands in for, says what the offline voice was **measured** to do and that a *natural* voice is still unproven, and that nothing here has been judged on *taste*. A listening sheet is kept as the listener leaves it: an answer on a line, a note that they heard nothing but machine noise, or both. Notes are kept as written and never scored - only the transcript decides what was heard, and the score says which fraction of which words it is.
 
 <div align="center">
   <img src="docs/logo.svg" alt="Hypermaker logo" width="112" />
@@ -288,6 +288,15 @@ Open the URL printed in the terminal. If the default port is already in use, set
 
 [Watch the sample cuts or replay the local handoff](docs/evidence/editable-handoff.md).
 
+## Hand off a short with narration
+
+For a film with your own English narration, write two lines (one per act) in a `plain` text card and press **Make**, link it to a `readaloud` card, set the pace and press **Make**, then link that audio and two local pictures in act order to a `firstcut` film card and press **Make**. The voice is this machine's eSpeak NG (on `PATH`, or set `HYPERMAKER_ESPEAK=/absolute/path/to/espeak-ng`); never treat the built-in formant voice as a stand-in for one someone has listened to.
+
+Hand over the approved MP4 and the whole workspace as for a captions-only short, including the audio card's folder, and **write down the approved take's pace**. The editor opens a writable copy with the same eSpeak NG version and, when only the pace should change, edits **Words per minute** on the audio card and presses **Read again**. That publishes a new narration and does not touch the film. Wait until the film card says **next Make uses** the new track, then press **Make** on the film card.
+
+In **compare**, **Find a take by picture, caption or narration** lists the voice and the measured pace each cut was actually made with; a cut kept before these were recorded says **not recorded** rather than borrowing the number from the audio card now on the canvas. Find the approved cut by its pace, click **Preview** in its row, then **Download** in the matching pane; there is no need to put the old cut back on the canvas. Play both downloads locally and listen to each.
+
+[Play the two narrated samples, look at Compare, or replay it locally](docs/evidence/narrated-handoff.md). The replay measures each film's own audio track; it does not mean a person has understood either voice.
 ## The mental model
 
 | Thing | Meaning |
@@ -355,7 +364,7 @@ HYPERMAKER_CHROME=/path/to/chrome npm test
 On WSL the checkout may live on a Windows drive (`/mnt/d/…`), but the suite's scratch space must not: Chromium cannot create its profile there, so if `TMPDIR` points into the checkout every browser case fails to launch with `Target page, context or browser has been closed` — measured as 137 pass / 39 fail / 1 skip — which reads like broken code. Point it at a Linux filesystem instead:
 
 ```bash
-TMPDIR=$(mktemp -d /var/tmp/hypermaker-XXXX) npm test     # run all 231 cases with a browser and espeak-ng
+TMPDIR=$(mktemp -d /var/tmp/hypermaker-XXXX) npm test     # run all 232 cases with a browser and espeak-ng
 ```
 
 Two details make that one line copyable. The directory is created by the command, because `TMPDIR` naming a path that does not exist fails before any test starts. And the template is given explicitly, because bare `mktemp -d` honours an existing `TMPDIR` — if yours already points at the Windows mount, the new directory would be created there and every browser case would still fail. To keep one directory across runs instead: `mkdir -p /var/tmp/hypermaker-tmp` once, then `TMPDIR=/var/tmp/hypermaker-tmp npm test`.

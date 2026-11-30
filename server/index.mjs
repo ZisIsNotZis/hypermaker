@@ -841,10 +841,17 @@ const server = createServer(async (req, res) => { try {
     // another pace has different times, so reading them from the card later would cut the film to
     // a take it does not carry. This is a fact about the bytes this run was given, not new
     // material, and the prompt that goes to an agent is untouched.
-    const givenSources = givenInputs.filter(id => nodes[id]).map(id => ({
-      id: Number(id), type: nodes[id].type, artifact: nodes[id].artifact ?? null,
-      ...(nodes[id].narration?.phrases ? { phrases: nodes[id].narration.phrases } : {})
-    }));
+    const givenSources = givenInputs.filter(id => nodes[id]).map(id => {
+      const source = nodes[id], narration = source.narration;
+      return {
+        id: Number(id), type: source.type, artifact: source.artifact ?? null,
+        ...(narration?.phrases ? { phrases: narration.phrases } : {}),
+        // Read alongside the artifact, before an upstream re-read can replace it.
+        ...(chosen?.builtin === 'firstcut' && source.type === 'audio' && narration ? {
+          reading: { wpm: narration.pace?.wpm ?? null, voice: narration.voice ?? null }
+        } : {})
+      };
+    });
     const inputError = chosen?.imageInputs?.(givenSources, n.prompt);
     if (inputError) {
       releaseClaim(claim);
