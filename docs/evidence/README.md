@@ -56,9 +56,13 @@ cannot be used to make a page green by demoting it.
 What this cannot do: it does not verify a shortened digest. These documents abbreviate with `…`,
 and a prefix is only checked against *something* committed that starts with it - weaker than the
 full digest, and not equivalent to it. It also says nothing about whether the sentence around a
-resolving id is true; it checks that the id can be looked up, not that it was used correctly. And
-the three pages of delivered-film evidence still print sha256 values no checkout can confirm, because
-those films were downloaded and played but never committed.
+resolving id is true; it checks that the id can be looked up, not that it was used correctly.
+
+The one kind of page that used to be exempt - the three delivered-film pages, whose sha256 values
+no clone could confirm because those films were downloaded and played but never committed - is not
+exempt any more. [On 2026-12-01 the films themselves were committed](docs-id-guard/owning-the-list.md)
+beside those pages, so their digests are ordinary committed-blob digests and the pages are judged by
+the same rule as everything else; the exemption list is empty and asserted so.
 
 ## `editable-handoff.md`
 

@@ -47,9 +47,16 @@ Set `STORY_OUT=/some/dir` to choose where evidence is kept. Otherwise it is writ
   The saved workspace record gives both the restored film and its kept alternative their own
   scene plan and composition path.
 
-Screenshots in the evidence directory show the first cut and the restored card. `first.mp4` and
-`recut.mp4` are the playable results; `receipt.json` has the measured timings, scene matches and film hashes. The two extracted midpoint frames are visual evidence of the words, not only of caption
-pixels.
+Four screenshots sit beside this page in [`captions-only/`](captions-only/): `canvas-first.png`
+is the canvas after the first cut, and `canvas-restored.png` is it after **kept v1** - the film card
+reads *Market road closed* again while the act II card still holds the recut picture (*Crossing at
+sunrise*), which is what "restored the film, not the cards" looks like. `first-act-1.png` and
+`first-act-2.png` are the two midpoint frames cut from the restored film itself - visual evidence of
+the words, not only of caption pixels. [`captions-only/first.mp4`](captions-only/first.mp4) is the film this page's
+sha256 describes and `captions-only/recut.mp4` is the recut, both playable from a clone;
+[`captions-only/receipt.json`](captions-only/receipt.json) has the measured timings, scene matches
+and both film hashes. Set `STORY_OUT=.tmp/story-captions-only` if you re-run the script and you
+will get the same file names in that directory instead.
 
 ## What this does not claim
 

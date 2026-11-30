@@ -1,0 +1,101 @@
+The DELIVERED exemption, measured on both structures, 2026-12-01
+=================================================================
+
+Both sides ran in an ISOLATED clone built from a single-ref bundle, because a `git worktree`
+shares one object database with the branch it was created from: in a shared worktree every arm
+red on the same message, since `rev-list --all` (which the guard hashes digests from) sees the
+sibling branch's committed films. That contamination was observed first and is why this log is
+two clones rather than one worktree.
+
+  OLD structure: 1a6f908, isolated clone of master only.
+                 films reachable from any ref: 0.  guard: 10 pass / 0 fail.
+  NEW structure: this tree, isolated clone of `fix/docs-evidence-bytes`.
+                 films reachable: 1 (captions-only/first.mp4).  guard: 10 pass / 0 fail.
+
+Every arm appends the same line to the page it edits:
+
+    Film sha256: `deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef`
+
+The arm harness snapshots every file it touches and restores all of them before the next arm,
+then runs a final control and asserts the restored files are byte-identical. An earlier version
+restored only one of the three pages and left two fabricated digests in the tree; the guard
+caught it, and that is the reason each arm now re-reads its snapshot.
+
+
+THE TABLE
+---------
+arm                                                     OLD              NEW
+A  no edit                                              10 pass/0 fail   10 pass/0 fail
+B  fabricated digest on press-word.md (judged)          red              red
+C  fabricated digest on captions-only.md                **10/0 GREEN**   red
+D  fabricated digest on three-take-delivery.md          **10/0 GREEN**   red
+E  press-word.md moved from ID_SCAN into DELIVERED      **10/0 GREEN**   red
+   with the invented digest
+F  press-word.md removed from ID_SCAN                   red              red
+
+
+VERBATIM, OLD STRUCTURE
+-----------------------
+C  exit=0 pass=10 fail=0      (none - GREEN: the invented digest is excused)
+D  exit=0 pass=10 fail=0      (none - GREEN: the invented digest is excused)
+E  exit=0 pass=10 fail=0      (none - GREEN: the invented digest is excused)
+   -- E was verified to have applied before it ran: it asserts the demotion row is present and
+      that the page is gone from ID_SCAN, and throws otherwise. The first attempt of this arm
+      replaced a string the old tree does not contain, changed nothing, and red on classification;
+      that result was discarded rather than published as a verdict.
+B  exit=1 pass=9 fail=1
+   these ids are printed as things a reader can look up, but none of them is an object reachable
+   from a ref here and none is the sha256 of committed bytes:
+   docs/evidence/press-word.md:320 `deadbeef...`
+F  exit=1 pass=9 fail=1
+   these pages print ids and are in none of ID_SCAN, DELIVERED or UNREAD, so whether those ids
+   are judged is an accident: docs/evidence/press-word.md
+
+
+VERBATIM, NEW STRUCTURE
+-----------------------
+A  exit=0 pass=10 fail=0
+B  exit=1 pass=9 fail=1
+   these ids are printed as things a reader can look up, but none of them is an object reachable
+   from a ref here and none is the sha256 of committed bytes:
+   docs/evidence/press-word.md:320 `deadbeef...`
+C  exit=1 pass=9 fail=1
+   ... docs/evidence/captions-only.md:70 `deadbeef...`
+D  exit=1 pass=9 fail=1
+   ... docs/evidence/three-take-delivery.md:43 `deadbeef...`
+E  exit=1 pass=9 fail=1
+   DELIVERED is no longer an allowed state; these pages are excused from the id rule while the
+   exemption excuses any hex at all: docs/evidence/press-word.md
+F  exit=1 pass=9 fail=1
+   these pages print ids and are in none of ID_SCAN, DELIVERED or UNREAD, so whether those ids
+   are judged is an accident: docs/evidence/press-word.md
+RESTORED control  exit=0 pass=10 fail=0   restored byte-exact: true
+
+Line 70 for captions-only and 43 for three-take-delivery are where the appended line lands in
+the shipped pages, after this slice's own edits; they are quoted from the run against the final tree.
+
+
+WHAT CHANGED, in order, and what the guard said at each step
+------------------------------------------------------------
+1. The four films were committed under `docs/evidence/<page>/`; nothing else was edited yet.
+   The guard red with
+
+     DELIVERED calls bfd3ebf8a073d02367b4c840b3966c8a3120d9d1d637ee21258a4bc4f5613ac5
+     unconfirmable, but it is the sha256 of a committed blob, so it can be confirmed and this
+     exemption hides a real check
+
+   which is the guard refusing to keep an exemption it can now settle. This red is the proof the
+   two changes belong together.
+2. The three pages moved into ID_SCAN and `DELIVERED` emptied, with an emptiness assertion.
+   10 pass / 0 fail.
+
+Byte identity, sha256 of the working files in the committed tree:
+
+    bfd3ebf8a073...  docs/evidence/captions-only/first.mp4
+    d5d343591414...  docs/evidence/captions-only/recut.mp4
+    28cc169a1863...  docs/evidence/three-act-story/first.mp4
+    d1dceec36172...  docs/evidence/three-act-story/short.mp4
+    043b4b6aa6e0...  docs/evidence/three-take-delivery/film-v2.mp4
+
+These are the same values the three pages printed before the change; the pages were not edited
+to match the files.

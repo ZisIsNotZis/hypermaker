@@ -1,5 +1,67 @@
 # Changelog
 
+## Unreleased — the films the evidence pages hash are in the tree, so the exemption that excused them is gone
+
+The id guard had one exemption it described as safe: `DELIVERED`, a list of pages printing the
+sha256 of a film a reader was handed and no clone could hold. Its stated reason was that the list
+"avoids this by being checkable". **That was false, and the arm that showed it is the whole entry.**
+A page put into `DELIVERED` had to print the digest it named - which the same edit could arrange -
+and had to not be a committed blob's digest, which is trivially true of hexadecimal nobody ever
+committed. So `DELIVERED` excused any invented digest, and it was also a way *out* of the guard:
+
+| edit, on a page that prints ids | old structure | new structure |
+| --- | --- | --- |
+| fabricated digest on `press-word.md` (judged) | red | red |
+| fabricated digest on `captions-only.md` (exempt) | **10 pass / 0 fail** | red |
+| fabricated digest on `three-take-delivery.md` (exempt) | **10 pass / 0 fail** | red |
+| `press-word.md` moved out of `ID_SCAN` into `DELIVERED` | **10 pass / 0 fail** | red |
+
+This is the same shape as the `UNREAD` escape closed on 2026-12-01: an exemption that makes no fact
+about the tree, so nothing could tell an honest gap from a page quietly demoted to get it green.
+
+- **The four films are committed**, so the hole is shut rather than counted. `captions-only/first.mp4`,
+  `three-act-story/first.mp4`, `three-act-story/short.mp4` and `three-take-delivery/film-v2.mp4` now
+  sit under `docs/evidence/<page>/`, with the sha256 verified on both sides of the copy. They are
+  roughly 500 KB; the tree already carries 1.7 MB of evidence media. A committed mp4 is a blob like
+  any other, so the guard's existing digest rule confirms them and **no third rule was needed** - the
+  same finding that closed the media-digest question a round earlier.
+- **So `DELIVERED` is empty and asserted empty**, and the three pages are judged by the same rule as
+  every other page. `DELIVERED` had no other exemption assertion to fall back on, and an empty map
+  makes its loop vacuous, so the emptiness is what keeps the closure from being undone by one entry.
+- The guard refused the half-done version, in its own words: with the bytes committed but the
+  exemption still there it red on `DELIVERED calls bfd3ebf8… unconfirmable, but it is the sha256 of a
+  committed blob`. The list edit came after.
+- **A page's present-tense claim about its own screenshots was false.** `captions-only.md` said
+  "Screenshots in the evidence directory show the first cut and the restored card"; no such directory
+  existed in any commit, and the files were only in an ignored `.tmp/` run directory. The four shots
+  are committed beside the page, and the sentence now names them and says what each shows -
+  including that the restored canvas keeps the recut picture on the act II card, because **kept v1**
+  restores the film and not the cards.
+- Two more citations pointed at run outputs as if they were kept: `three-act-story.md` cited four
+  `.tmp/verify-*/receipt.json` and a `novice-canvas/evidence/` directory, and `three-take-delivery.md`
+  cited `.tmp/three-take-replay/receipt.json` and `delivery/film-v2.mp4`. Those receipts no longer
+  exist on this host either. Each sentence now says the replay *writes* those names under `STORY_OUT`
+  and names the committed file a clone does hold.
+- **A blanket "every cited path exists" check is deliberately not added.** Measured on a clean
+  checkout: 352 path-like citations, 24 unresolvable, and most of those are *true sentences about an
+  absent path* - `test/registry.test.mjs` "has never existed in this repository", a rename sentence,
+  files "inside the attempt directory", `.tmp/` outputs. A guard keyed on existence would red on true
+  prose, the same trap as a duplicate check keyed on `(page, token)`. What was fixed is the sentences
+  that were false, not the shape of the docs.
+
+Evidence: [`docs/evidence/docs-id-guard/arms-restated.txt`](docs/evidence/docs-id-guard/arms-restated.txt)
+holds both structures' arms and their verbatim messages, and
+[`owning-the-list.md`](docs/evidence/docs-id-guard/owning-the-list.md) states the corrected limit -
+in particular that the sentence "a page moved into `DELIVERED` cannot stand for a page with readable
+ids" was wrong in both halves and is now replaced by what was measured.
+
+`node --test test/docs.test.mjs` is 10 pass / 0 fail before and after, with no new `test(...)`
+declaration; the full suite is 232 declared / 178 pass / 54 skipped / 0 fail.
+
+Nothing about the voice or the films' audio was touched, so the negative result a reader deciding
+whether to accept those pages still needs stands unchanged: both narrated samples recognize at
+**WER 0.30**, and no listening session has been run on them.
+
 ## Unreleased — a new card's press names one act, and does not change its mind
 
 A supervisor reloaded the canvas on a throttled connection and watched a brand-new text card read

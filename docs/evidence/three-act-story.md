@@ -10,7 +10,7 @@
 
 同一位同伴随后从候选的另一个空工作区重走，不读脚本或接口。两张新卡都没有遮挡；同伴照影片草稿上的提示，直接从素材标题栏拖到影片标题栏，不必按 Shift。故意连成「车站 → 花园 → 桥」后，只看 **Next cut picture order** 就发现第二、三张图与对应字幕行不符；点一次桥那行的 **↑**，名单立即变成「车站 → 桥 → 花园」。没有重连、改字幕或先出一个错误版本。同伴最初在 1280×577 打开，三图连完后卡变长，调高窗口才看见 Make。我们后来把名单和影片的 Make / Download 放到卡片上方；见下方两种窗口高度的复跑。最初的两轮同伴试用由同一人完成，不是第二位新手的盲测。
 
-实际下载 `film-v1.mp4` 后停掉本地服务，在新开的离线 Chromium 中从 `file://` 连续播完 0–9 秒；无 HTTP(S) 请求。文件只有一条 1280×720 的 H.264 视频轨。逐幕抽帧确认是「车站 / We set out from the station.」「桥 / We cross the bridge.」「花园 / We arrive at the garden.」，字幕已烧录。工作区留存基线观察 `novice-canvas/evidence/trial.md`、候选操作记录和纠错前后截图及实片 `novice-canvas/evidence/candidate/`，以及同一下载的离线回执 `.tmp/novice-candidate-offline-receipt.json`；以下命令可从新画布复跑纠错，不依赖这份实片。
+实际下载 `film-v1.mp4` 后停掉本地服务，在新开的离线 Chromium 中从 `file://` 连续播完 0–9 秒；无 HTTP(S) 请求。文件只有一条 1280×720 的 H.264 视频轨。逐幕抽帧确认是「车站 / We set out from the station.」「桥 / We cross the bridge.」「花园 / We arrive at the garden.」，字幕已烧录。同伴试用时的画布截图和基线观察记在当时的试用工作目录（`novice-canvas/evidence/`）里，那份目录不在本仓库里；本页两个哈希对应的成片已随仓库提交，就在 [`three-act-story/first.mp4`](three-act-story/first.mp4) 和 [`three-act-story/short.mp4`](three-act-story/short.mp4)，下载后可直接从 `file://` 播放。下面这条命令从新画布重做一遍纠错，不需要那份试用目录。
 
 ## 首看反馈：只改最后一句
 
@@ -41,6 +41,6 @@ STORY_OUT=.tmp/verify-two-acts node test/story-captions-only.mjs --local-files -
 
 ## 候选实跑结果
 
-- 三幕纠错：修前用短窗口复跑，纠错后 **Make** 顶部在 y=597，整颗按钮超出 577px 视口；修后见 `.tmp/verify-window-short/receipt.json` 和 `.tmp/verify-window-normal/receipt.json`。两个窗口下载字节一致，停服后各自从 `file://` 自然播完 9 秒。浏览器回归另测了 1280 → 1440 → 1280px：改变窗口宽度后，连线仍接在缩放后的卡片边缘。
-- 三幕：`.tmp/verify-three-acts/receipt.json`。首版 SHA-256 `28cc169a1863ed9baa76ee3c3c778220c2cc8a9a8843e553bed59575ab755d37`，终版 `d1dceec361723183add55cfa19f3d45376671f00058cc4e00b6d866d25c9be31`，分别与上述观众实际播放的文件一致。终版经 ffprobe 确认只有一条 H.264 视频轨，1280×720；离线自然播完 9 秒。
-- 两幕：`.tmp/verify-two-acts/receipt.json`。首切与重切均为 0–3、3–6 秒；重开后取回 `film-v1.mp4` 和 `film-v2.mp4`，下载字节各自一致。停止服务后，`delivery/film-v2.mp4` 无 HTTP 请求，自然播完 6 秒。
+- 三幕纠错：修前用短窗口复跑，纠错后 **Make** 顶部在 y=597，整颗按钮超出 577px 视口。重跑时把 `STORY_OUT` 指到 `.tmp/verify-window-short` 和 `.tmp/verify-window-normal`，那两份 `receipt.json` 就是这一条记下的窗口尺寸和离线播放结果——它们是重跑的输出，不在仓库里。两个窗口下载字节一致，停服后各自从 `file://` 自然播完 9 秒。浏览器回归另测了 1280 → 1440 → 1280px：改变窗口宽度后，连线仍接在缩放后的卡片边缘。
+- 三幕（`STORY_OUT=.tmp/verify-three-acts` 那一次重跑的输出）。首版 SHA-256 `28cc169a1863ed9baa76ee3c3c778220c2cc8a9a8843e553bed59575ab755d37`，终版 `d1dceec361723183add55cfa19f3d45376671f00058cc4e00b6d866d25c9be31`，分别与上述观众实际播放的文件一致。终版经 ffprobe 确认只有一条 H.264 视频轨，1280×720；离线自然播完 9 秒。
+- 两幕（`STORY_OUT=.tmp/verify-two-acts` 那一次重跑的输出）。首切与重切均为 0–3、3–6 秒；重开后取回 `film-v1.mp4` 和 `film-v2.mp4`，下载字节各自一致。停止服务后，`delivery/film-v2.mp4` 无 HTTP 请求，自然播完 6 秒。

@@ -187,11 +187,13 @@ negative control with a stray brace.
 
 The gap that remains, stated so it can be argued with:
 
-- **Five pages print ids and are read by nothing here**: `editable-handoff.md`, `narrated-handoff.md`,
-  `press-word.md`, `prompt-box-race/receipt-4480.md`, `standalone-handoff.md`. Measured in a clean
-  clone, every id on them resolves, so moving them into `ID_SCAN` would add judged tokens and no
-  failures. That is exactly why it is a separate slice and not a line in this one; doing it here
-  would change the judged set this change deliberately holds fixed.
+- **The five pages this section used to list were read in the same delivery.** When this page was
+  first written, `editable-handoff.md`, `narrated-handoff.md`, `press-word.md`,
+  `prompt-box-race/receipt-4480.md` and `standalone-handoff.md` printed ids and were read by nothing
+  here. Leaving them out was this section's opening claim and it was already out of date: the reach
+  that had been promised as a "separate slice" was done, and all five are in `ID_SCAN` now. They are
+  named here as paths, not in backticks, because a backticked token that does not resolve is exactly
+  what the guard below is written to refuse.
 - **This page is outside all three lists, and that took three attempts in different directions.**
   Written with prose only, it was offered to `UNREAD` and the guard **refused it** - no backticked
   token, so nothing would be left unread. Quoting a commit id in backticks made it a page that prints
@@ -200,26 +202,40 @@ The gap that remains, stated so it can be argued with:
   the computed "nothing to read" category honestly rather than by exempting it. All three refusals
   are the rules working on the page that documents them, and the last one is the reason this page
   says "the commit before this slice" where a reader might expect an id.
-- **The digests in `DELIVERED` are recorded, never checked.** Nothing on this machine can confirm the
-  sha256 of a film that was downloaded and played but never committed. The list proves the *reason*
-  for each exemption is real; it cannot prove the digest is right. Reading them into `ID_SCAN` would
-  red on true sentences. **Still true after the sweep**, and it is the narrowest remaining hole: a
-  wrong digest on one of those three pages is undetectable here. What the sweep did remove is the
-  neighbouring case - a digest on a page that ships its media, which is checkable and now is checked.
+- **The `DELIVERED` digests are now checked, because the bytes are in the tree.** This said
+  "nothing on this machine can confirm the sha256 of a film that was downloaded and played but never
+  committed", and that was true only because those four films were never committed. They are now:
+  each sits under `docs/evidence/<page>/` named by the page that hashes it, so its digest is an
+  ordinary committed-blob digest and the three pages are judged by the same rule as every other
+  page. The bytes were verified by sha256 on both sides of the copy, and the guard reds if the
+  `DELIVERED` exemption is kept for a digest it could settle.
 - **A page could still enter `UNREAD`.** That was a one-word edit that kept every assertion green and
   left the page unread. **The sweep closed it**, after the arm below showed demotion still passed at
   10 pass / 0 fail. `UNREAD` is now asserted empty, so the exemption cannot be used at all; a page
   that genuinely cannot be read must extend that assertion with its reason.
 - **`ID_SCAN` itself can still be shortened for a page outside the three lists**, by adding that page
   to `UNREAD` at the same time. Only the second half of that edit is still possible, and it now fails:
-  a page moved back into `UNREAD` reds on "UNREAD is no longer an allowed state". A page moved into
-  `DELIVERED` must name a digest it prints that is not a committed blob, so it cannot stand for a
-  page with readable ids.
+  a page moved back into `UNREAD` reds on "UNREAD is no longer an allowed state".
 
-In one sentence: after this slice the guard can read one page too few only by recording that page's
-digests in `DELIVERED` with a digest it does not print, or by editing the guard itself - and never
-because a list kept for another purpose changed underneath it. The reading gap that was left open
-when this page was written has been closed rather than counted.
+In one sentence: after this slice the guard reads one page too few only if you name a page in `ID_SCAN`
+and then remove it, or if you edit the guard itself - and never because a list kept for another purpose
+changed underneath it. **The sentence that used to stand here was false**, and the arm that showed it
+is the reason this page says something different:
+
+> A page moved into `DELIVERED` must name a digest it prints that is not a committed blob, so it cannot
+> stand for a page with readable ids.
+
+That was wrong in both halves. A page moved into `DELIVERED` *can* print the digest named there,
+because the edit that demotes it can also add the line; and "not a committed blob's digest" is
+trivially true of hexadecimal nobody ever committed. Measured in a clone of the commit before this
+slice, with `press-word.md` moved out of `ID_SCAN` into `DELIVERED` and an invented digest appended
+to the page: **10 pass / 0 fail**. The same edit appended a fabricated digest to a page already in
+`DELIVERED` (`captions-only.md`, then `three-take-delivery.md`): **10 pass / 0 fail** each. So
+`DELIVERED` was a live demotion route with the same shape as the one `UNREAD` had, and it was
+described here as the exemption that "avoids this by being checkable". It does not; committing the
+bytes and asserting the list empty is what makes it unexcisable, and after this slice all three of
+those arms red on the id rule itself. The reading gap that was left open when this page was first
+written has been closed rather than counted.
 
 ## Verification of this slice
 
@@ -346,17 +362,22 @@ corrected in the file that carries them:
   were looked up once. The duplication had been real one round earlier, before that Set existed - the
   old comment described a fault that had already been fixed.
 - **"the ids checked are the same seven pages as before this change."** True when written, false now.
-  Twelve pages are judged; 62 tokens were added.
+  Twelve pages were judged after that sweep; 62 tokens were added. *Sixteen* are judged after the
+  2026-12-01 follow-up that committed the delivered films, which adds eight more.
 - **"`UNREAD` is a limit, listed so it can be counted and closed."** Still a fair description of
   intent, but it read as though the gap were acceptable, and the arms showed it was worth 62 tokens
   and one fabricated digest. The list is empty and asserted so.
 
-### What is still unread, after this
+### What was still unread when this page was written
 
-The `DELIVERED` pages remain the one place a wrong digest is undetectable here: `captions-only.md`,
-`three-act-story.md` and `three-take-delivery.md` describe films that were downloaded and played but
-never committed, and no clone holds those bytes. The list proves each exemption's *reason* is real
-and that the digest is not one the guard could have settled; it cannot prove the digest is right.
+**Superseded later the same day**, and left here because it is what this page claimed at the time.
+The `DELIVERED` pages used to be the one place a wrong digest was undetectable here: `captions-only.md`,
+`three-act-story.md` and `three-take-delivery.md` described films that were downloaded and played but
+never committed, and no clone held those bytes. Then the list proved each exemption's *reason* was
+real and that the digest was not one the guard could have settled; it could not prove the digest was
+right. **That was the hole this page called narrowest, and the films are committed now**, so the
+`DELIVERED` list is empty.
+
 Two smaller limits remain and are not new: a shortened digest (`8c1f1418…`) is only matched against
 *something* committed that starts with it, and nothing here checks whether the sentence around a
 resolving id is true.
