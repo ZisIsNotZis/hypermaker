@@ -39,24 +39,18 @@ so every id below that insert has a different character offset while being the s
 page. Comparing offsets reports nine changed lines in `CHANGELOG.md`, every one the same token moved
 by 5,078 characters - an unchanged set looking changed, which is why the pair is the honest unit. The three files beside
 this page are one judgement per line, `page | offset | token`, and each one can be re-derived:
-re-run the two patterns over the seven pages as that commit holds them, sort by page then offset, and
-the file comes back byte for byte. `judged-old.txt` is the commit before this slice.
-`judged-new.txt` is the restructured test with no document edited yet, which is why its pages are
-byte-identical to the old ones and the two dumps are identical line for line, offsets included.
-`judged-final.txt` is the tree that ships this page, and the caption was wrong about that at first - see
-below.
+read the seven pages in the order given by `ID_SCAN` at `02cc9ab`. For each page, emit `AT_PATH`
+matches first, then `IDENTITY` matches, each in match order. Use the JavaScript match index for the
+offset; do not sort the output. `judged-old.txt` and `judged-new.txt` both regenerate from the pages
+at `0e1723c`: restructuring the test had not yet changed any scanned document. The corrected
+`judged-final.txt` regenerates from the pages at `02cc9ab`.
 
-One correction, because the first published caption was false. `judged-final.txt` was not the shipped
-tree's list: the same extraction was re-run over all 145 commits reachable from any ref and **none**
-reproduced the file, so its caption named a provenance no clone could check - and a number nobody
-could reproduce is not evidence. What it was taken from is not something I can now establish, and
-guessing would repeat the fault. It is regenerated from the shipped tree for this commit, and the
-numbers on it are measured: it differs from
-`judged-new.txt` on nine lines, all in `CHANGELOG.md`, and on five distinct tokens, every one of them
-already present in the new dump at a different offset. That is exactly the argument for the pair
-as the unit - an offset diff calls this a changed set. The test of a receipt is whether a reader
-can regenerate it: `judged-old.txt` and `judged-new.txt` both come back byte for byte from
-the seven pages of the commit before this slice, and this file from the tree it ships in.
+The original `judged-final.txt` at `31f8da3` did not match an extraction from that commit's own
+pages, even after sorting both lists. That is enough to refute the original caption. The original
+dump's source is unknown. The corrected dump differs from `judged-new.txt` on nine lines, all in
+`CHANGELOG.md`, and on five distinct tokens, every one of them already present in the new dump at
+a different offset. That is exactly the argument for the pair as the unit - an offset diff calls
+this a changed set.
 
 The repeat check keys on `page, offset, token`, which is unique by construction - two matches
 cannot share an offset - so the only way it can fire is the same *page* being walked twice, and the
